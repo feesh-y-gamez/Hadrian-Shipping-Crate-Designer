@@ -1,0 +1,54 @@
+Pranav 
+
+- Shipping manager, as parts come in decide how to ship them.
+- Which means. 1/ what shape are they ? 2/ How many are they ? 
+ 3/ Weight ? 4/ Customer gives P.O. that says we need 100 of part X. ( see parts.json) 5/ We build the parts, then we ship to shippping builer a design for a crate  !
+- Design the crate based on the parts we take in. Flexibility ( no fixed configurations)
+- Shipping manager and some artifact output to crate building team ( blueprint )
+- Build team will follow blueprint. 
+- How does the order come into system ? 
+  ++ 
+
+-- How much interaction do you want ? ( we have no current system )
+Has no opinion on software ->
+
+Shipping expert !
+
+Packages neeed to be: 
+1/ compact 2/ sturdy & robust 3/ liftable person or forklift 4/ Secure all the pieces. 
+
+
+ 
+
+ Wood Specification ? ( allow claude pick something )
+
+ - Inventory not bounded by size.
+
+ - we are paying shipping. 
+
+ - We can make some assumptions on cost parameters to ship. 
+
+
+
+ Part files
+
+ Parts.json ( simple order manifest for fullfillment )
+
+ README.md ( describes content of Part files )
+
+ -- Claude will need to interpret part files, all properties to create a configurator that yields a blueprint for a shipping continer.
+
+
+Software requirements: 
+
+1/ Software Manager should be able to review a shipping order at any time.
+2/ Software Manager should be alerted if proposed blueprint exceeds ( cost )
+3/ Software Manager should be alerted if build team rejects or flags the build.
+
+Architecture requirements/assumptions: 
+
+there is no software to install. 
+user can go to a URL to see all orders.
+User can go to a specific order URL
+user gets alerts via text message, email. 
+User can click alerts in email or text to see order and comments by fulfilment or the build team. 

@@ -27,7 +27,7 @@ These are decisions already made. They are not themselves requirements, but seve
 
 | ID | Phase | Requirement | Verify |
 |---|---|---|---|
-| DEP-01 | P1 | The application shall start with **one documented command** on a developer laptop (macOS and Linux) after a documented one-time setup. | Demo: on a clean checkout, follow the README. The server starts and the home page loads. |
+| DEP-01 | P1 | The application shall start with **one documented command** on a developer laptop (Windows, macOS and Linux) after a documented one-time setup. | Demo: on a clean checkout, follow the README. The server starts and the home page loads. |
 | DEP-02 | P1 | The server shall listen on a **configurable host and port**, defaulting to **localhost only**. | Test: start with the defaults and confirm that a connection from a non-loopback address is refused. Start with an override and confirm the new port answers. |
 | DEP-03 | P1 | The application shall make **no outbound network calls** while running. | Test: run the full reference scenario with outbound network blocked. The result is identical. |
 | DEP-04 | P1 | The application shall expose a **health endpoint** (`GET /healthz`) that returns HTTP 200 when the server can read its configuration and write to its blueprint folder, and a non-200 status with a reason otherwise. | Test: call it in both states. |
@@ -52,7 +52,7 @@ These are decisions already made. They are not themselves requirements, but seve
 |---|---|---|---|
 | ORD-01 | P1 | The manifest location shall come from the configuration key `manifest_path`. The user shall not be asked for a file. | Test and Demo: change the key and the button loads the other manifest. |
 | ORD-02 | P1 | The application shall load the manifest with a **single user action** (one button). | Demo: from a fresh page, one click shows the manifest and produces a blueprint. |
-| ORD-03 | P1 | The manifest shall be **validated** against the structure of `parts.json` (schema version, and for each part `id`, `name`, `model`, `mass_kg`, `dimensions_mm` of three positive numbers). An invalid manifest shall be rejected with a message naming the part and field. | Test: a fixture for each missing or invalid field. Each is rejected and the message names it. |
+| ORD-03 | P1 | The manifest shall be **validated** against the structure of `parts.json` (schema version, and for each part `id`, `name`, `model`, `material`, `mass_kg`, `dimensions_mm` of three positive numbers). An invalid manifest shall be rejected with a message naming the part and field. | Test: a fixture for each missing or invalid field. Each is rejected and the message names it. |
 | ORD-04 | P1 | Each part's `model` path shall be resolved **relative to the manifest's folder**, and shall be **refused if it resolves outside that folder**. | Test: a manifest whose model is `../../etc/hosts` is rejected. A normal path loads. |
 | ORD-05 | P1 | The GLB shall be loaded and its bounds computed. The bounds, converted from meters to millimeters, shall match `dimensions_mm` within **±1 mm** on each axis. A larger mismatch shall be reported as an error naming the part, and the part shall not be packed. | Test: the three sample parts match. A fixture with a wrong dimension (or a scaled GLB) is rejected. |
 | ORD-06 | P1 | **Every value in a part's `suggested_quantities` shall become one order line.** A part with no `suggested_quantities` (absent or empty) shall produce **one line of quantity 1**. | Test: the sample manifest gives 9 lines (×1/4/8, ×1/2/4, ×1/4/8). A part with no list gives one line of ×1. |
@@ -85,7 +85,7 @@ The designer places part envelopes (A3) into one or more crates. These requireme
 | DES-01 | P1 | **Wood only.** Every structural element is a piece of lumber or sheet material from the **lumber catalog** in configuration. | Test: every cut-list entry maps to a catalog item. |
 | DES-02 | P1 | **Fasteners are nails or screws only.** No metal brackets, straps, bolts or plates appear in the design, the cut list or the fastener schedule. | Test: the fastener schedule contains only the allowed types. |
 | DES-03 | P1 | **Fit.** Every part envelope shall lie wholly **inside the crate's interior**. | Test: the checker confirms this for every part in every crate. |
-| DES-04 | P1 | **Clearance.** Every part shall keep at least `part_clearance_mm` from every wall, from the floor structure and from every other part *(default: 25 mm)*. | Test: the checker measures all gaps. |
+| DES-04 | P1 | **Clearance.** Every part shall keep at least `part_clearance_mm` from every wall panel, the floor deck, the lid and every other part *(default: 25 mm)*. **Support and restraint members** (bearers, cradles, blocking, hold-downs; see DES-06 and DES-07) are exempt, since they must touch or nearly touch the part. | Test: the checker measures all gaps, excluding support and restraint members. |
 | DES-05 | P1 | **Rotation.** The designer may rotate a part by multiples of 90° about any axis. It shall not use other angles. | Test: the checker confirms the rotation of each part. |
 | DES-06 | P1 | **Support.** The weight of each part shall rest on the crate structure (floor or intermediate deck), **never on another part**. | Test: the checker confirms that every part's base is supported by crate structure. |
 | DES-07 | P1 | **Secure.** Each part shall be restrained against movement in all six directions by crate structure (blocking, cleats, cradles). The blueprint shall name the restraint for each direction. | Test: the checker confirms a restraint within `restraint_gap_mm` in each of the six directions for each part *(default: 25 mm)*. |
@@ -257,3 +257,4 @@ These do not block phase 1, because each has a placeholder default in configurat
 3. The lumber catalog Hadrian actually stocks and its allowable loads.
 4. Whether the 30 s time target (UI-08) is acceptable.
 5. Whether the 0.60 void ratio (DES-15) is acceptable. It will be recalibrated after the first runs of the reference scenario.
+6. The one-person lift cutoff `person_lift_max_kg` (DES-08, DES-09). The intent calls it an assumption to confirm *(default: 23 kg)*.

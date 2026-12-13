@@ -1,0 +1,445 @@
+# Shipping Crate Designer — Technical Specification
+
+Derived from `requirements.md`, which is derived from `intent.md`. Requirement IDs (e.g. `DES-03`) refer to `requirements.md`.
+Scope: **Phase 1** in full, plus the **F** (future-readiness) hooks. Phase 2 (MUL) is sketched only so that nothing blocks it.
+
+Context: a Python web server running on a developer laptop, used by **one user** (the shipping manager) through a browser.
+
+---
+
+## 1. Technology choices
+
+| Concern | Choice | Why |
+|---|---|---|
+| Language | **Python ≥ 3.10** (developer laptop currently has 3.10.11) | Matches the installed interpreter. No extra tooling needed. |
+| Environment / install | `venv` + `pip install -e ".[dev]"`, defined in `pyproject.toml` | DEP-01: one-time setup, one start command, any OS. |
+| Web framework | **FastAPI** + **Uvicorn** | Small, typed, built-in test client. Sync handlers run in a thread pool, which is plenty for one user. |
+| Templates | **Jinja2** (autoescaping on) | Page and blueprint HTML. Autoescape covers NFR-06. |
+| Data models and validation | **Pydantic v2** | Config validation with key names in errors (CFG-03). Manifest validation (ORD-03). JSON serialization of the design (BLP-16). |
+| Config format | **TOML**, read with `tomllib` (3.11+) or the `tomli` backport (3.10) | Readable, typed, supports comments next to each placeholder. |
+| GLB geometry | **trimesh** (+ **numpy**) | Loads GLB scenes, applies node transforms, gives exact bounds (ORD-05). No rendering needed. |
+| Money | stdlib `decimal.Decimal` | CST-08: exact arithmetic. |
+| Logging | stdlib `logging` with a small JSON-lines formatter | NFR-05. No extra dependency. |
+| Front end | One HTML page + ~150 lines of plain JavaScript (`fetch`) + one CSS file. **No build step, no JS framework, no 3D library.** | A2, UI-04. |
+| Blueprint views | **Inline SVG** generated in Python | Self-contained file (A6), prints crisply, no images to bundle. |
+
+**Dev / test dependencies:** `pytest`, `httpx` (FastAPI `TestClient`), `pytest-socket` (DEP-03, NFR-01 no network), `pytest-cov`, `ruff`.
+**Optional:** `weasyprint` for the print-layout test (BLP-01). See open item O-3.
+
+Runtime dependency list (complete): `fastapi`, `uvicorn`, `jinja2`, `pydantic`, `trimesh`, `numpy`, `tomli; python_version<"3.11"`.
+
+---
+
+## 2. Architecture
+
+### 2.1 Component view
+
+```
+ Browser (one page, plain JS)
+      │  HTTP (localhost)
+      ▼
+ web/  ── FastAPI app: routes, error mapping, static files
+      │
+      ▼
+ pipeline.py  ── orchestrates one run, logs each step with timings
+      │
+      ├─► intake/      OrderSource ──► Order (internal model)          ORD-*
+      │     ├ manifest_file.py   parts.json loader + validation + path confinement
+      │     └ geometry.py        GLB → envelope (bounds in mm)
+      │
+      ├─► design/      Order ──► Design (crates, placements, members)  DES-*, SPL-*
+      │     ├ orient.py   90° orientations
+      │     ├ packer.py   places parts in one crate
+      │     ├ structure.py builds the crate (skids/base, floor, walls, lid, blocking)
+      │     ├ strength.py  simple load rules
+      │     └ splitter.py  chooses the split by total cost
+      │
+      ├─► cost/        Design (one crate) ──► itemized Decimal cost      CST-*
+      │
+      ├─► checker/     Design ──► pass/fail per rule DES-01..11          DES-12
+      │                (independent: must NOT import design/)
+      │
+      ├─► blueprint/   Design + Order + Config ──► HTML document          BLP-*
+      │
+      └─► storage/     BlueprintStore interface                         BLP-13..15
+            ├ local.py    writes to blueprint_dir
+            └ memory.py   in-memory (tests, BLP-15)
+
+ config.py    loads + validates the single TOML file, computes its hash    CFG-*
+ model/       shared pydantic data types (Order, Part, Design, Cost …)
+```
+
+### 2.2 Dependency rules (enforced by a test)
+
+- `model/` imports nothing from the app. Everything else may import `model/` and `config.py`.
+- `checker/` imports **only** `model/` and `config.py`. In particular it never imports `design/` or `cost/` (DES-12 independence). `tests/test_architecture.py` walks the imports with `ast` and fails on any violation.
+- `design/` does not import `intake/`, `blueprint/`, `storage/` or `web/`. It only sees an `Order` (ORD-10).
+- `blueprint/` renders from the `Design` data only (BLP-16).
+- `web/` is the only package that knows about HTTP.
+
+### 2.3 Run flow (one click)
+
+`POST /api/design` →
+
+1. `config` is already loaded at startup (fail fast, CFG-03).
+2. `intake.ManifestFileSource(config.manifest_path).load()` → `Order`, with each part's envelope taken from its GLB.
+3. `design.design_order(order, config)` → `Design`. The splitter calls the packer, structure builder and cost component for each candidate split.
+4. `checker.check(design, config)` → `CheckReport`. Any failure stops the run. No blueprint is written (DES-12, DES-16).
+5. `blueprint.render(design, order, config_info)` → HTML string.
+6. `store.save(order_id, html, design_json)` → `BlueprintRef(filename, folder, url)`.
+7. Response JSON: manifest rows, totals, crate summary, cost totals, blueprint link and location (UI-02, UI-03, UI-05, UI-06).
+
+The whole call is synchronous. The page disables the button and shows a progress indicator until it returns (UI-09). Target time is under `ui_time_limit_s` (UI-08).
+
+**Statelessness (A4, DEP-06):** nothing is kept between requests. The page asks `GET /api/orders/current` on load. That re-reads the manifest, computes the stable order ID and asks the store for the latest blueprint, so a restart loses nothing.
+
+---
+
+## 3. Data model (`model/`)
+
+All types are pydantic models with `frozen=True`. Lengths are in **mm (float)**, masses in **kg (float)** and money in **Decimal**.
+
+```text
+Envelope        l, w, h  (mm)        # axis-aligned box from GLB bounds
+Part            id, name, material, density_kg_m3?, mass_kg, dimensions_mm, model_path, envelope
+OrderLine       line_no, part_id, quantity
+Order           order_id, po_number, customer, manifest_name, parts{id→Part}, lines[], assumed_fields[]
+  .total_parts / .total_mass_kg
+
+Orientation     permutation of (l,w,h) → (x,y,z); rotation label e.g. "Z90"        DES-05
+Placement       part_id, instance_no, line_no, orientation, x, y, z (min corner, mm, crate-interior coords), tier
+Member          label (e.g. "S1", "F3", "W2", "B7"), role (skid|floor_deck|floor_bearer|wall_panel|wall_cleat|lid|
+                support|blocking|hold_down|handhold), catalog_item, length_mm, box (x0,y0,z0,x1,y1,z1 in crate coords)
+Fastener        type (nail|screw), size, count, where
+CrateDesign     crate_no, interior (l,w,h), outer (l,w,h), placements[], members[], fasteners[],
+                restraints{(part instance, direction)→member label}, lift (forklift|handholds, details),
+                lumber_volume_m3, lumber_mass_kg, fastener_mass_kg, gross_kg
+CrateCost       material, fastener_allowance, labor, freight, oversize, overweight, total   (Decimal)
+SplitOption     description, crate_count, total_cost, total_gross_kg
+Design          order_id, config_hash, crates[], costs[], chosen_split, alternatives[] (≥ single-crate)  SPL-06
+```
+
+`Design` is the blueprint renderer's only input and is written beside the blueprint as JSON (BLP-16).
+
+---
+
+## 4. Components
+
+### 4.1 Configuration (`config.py`) — CFG-01..06
+
+- File: `config/crate_config.toml`. The path can be overridden by the `CRATE_CONFIG` environment variable (CFG-02).
+- A pydantic `Settings` model with positive and range constraints. On error, startup prints `config error: <dotted.key>: <reason>` and exits non-zero (CFG-03).
+- Relative paths in config resolve against the **config file's folder**, not the current working directory (DEP-05).
+- `config_hash` = first 12 hex characters of SHA-256 of the raw file bytes (CFG-05).
+- `Settings.assumed_values()` returns the flat list of key, value and unit that the blueprint prints (CFG-05, CST-09).
+- Keys: everything in requirements Appendix A, plus:
+
+| Key | Default | Used by |
+|---|---|---|
+| `log_dir` | `./logs` | NFR-05 |
+| `ui_time_limit_s` | `30` | UI-08 |
+| `geometry_tolerance_mm` | `1.0` | ORD-05 |
+| `lateral_load_factor_g` | `0.5` | DES-10 (restraint/wall loads) |
+| `fastener_mass_kg_per_crate_m2` | `0.15` | DES-11 |
+| `exhaustive_split_max_parts` | `8` | SPL-03 |
+| `lumber_catalog[]` | items below | DES-01, DES-10 |
+
+Example catalog entry (actual, not nominal, dimensions):
+
+```toml
+[[lumber_catalog]]
+id = "2x4"            # SPF, heat-treated, ISPM-15
+kind = "board"        # board | sheet
+thickness_mm = 38
+width_mm = 89
+max_length_mm = 4880
+density_kg_m3 = 450
+allowable_udl_kg_per_m_at_1m = 180   # placeholder strength rating, see DES-10
+```
+
+Initial catalog: `1x4`, `1x6`, `2x4`, `2x6`, `4x4`, `4x6`, and `ply12` / `ply18` (1220 × 2440 mm sheets). All strength values are placeholders (requirements Appendix C, Q3).
+
+### 4.2 Order intake (`intake/`) — ORD-01..10
+
+- `OrderSource` protocol: `load() -> Order`. Phase 1 implementation: `ManifestFileSource(path, settings)`. A test builds an `Order` directly in code (ORD-10).
+- Validation uses a pydantic `ManifestModel` that mirrors `parts.json`. Errors become `IntakeError(code, message, part_id, field)` (ORD-03, NFR-07).
+- Path confinement: `(manifest_dir / model).resolve()` must be inside `manifest_dir.resolve()`. Otherwise `IntakeError("model_path_outside_manifest")` (ORD-04).
+- `geometry.envelope(glb_path)`: `trimesh.load(path, force="scene")`, then `scene.bounds` (node transforms applied) in metres × 1000. It is compared with `dimensions_mm` per axis within `geometry_tolerance_mm` (ORD-05). The manifest's axis order is matched by sorting both triples **and** checking the unsorted order. A mismatch in either is an error naming the part.
+- Lines: one per value in `suggested_quantities`, otherwise one line of `default_quantity_if_missing` (ORD-06). `line_no` follows manifest order.
+- `order_id` = `ORD-` + first 10 hex characters of SHA-256 over (canonical manifest JSON + `po_number` + `customer`) (ORD-08).
+- `mass_kg` is used as supplied and never recomputed (ORD-09).
+
+### 4.3 Crate design (`design/`) — DES-01..16
+
+All iteration is over **sorted** inputs (part ID, then line, then instance), and ties are broken by fixed keys. There is no randomness and no reliance on set or dict ordering (DES-14).
+
+**Orientation (`orient.py`).** There are 6 axis-aligned permutations of the envelope (DES-05). The packer prefers orientations with the lowest height (stable, low centre of gravity), but may use any of the 6.
+
+**Packer (`packer.py`), one crate, given a list of part instances:**
+
+1. Each instance is treated as its envelope **inflated by `part_clearance_mm`** (half on each side). Inflated boxes that touch therefore keep the full clearance between parts (DES-04).
+2. Parts may not rest on parts (DES-06). Height is therefore built as **tiers**: tier 1 sits on floor bearers. Each higher tier sits on bearers on a plywood **intermediate deck** carried by cleats on the walls.
+3. Each tier is packed in 2D with a deterministic **MaxRects (best-short-side-fit)** packer. The packer tries every orientation per item, sorts items by footprint area (descending), then by ID, and runs inside a target floor rectangle.
+4. Candidate layouts: 1..N tiers × a small set of floor widths. The widths come from item dimensions, such as the longest item, sums of the widest items and √ of the total area. **The baseline layout** from DES-15a (one row along the longest axis, smallest-footprint orientation) is always one of the candidates. The chosen layout can therefore never be larger than the baseline.
+5. Each candidate is scored by the **crate cost** from the cost component (compactness ≈ cost because freight dominates). Ties go to smaller interior volume, then to the fixed candidate order.
+6. Output: interior dimensions = packed extent + clearance to walls, deck and lid; plus `Placement`s.
+
+**Structure (`structure.py`)** turns an interior box and its placements into labeled `Member`s built from catalog items only (DES-01):
+
+- **Base.** If the estimated gross weight is over `person_lift_max_kg`, the base gets ≥ 3 **skids** along the length. The skid section is the smallest catalog item whose height is ≥ `fork_opening_min_height_mm`. Skid spacing gives clear openings ≥ `fork_opening_min_width_mm`, and forks enter from both long sides or both ends (DES-08). Otherwise the base gets low runners plus **handhold cleats** on two opposite end panels (DES-09).
+- **Floor.** A plywood deck on floor bearers. **Support bearers** run under each part's footprint (DES-06).
+- **Walls, ends and lid.** Plywood panels framed with board cleats. The lid has hold-down cleats.
+- **Restraint (DES-07).** For each part instance and each of the 6 directions there is a named member within `restraint_gap_mm`. **−Z** is a support bearer. **±X and ±Y** are floor blocking screwed to the deck. Where a neighbour part is between the part and the wall, the restraint is a blocking member between them, so a part never restrains a part. **+Z** is a hold-down cleat across the part, screwed to wall cleats, or the intermediate deck for lower tiers.
+- **Fasteners.** Only `fastener_types` from config (nails, screws). Counts come from simple per-joint rules in config, such as screws per blocking piece and nail spacing on panels (DES-02, BLP-07).
+- If the strength check fails, the structure is rebuilt with the next stronger catalog item or an extra member. If it still fails, the crate is marked infeasible so the splitter avoids it (DES-10).
+- Weight: lumber volume × density + fasteners → `gross_kg` (DES-11).
+
+**Strength (`strength.py`), simple and explainable rules (DES-10):**
+
+- A beam member's capacity is `allowable_udl_kg_per_m_at_1m × (1 m / span)²`, converted to a capacity over its span.
+- Load shares: the floor and bearers share the parts' mass in proportion to their footprints. Skids share the gross weight equally across fork spacing. Blocking and hold-downs take `part mass × lateral_load_factor_g`.
+- Each check returns (member, load, capacity) so the checker and blueprint can show it.
+
+**Splitter (`splitter.py`), SPL-01..07:**
+
+- Candidate splits:
+  - (a) all parts in one crate;
+  - (b) one crate per part ID;
+  - (c) one crate per order line;
+  - (d) first-fit-decreasing (by mass, then volume) into crates capped to stay **at or under** each surcharge limit, and separately under the person-lift limit;
+  - (e) a bounded local search that moves or swaps one instance between crates while total cost falls.
+- If the order has ≤ `exhaustive_split_max_parts` parts, **all** multiset partitions are evaluated (this makes SPL-03 testable exactly).
+- Each candidate's total cost is the sum of its crate costs. The lowest total wins; ties go to fewer crates, then lower total weight, then the fixed candidate order (SPL-03).
+- Mixing part IDs and lines in one crate is always allowed (SPL-04).
+- The chosen split plus the single-crate option, and any other evaluated candidates, are recorded with costs in `Design.alternatives` (SPL-06).
+- `parts_per_package: int | None` is a parameter that defaults to `None` and is ignored when absent (SPL-07).
+- Hard-limit failures, such as a single part over `max_crate_gross_kg`, raise `DesignError(part_id, rule)` (DES-16).
+
+### 4.4 Cost (`cost/`) — CST-01..10
+
+A pure function `cost_crate(crate: CrateDesign, settings) -> CrateCost`, all in `Decimal`:
+
+- Material = Σ face area of every cut-list piece in square feet (boards: length × width; sheets: length × width) × `material_cost_per_sqft`.
+- Fastener allowance = `fastener_allowance_pct`/100 × material.
+- Labor = `labor_minutes_per_piece` × pieces ÷ 60 × `labor_rate_per_hour`.
+- Freight = max(gross lb, outer in³ ÷ `dim_weight_divisor`) × `freight_rate_per_lb`.
+- Oversize if longest outer dimension (ft) **>** `oversize_length_ft`. Overweight if gross lb **>** `overweight_lb` (CST-06).
+- Unit constants (mm→in, kg→lb, mm²→ft²) are physical constants in `units.py`, not business values.
+- Values are rounded with `ROUND_HALF_UP` to 0.01 only when formatted (CST-08).
+
+### 4.5 Checker (`checker/`) — DES-12
+
+`check(design, settings) -> CheckReport{passed, results[(rule_id, crate_no, ok, reason)]}`. It **re-implements** each rule from the raw design data, with its own geometry helpers and its own beam formula:
+
+| Rule | What the checker does |
+|---|---|
+| DES-01 | every member's `catalog_item` exists in the catalog |
+| DES-02 | every fastener type is in the allowed set |
+| DES-03 | each oriented envelope lies within the interior box |
+| DES-04 | pairwise and wall/deck/lid gaps ≥ clearance; support/restraint members excluded |
+| DES-05 | each orientation is one of the 24 axis-aligned rotations |
+| DES-06 | the area under each part's base is covered by support members, never by another part |
+| DES-07 | one member within `restraint_gap_mm` in each of the 6 directions |
+| DES-08/09 | fork opening sizes on two opposite sides when heavy; handholds when light |
+| DES-10 | recomputes load vs capacity per member |
+| DES-11 | recomputes gross weight within 0.1 kg |
+
+The pipeline refuses to publish if any result fails. The failures are shown on the page with the rule ID and reason.
+
+### 4.6 Blueprint (`blueprint/`) — BLP-01..16
+
+- `render(design, order, config_info) -> str`, using one Jinja2 template `blueprint.html.j2`. CSS is inline, SVG is inline, and there are **no external links, scripts or fonts**. The file is self-contained (A6, DEP-03).
+- Sections:
+  1. Header: order ID, P.O., customer, manifest, timestamp, config hash (BLP-02).
+  2. Order summary and parts per crate (BLP-11).
+  3. Split rationale with the alternatives' costs (SPL-06).
+  4. Per crate, starting on a new page:
+     - dimensions in metric and imperial, and gross weight (BLP-03);
+     - **plan, front and side SVG views** with dimension lines, member labels and part envelopes as dashed outlines (BLP-04);
+     - cut list (BLP-05);
+     - fastener schedule (BLP-07);
+     - securing table (part × direction → member) and lifting instructions (BLP-09);
+     - numbered assembly steps generated from the member build order: base → floor → bearers/blocking → load parts → hold-downs → walls → lid (BLP-08).
+  5. Cost breakdown per crate and in total (CST-07).
+  6. Wood specification with ISPM-15 marking (BLP-12).
+  7. Assumed values table (CFG-05, CST-09).
+- Print: `@page { margin: 12mm }` with no fixed size. The content width is capped at 186 mm and the SVGs scale to the width. `break-inside: avoid` keeps tables and views whole, so the same file fits US Letter and A4 (BLP-01).
+- `svg_views.py` draws orthographic projections of the member and placement boxes. Labels use the same `Member.label` that the cut list uses, so the label sets match (BLP-05 test).
+
+### 4.7 Storage (`storage/`) — BLP-13..15
+
+```python
+class BlueprintStore(Protocol):
+    def save(self, order_id: str, html: str, design_json: str) -> BlueprintRef: ...
+    def latest(self, order_id: str) -> BlueprintRef | None: ...
+    def open(self, filename: str) -> bytes: ...
+    def writable(self) -> bool: ...          # for /healthz
+```
+
+- `LocalFolderStore(blueprint_dir)` creates the folder on first use. It writes `<order-id>_<UTC yyyymmddTHHMMSSfffZ>.html` and a sidecar `.design.json`. It writes to a temp file and then renames, and never overwrites: on a name collision it appends `-2`, `-3`, … (BLP-14).
+- `open()` accepts only names matching `^ORD-[0-9a-f]{10}_[0-9TZ]+(-\d+)?\.html$`, so path traversal is impossible (NFR-06).
+- `InMemoryStore` is used in tests (BLP-15).
+
+### 4.8 Web (`web/`) — UI-01..10, DEP-02/04
+
+| Route | Purpose |
+|---|---|
+| `GET /` | the single page (UI-01) |
+| `GET /api/orders/current` | the manifest summary and latest blueprint ref, if any (page load, DEP-06) |
+| `POST /api/design` | runs the pipeline; returns the manifest, totals, crate summary, costs and blueprint ref (ORD-02) |
+| `GET /blueprints/{filename}` | serves a stored blueprint (UI-06) |
+| `GET /healthz` | 200 if the config is loaded and the store is writable, otherwise 503 with a reason (DEP-04) |
+| *(P2)* `GET /orders`, `GET /orders/{id}`, `POST /api/orders/{id}/design`, `POST /api/orders/batch` | MUL-01..09; stable URLs (NFR-09) |
+
+- Errors: domain exceptions (`IntakeError`, `DesignError`, `CheckFailed`) become HTTP 422 with `{code, message, part_id?, field?, rule?}`. Any other exception becomes 500 with a generic message, and the trace goes to the log only, never to the page (UI-07).
+- `index.html`: the button, a progress indicator, the manifest table, a totals strip, a crate summary table, a cost total, the blueprint link with its saved path, and an error panel. The JS writes text with `textContent` only, never `innerHTML`, so manifest text cannot inject markup (NFR-06).
+- Start command: `python -m crate_designer`. It reads config and binds `host:port`, default `127.0.0.1:8080` (DEP-01, DEP-02).
+
+### 4.9 Logging — NFR-05
+
+JSON lines go to `log_dir/crate_designer.log` and to the console. Each run logs `run_start`, then one `step` per pipeline stage (`intake`, `geometry`, `split`, `check`, `render`, `store`) with `duration_ms`, then `run_end` or `run_failed`. Every line carries `order_id`.
+
+---
+
+## 5. File manifest
+
+```
+Hadrian-Shipping-Crate-Designer/
+├─ pyproject.toml                 # deps, entry point, pytest + ruff config
+├─ README.md                      # setup, start, test, config, blueprint location (NFR-08)
+├─ Dockerfile                     # F: DEP-07
+├─ config/
+│  └─ crate_config.toml           # the single configuration file (CFG-01, Appendix A)
+├─ Sample Parts/                  # existing sample manifest + GLBs (unchanged)
+├─ src/crate_designer/
+│  ├─ __init__.py
+│  ├─ __main__.py                 # `python -m crate_designer` → uvicorn
+│  ├─ config.py                   # Settings, load/validate, hash, assumed_values
+│  ├─ units.py                    # physical unit conversions only
+│  ├─ errors.py                   # IntakeError, DesignError, CheckFailed
+│  ├─ pipeline.py                 # one run: intake → design → check → render → store
+│  ├─ logging_setup.py            # JSON-lines logging
+│  ├─ model/
+│  │  ├─ order.py                 # Envelope, Part, OrderLine, Order
+│  │  └─ design.py                # Orientation, Placement, Member, Fastener, CrateDesign, CrateCost, Design
+│  ├─ intake/
+│  │  ├─ base.py                  # OrderSource protocol
+│  │  ├─ manifest_file.py         # parts.json → Order
+│  │  └─ geometry.py              # GLB → Envelope (trimesh)
+│  ├─ design/
+│  │  ├─ orient.py
+│  │  ├─ packer.py
+│  │  ├─ structure.py
+│  │  ├─ strength.py
+│  │  ├─ splitter.py
+│  │  └─ designer.py              # design_order(order, settings) → Design
+│  ├─ cost/
+│  │  └─ calculator.py            # cost_crate
+│  ├─ checker/
+│  │  ├─ geometry.py              # checker's own box math (independent)
+│  │  └─ rules.py                 # check(design, settings) → CheckReport
+│  ├─ blueprint/
+│  │  ├─ renderer.py
+│  │  ├─ svg_views.py
+│  │  └─ templates/blueprint.html.j2
+│  ├─ storage/
+│  │  ├─ base.py                  # BlueprintStore, BlueprintRef
+│  │  ├─ local.py
+│  │  └─ memory.py
+│  └─ web/
+│     ├─ app.py                   # create_app(settings, store)
+│     ├─ routes.py
+│     ├─ templates/index.html.j2
+│     └─ static/{app.js, app.css}
+├─ scripts/
+│  ├─ make_fixtures.py            # generates synthetic GLBs + manifests with trimesh
+│  └─ trace_report.py             # requirement ID → tests matrix (NFR-03)
+├─ tests/
+│  ├─ conftest.py                 # settings/store fixtures, network disabled
+│  ├─ fixtures/                   # synthetic parts: long, heavy, tiny, cube, wrong-scale, no-list, bad fields, ../ path, <script> name
+│  ├─ unit/                       # test_config, test_intake, test_geometry, test_packer, test_structure,
+│  │                              # test_strength, test_splitter, test_cost, test_checker, test_blueprint, test_storage
+│  ├─ test_architecture.py        # import rules (§2.2)
+│  └─ e2e/test_reference_scenario.py   # real HTTP server + sample manifest (NFR-02, Appendix B)
+├─ blueprints/                    # output (git-ignored)
+└─ logs/                          # output (git-ignored)
+```
+
+---
+
+## 6. Testing strategy
+
+- **One command:** `pytest` (NFR-01). `pytest-socket` blocks all non-loopback sockets for the whole suite (DEP-03).
+- **Traceability:** each test is tagged `@pytest.mark.req("DES-04", ...)`. `scripts/trace_report.py` parses `requirements.md` for IDs tagged P1/F and fails if any has no test. It writes `reports/traceability.md` (NFR-03). Demo- and Inspect-only requirements are listed with their method instead of a test.
+- **Reference scenario (Appendix B):** 9 lines, 33 parts, 621.9 kg. Every crate passes the checker. Compactness ≤ baseline and void ratio ≤ `max_void_ratio`. Total cost is ≤ the single-crate option. Total time < `ui_time_limit_s`.
+- **Determinism:** design the sample 10 times and compare the `Design` JSON byte for byte, excluding the timestamp (DES-14).
+- **Checker negatives:** one hand-built bad design per rule DES-01..11 (DES-12).
+- **Restart test:** run, rebuild the app with the same store folder, then `GET /api/orders/current` still returns the blueprint (DEP-06).
+
+---
+
+## 7. Configuration file sketch (`config/crate_config.toml`)
+
+```toml
+# All values are ASSUMED PLACEHOLDERS until Hadrian's shipper confirms them.
+[runtime]
+host = "127.0.0.1"
+port = 8080
+manifest_path = "../Sample Parts/parts.json"   # relative to this file
+blueprint_dir = "../blueprints"
+log_dir = "../logs"
+orders_dir = "../orders"                        # P2
+ui_time_limit_s = 30
+
+[order]
+po_number = "PO-ASSUMED-001"
+customer = "Assumed customer"
+default_quantity_if_missing = 1
+
+[cost]
+currency = "USD"
+material_cost_per_sqft = "6.00"     # strings → Decimal
+fastener_allowance_pct = "5"
+labor_rate_per_hour = "45.00"
+labor_minutes_per_piece = "6"
+freight_rate_per_lb = "0.45"
+dim_weight_divisor = 139            # in³ per lb
+oversize_length_ft = 6
+oversize_surcharge = "150.00"
+overweight_lb = 200
+overweight_surcharge = "200.00"
+
+[design]
+part_clearance_mm = 25
+restraint_gap_mm = 25
+person_lift_max_kg = 23
+fork_opening_min_height_mm = 100
+fork_opening_min_width_mm = 200
+max_crate_gross_kg = 0              # 0 = no cap
+max_void_ratio = 0.60
+geometry_tolerance_mm = 1.0
+lateral_load_factor_g = 0.5
+fastener_mass_kg_per_crate_m2 = 0.15
+exhaustive_split_max_parts = 8
+
+[materials]
+wood_spec = "Heat-treated softwood (pine/spruce), ISPM-15 marked (HT); plywood panels"
+fastener_types = ["nail", "screw"]
+
+[[lumber_catalog]]
+# … entries as in §4.1
+```
+
+---
+
+## 8. Open items for review
+
+These are tracked as questions in [Questions for Maxine.md](Questions%20for%20Maxine.md): O-1 = Q-1, O-2 = Q-2, O-3 = Q-5. O-4 is requirements Appendix C Q3. O-5 needs no answer.
+
+| # | Item | Proposed default |
+|---|---|---|
+| O-1 | **Shape vs bounding box.** | **Answered (Q-1): bounding box.** Individual packaging per part is still open (Q-9) and will change the packer (§4.3) and structure (dividers or inner boxes). |
+| O-2 | DES-04 was clarified so support and restraint members are exempt from clearance (it contradicted DES-06/07). | Done in requirements.md. Please confirm. |
+| O-3 | BLP-01 PDF test needs a renderer. WeasyPrint on Windows needs GTK, and a headless browser breaks NFR-01. | Print CSS test with WeasyPrint, **skipped if not installed**, plus a manual Demo in Chrome. |
+| O-4 | Placeholder strength ratings for the catalog. | Conservative published SPF values, labeled assumed. |
+| O-5 | Python 3.10 locally. | Support ≥ 3.10 via the `tomli` backport. No upgrade needed. |

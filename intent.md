@@ -33,6 +33,7 @@ Hard constraints from the brief:
 - The crate is made **entirely of wood and basic fasteners** (nails, screws). No metal brackets.
 - **Cardboard is not an option.** Every order ships in a wooden crate, however small the parts.
 - Disposable packing (foam, bubble wrap) is **not modeled**.
+- **Each part is individually packaged** so that no part can touch or damage another. *(How: see Questions for Maxine, Q-9.)*
 - Crate size is **not bounded by inventory**. We can build any size.
 - **Flexibility:** no fixed crate configurations. A crate may hold one part, four identical parts, or a whole batch. The design adapts to the geometry, count and weight.
 
@@ -156,7 +157,7 @@ The notes allow us to choose a wood specification and to assume cost parameters.
 
 ## What success looks like
 
-**Phase 1 is successful when** the shipping manager can click one button and, within a short time, see an order's parts and a blueprint they would be comfortable handing to the build team. This must hold for the order built from the three sample parts, with every suggested quantity as an order line (PART-001 ×1/4/8, PART-002 ×1/2/4, PART-003 ×1/4/8), so the crates range from a single part to a mixed batch. The set includes a 1.5 m shaft and an irregular housing, so the design has to adapt to shape and not just to a bounding box.
+**Phase 1 is successful when** the shipping manager can click one button and, within a short time, see an order's parts and a blueprint they would be comfortable handing to the build team. This must hold for the order built from the three sample parts, with every suggested quantity as an order line (PART-001 ×1/4/8, PART-002 ×1/2/4, PART-003 ×1/4/8), so the crates range from a single part to a mixed batch. The set includes a 1.5 m shaft and an irregular housing, so the design has to adapt to each part's size, proportions and orientation. Parts are packed as their **bounding boxes**, because the meshes are approximate. Each crate is a rectangular wooden box sized to the best arrangement of those boxes.
 
 **Overall, the product is successful when** the shipping manager no longer designs crates by hand, the build team builds from the blueprint without questions, and crate cost and freight stay low without compromising protection.
 

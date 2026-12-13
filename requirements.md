@@ -17,7 +17,7 @@ These are decisions already made. They are not themselves requirements, but seve
 |---|---|---|
 | A1 | The application is **one web server**. The user's browser is the only client. | The user installs nothing and opens a URL (intent: architecture assumptions). |
 | A2 | **All design computation runs on the server.** The browser only shows results. | Loaded 3D models are never displayed, so the browser needs no 3D library in phase 1. |
-| A3 | Each part's **GLB geometry is reduced to a bounding envelope** that the crate designer packs. | The meshes are approximate and may overlap (`parts.json` note). A conservative envelope is safe for packing. |
+| A3 | Each part's **GLB geometry is reduced to a bounding envelope**. Each part is then **wrapped and boxed** (DES-17), and the resulting **packed unit** (envelope + wrap + box wall) is what the crate designer packs. | The meshes are approximate and may overlap (`parts.json` note). A conservative envelope is safe for packing. |
 | A4 | The server is **stateless between requests**. Orders and blueprints are held in storage behind an interface, never in process memory. | Needed to run more than one instance in the cloud later. |
 | A5 | Order intake, blueprint storage and (later) notifications are **separate components behind interfaces**. | Phase 1 reads a local file and writes to a local folder. Later phases use an API and cloud storage. |
 | A6 | The phase 1 blueprint is a **self-contained printable document** (HTML with a print stylesheet that prints to PDF). | One file, no viewer to install. Easy to change later. |
@@ -66,7 +66,7 @@ These are decisions already made. They are not themselves requirements, but seve
 | ID | Phase | Requirement | Verify |
 |---|---|---|---|
 | UI-01 | P1 | The application shall serve **one web page** at `/`. | Demo. |
-| UI-02 | P1 | The page shall show a **parts manifest table** after the button is clicked. The table has one row per order line with part ID, name, material, quantity, mass per part, line mass and dimensions. | Test: check the rows against the reference scenario in Appendix B. |
+| UI-02 | P1 | The page shall show a **parts manifest table** after the button is clicked. The table has one row per order line with part ID, name, material, quantity, mass per part, line mass, dimensions and **packed (wrapped and boxed) dimensions**. | Test: check the rows against the reference scenario in Appendix B. |
 | UI-03 | P1 | The page shall show the order totals (number of parts, total mass) and the P.O. number and customer. | Test: total mass is 621.9 kg for the sample order. |
 | UI-04 | P1 | The page shall **not display the loaded 3D models** and shall offer **no quantity or parts-per-box controls**. | Inspect and Demo. |
 | UI-05 | P1 | The page shall show a **summary of the design**: the number of crates, and per crate its outer dimensions, gross weight and estimated cost, plus the total cost. | Test: values equal those in the blueprint. |
@@ -82,22 +82,24 @@ The designer places part envelopes (A3) into one or more crates. These requireme
 
 | ID | Phase | Requirement | Verify |
 |---|---|---|---|
-| DES-01 | P1 | **Wood only.** Every structural element is a piece of lumber or sheet material from the **lumber catalog** in configuration. | Test: every cut-list entry maps to a catalog item. |
+| DES-01 | P1 | **Materials.** Every structural element is a piece of lumber or sheet material from the **lumber catalog** in configuration. The only non-wood materials are the **inner packaging** from the **packaging specification** in configuration: bubble wrap, cardboard boxes and foam. Cardboard is never the outer package. | Test: every cut-list entry maps to a lumber catalog item, and every packing-list entry maps to a packaging item. |
 | DES-02 | P1 | **Fasteners are nails or screws only.** No metal brackets, straps, bolts or plates appear in the design, the cut list or the fastener schedule. | Test: the fastener schedule contains only the allowed types. |
 | DES-03 | P1 | **Fit.** Every part envelope shall lie wholly **inside the crate's interior**. | Test: the checker confirms this for every part in every crate. |
-| DES-04 | P1 | **Clearance.** Every part shall keep at least `part_clearance_mm` from every wall panel, the floor deck, the lid and every other part *(default: 25 mm)*. **Support and restraint members** (bearers, cradles, blocking, hold-downs; see DES-06 and DES-07) are exempt, since they must touch or nearly touch the part. | Test: the checker measures all gaps, excluding support and restraint members. |
+| DES-04 | P1 | **Clearance.** Packed units may touch each other. Each packed unit shall have at least `foam_min_wall_mm` of foam between it and every wall panel and the lid *(default: 25 mm)*. **Support and restraint members** (bearers, cradles, blocking, hold-downs; see DES-06 and DES-07) are exempt. | Test: the checker measures the foam thickness from every packed unit to the walls and lid. |
 | DES-05 | P1 | **Rotation.** The designer may rotate a part by multiples of 90° about any axis. It shall not use other angles. | Test: the checker confirms the rotation of each part. |
-| DES-06 | P1 | **Support.** The weight of each part shall rest on the crate structure (floor or intermediate deck), **never on another part**. | Test: the checker confirms that every part's base is supported by crate structure. |
-| DES-07 | P1 | **Secure.** Each part shall be restrained against movement in all six directions by crate structure (blocking, cleats, cradles). The blueprint shall name the restraint for each direction. | Test: the checker confirms a restraint within `restraint_gap_mm` in each of the six directions for each part *(default: 25 mm)*. |
+| DES-06 | P1 | **Support.** The weight of each packed unit shall rest on the crate structure (floor or intermediate deck), **never on another part or on foam**. | Test: the checker confirms that every packed unit's base is supported by crate structure. |
+| DES-07 | P1 | **Secure, no movement.** Every face of every packed unit shall be in contact, with no gap larger than `max_free_gap_mm`, with crate structure, a foam block (DES-18) or another packed unit *(default: 3 mm)*. A packed unit heavier than `foam_only_max_kg` shall also have **wooden blocking** on its four sides *(default: 15 kg)*. The blueprint shall name the restraint for each of the six directions. | Test: the checker computes the free gap at every face of every packed unit, and checks blocking on heavy units. |
 | DES-08 | P1 | **Forklift lifting.** A crate whose gross weight exceeds `person_lift_max_kg` shall have **skids** that give fork openings of at least `fork_opening_min_height_mm` high and `fork_opening_min_width_mm` wide, on at least two opposite sides *(defaults: 100 mm, 200 mm)*. | Test: the checker measures the openings in a heavy crate. |
 | DES-09 | P1 | **Person lifting.** A crate at or under `person_lift_max_kg` shall have **handholds** on opposite sides *(default: 23 kg)*. | Test: a crate with one light part has handholds. |
 | DES-10 | P1 | **Strength rules.** Each floor, skid and wall member shall carry its computed share of the load **within the allowable load of its catalog item**, using the simple rules in configuration. | Test: the checker recomputes the load and finds none over its rating. A fixture with a very heavy part forces a stronger member or a split. |
-| DES-11 | P1 | **Gross weight.** Gross weight shall equal part masses plus lumber mass (volume × catalog density) plus the fastener allowance. | Test: a hand calculation for a single-part crate matches within 0.1 kg. |
+| DES-11 | P1 | **Gross weight.** Gross weight shall equal part masses plus lumber mass (volume × catalog density), plus the fastener allowance, plus the packaging mass (boxes, wrap and foam, by area or volume × configured density). | Test: a hand calculation for a single-part crate matches within 0.1 kg. |
 | DES-12 | P1 | The checker (see above) shall be an **independent module** that takes a design and returns pass or fail for DES-01 to DES-11 with the reason. The application shall **not publish a blueprint** for a crate that fails the checker. | Test: feed it a hand-built bad design for each rule. Each fails with the named rule. |
 | DES-13 | P1 | **Flexibility.** The designer shall use **no fixed set of crate sizes**. Crate dimensions shall follow from the parts. | Test: a synthetic part 10 mm larger in one dimension yields a crate whose interior is larger by at least that amount. Two different parts give different crates. |
 | DES-14 | P1 | **Determinism.** The same order and configuration shall always give the same design. | Test: run ten times and compare the design data (not the timestamp). |
-| DES-15 | P1 | **Compactness.** For each crate, (a) the interior volume shall be **no larger than a baseline packing** of the same parts: one row along the longest axis, each part in its smallest-footprint orientation, with the clearances of DES-04. And (b) the **void ratio** (1 − sum of part envelope volumes ÷ interior volume) shall not exceed `max_void_ratio` *(default: 0.60, a placeholder to calibrate against the reference scenario)*. | Test: compute the baseline with a test helper and compare, for every crate in the reference scenario and in the synthetic fixtures. Compute the void ratio from the design data. |
+| DES-15 | P1 | **Compactness.** For each crate, (a) the interior volume shall be **no larger than a baseline packing** of the same packed units: one row along the longest axis, each unit in its smallest-footprint orientation, with the foam allowance of DES-04. And (b) the **void ratio** (1 − sum of packed-unit volumes ÷ interior volume) shall not exceed `max_void_ratio` *(default: 0.60, a placeholder to calibrate against the reference scenario)*. Voids are filled with foam (DES-18), which costs money, so compactness also lowers the packaging cost. | Test: compute the baseline with a test helper and compare, for every crate in the reference scenario and in the synthetic fixtures. Compute the void ratio from the design data. |
 | DES-16 | P1 | If a part **cannot be packed** (for example because it violates a hard limit), the application shall report **which part and which rule**, and shall not publish a partial blueprint. | Test: a fixture part with a mass above `max_crate_gross_kg`. |
+| DES-17 | P1 | **Individual packaging.** Each part shall be wrapped in `wrap_layers` of bubble wrap, giving `wrap_thickness_mm` per side, and placed **alone in its own cardboard box** with wall `box_wall_mm` *(defaults: 2 layers, 10 mm, 7 mm)*. The **packed unit** has inside dimensions = envelope + 2 × wrap thickness, and outer dimensions = inside + 2 × box wall. It is used for all packing, views and lists. A part heavier than `box_max_part_kg` shall fail under DES-16 *(default: 30 kg)*. | Test: each sample part's packed size equals its envelope + 34 mm per axis with the defaults; a fixture part over the box rating is rejected with the rule named. |
+| DES-18 | P1 | **Foam fill.** Every empty space in a crate's interior, not taken by structure or packed units, shall be filled with **rectangular foam blocks** cut to size. Block sizes are rounded up to `foam_cut_increment_mm`, plus `foam_oversize_mm` for a snug fit *(defaults: 5 mm, 3 mm)*. Gaps thinner than `foam_min_block_mm` are allowed only where DES-07 is still met *(default: 10 mm)*. | Test: the checker confirms that the remaining free space leaves no packed-unit face with a gap above `max_free_gap_mm`, and that every block is listed in the foam cut list. |
 
 ## 8. Splitting an order into crates (SPL)
 
@@ -115,7 +117,7 @@ The designer places part envelopes (A3) into one or more crates. These requireme
 
 | ID | Phase | Requirement | Verify |
 |---|---|---|---|
-| CST-01 | P1 | Cost per crate shall be the **sum of**: material, fastener allowance, labor, freight, oversize surcharge and overweight surcharge. | Test: a hand-computed crate matches to the cent. |
+| CST-01 | P1 | Cost per crate shall be the **sum of**: material, fastener allowance, labor, **packaging** (CST-11), freight, oversize surcharge and overweight surcharge. | Test: a hand-computed crate matches to the cent. |
 | CST-02 | P1 | **Material cost** = total area of lumber and sheet material in the cut list (square feet) × `material_cost_per_sqft`. | Test: a crate with a known cut list. |
 | CST-03 | P1 | **Fastener allowance** = `fastener_allowance_pct` × material cost. | Test. |
 | CST-04 | P1 | **Labor** = (`labor_minutes_per_piece` × pieces ÷ 60) × `labor_rate_per_hour`. | Test. |
@@ -125,6 +127,7 @@ The designer places part envelopes (A3) into one or more crates. These requireme
 | CST-08 | P1 | Costs shall be calculated with **exact decimal arithmetic** and rounded to the cent only for display. | Test: many small lines sum with no drift. |
 | CST-09 | P1 | Every cost parameter shall be labeled in the blueprint as an **assumed placeholder**. | Inspect. |
 | CST-10 | F | **Cost shall be a separate component** that takes a crate design and returns itemized cost, so an alert threshold can later be applied to its output. | Test: call the component directly with a design and get the itemized result. |
+| CST-11 | P1 | **Packaging cost** = boxes (outer area × `box_cost_per_m2` + `box_cost_per_box` each), plus bubble wrap (area × `wrap_layers` × `wrap_cost_per_m2`), plus foam (block volume × `foam_cost_per_m3`), plus packing labor ((`pack_minutes_per_part` × parts + `foam_minutes_per_block` × blocks) ÷ 60 × `labor_rate_per_hour`). It is shown as its own cost line. | Test: a hand-computed single-part crate matches to the cent. |
 
 ## 10. Blueprint (BLP)
 
@@ -133,14 +136,14 @@ The designer places part envelopes (A3) into one or more crates. These requireme
 | BLP-01 | P1 | One blueprint shall be produced per order, as **one self-contained file** (A6) that opens in a browser and **prints cleanly to PDF** on US Letter and A4. | Test: render to PDF at both sizes and confirm no clipped content. Demo. |
 | BLP-02 | P1 | The blueprint shall identify the order: **order ID, P.O. number, customer, generation timestamp, configuration version (CFG-05)**, and the manifest name. | Inspect. |
 | BLP-03 | P1 | For each crate it shall give the **outer and inner dimensions** and **gross weight**, in metric and imperial. | Test: values match the design data. |
-| BLP-04 | P1 | For each crate it shall include **views** of the crate and of how the parts sit inside: at least a plan view, a front view and a side view, with dimensions. Parts appear only as **outlines of their envelopes**, never as the loaded meshes. | Inspect and Test: no mesh data in the file. |
-| BLP-05 | P1 | For each crate it shall list the **cut list**: for each piece the catalog item, length, quantity and label. Every label shall appear on the views. | Test: the labels in the views and in the cut list are the same set. |
-| BLP-06 | P1 | The cut list shall be **consistent with the crate**: the total lumber volume of the cut list equals the lumber volume used in the weight (DES-11) within 1 %. | Test. |
+| BLP-04 | P1 | For each crate it shall include **views** of the crate and of how the packed units and foam blocks sit inside: at least a plan view, a front view and a side view, with dimensions. Packed units appear only as **box outlines labelled with the part ID**, never as the loaded meshes. Foam blocks appear labelled (F1, F2, …). | Inspect and Test: no mesh data in the file. |
+| BLP-05 | P1 | For each crate it shall list the **cut list** (for each lumber piece: catalog item, length, quantity and label), the **packing list** (for each part: packed outer size, box inside size, box grade and bubble-wrap area) and the **foam cut list** (for each block: label, size, quantity and position). Every lumber and foam label shall appear on the views. | Test: the labels in the views and in the lists are the same set. |
+| BLP-06 | P1 | The lists shall be **consistent with the crate**: the total lumber volume of the cut list and the total foam volume of the foam cut list each equal the volumes used in the weight (DES-11) within 1 %. | Test. |
 | BLP-07 | P1 | For each crate it shall include a **fastener schedule**: type, size, count and where used. | Inspect: only nails and screws (DES-02). |
-| BLP-08 | P1 | For each crate it shall include numbered **assembly steps** in build order, including how the parts are loaded and secured. | Inspect: a reviewer follows the steps for the single-part crate without outside help. |
+| BLP-08 | P1 | For each crate it shall include numbered **assembly steps** in build order: wrap and box each part, build the base, load the packed units, place the foam blocks, fit the hold-downs and close the crate. | Inspect: a reviewer follows the steps for the single-part crate without outside help. |
 | BLP-09 | P1 | For each crate it shall describe **how each part is secured** (DES-07) and **how the crate is lifted** (DES-08, DES-09). | Inspect. |
 | BLP-10 | P1 | It shall include the **cost breakdown** (CST-07), the **splitting rationale** (SPL-06) and the **assumptions** (CFG-05, CST-09). | Inspect. |
-| BLP-11 | P1 | It shall list **which parts and how many** are in each crate, by part ID and name. | Test: totals match the order (SPL-01). |
+| BLP-11 | P1 | It shall list **which parts and how many** are in each crate, by part ID and name, with each part's **packed size**. | Test: totals match the order (SPL-01). |
 | BLP-12 | P1 | The wood specification shall be stated, including **ISPM-15 heat-treatment marking** *(default spec: heat-treated softwood, plywood panels)*. | Inspect. |
 | BLP-13 | P1 | The blueprint shall be **written to the blueprint folder** (`blueprint_dir` in configuration) through the **storage interface** (A5), with the file name `<order-id>_<timestamp>.html`. The folder shall be created if missing. | Test: after a run the file exists at the path shown on the page. |
 | BLP-14 | P1 | A re-run shall **never overwrite** an earlier blueprint. | Test: run twice. Two files exist. |
@@ -196,7 +199,8 @@ Nothing below is built or tested yet. Each is listed so that the F requirements 
 | Multiple parts with variable quantities from `suggested_quantities`, default 1 | ORD-06 |
 | Parts loaded from files the manifest points to, not displayed | ORD-04, ORD-05, UI-04 |
 | Compact, sturdy, liftable, secure | DES-15, DES-10, DES-08, DES-09, DES-07 |
-| Wood and basic fasteners only, no cardboard | DES-01, DES-02 |
+| Wood structure and basic fasteners; cardboard only as inner packaging | DES-01, DES-02 |
+| Each part bubble-wrapped and boxed on its own; foam fills every gap; packed sizes in the blueprint | DES-17, DES-18, DES-07, BLP-05, BLP-11, CST-11 |
 | No fixed crate configurations | DES-13 |
 | System decides splits, using fit and cost, limits per crate | SPL-01 to SPL-06 |
 | Cost parameters, surcharges at over 6 ft and over 200 lb | CST-01 to CST-06 |
@@ -227,13 +231,18 @@ All values are **placeholders** until Hadrian's shipper confirms the real ones. 
 | Cost | `freight_rate_per_lb`, `dim_weight_divisor` | `0.45`, `139` (cubic inches per pound) |
 | Cost | `oversize_length_ft`, `oversize_surcharge` | `6`, `150.00` |
 | Cost | `overweight_lb`, `overweight_surcharge` | `200`, `200.00` |
-| Design | `part_clearance_mm`, `restraint_gap_mm` | `25`, `25` |
+| Design | *(retired: `part_clearance_mm`, `restraint_gap_mm`, replaced by `foam_min_wall_mm` and `max_free_gap_mm`, see Packaging)* | — |
 | Design | `person_lift_max_kg` | `23` |
 | Design | `fork_opening_min_height_mm`, `fork_opening_min_width_mm` | `100`, `200` |
 | Design | `max_crate_gross_kg` | none (no cap) |
 | Design | `max_void_ratio` | `0.60` (calibrate against the reference scenario) |
 | Materials | `lumber_catalog` | standard softwood sizes and plywood sheets, each with dimensions, density and allowable load |
 | Materials | `wood_spec`, `fastener_types` | heat-treated ISPM-15 softwood; nails and screws |
+| Packaging | `wrap_layers`, `wrap_thickness_mm`, `wrap_cost_per_m2`, `wrap_kg_per_m2` | `2`, `10`, `0.70`, `0.05` |
+| Packaging | `box_wall_mm`, `box_max_part_kg`, `box_cost_per_m2`, `box_cost_per_box`, `box_kg_per_m2` | `7`, `30`, `2.00`, `2.00`, `0.75` (double-wall corrugated, ECT-48) |
+| Packaging | `foam_type`, `foam_density_kg_m3`, `foam_cost_per_m3` | polyethylene 2.2 lb/ft³, `35`, `360.00` |
+| Packaging | `foam_min_wall_mm`, `foam_min_block_mm`, `foam_cut_increment_mm`, `foam_oversize_mm`, `max_free_gap_mm`, `foam_only_max_kg` | `25`, `10`, `5`, `3`, `3`, `15` |
+| Packaging | `pack_minutes_per_part`, `foam_minutes_per_block` | `5`, `2` |
 
 ## Appendix B — Reference scenario (the sample order)
 
@@ -258,3 +267,5 @@ These do not block phase 1, because each has a placeholder default in configurat
 4. Whether the 30 s time target (UI-08) is acceptable.
 5. Whether the 0.60 void ratio (DES-15) is acceptable. It will be recalibrated after the first runs of the reference scenario.
 6. The one-person lift cutoff `person_lift_max_kg` (DES-08, DES-09). The intent calls it an assumption to confirm *(default: 23 kg)*.
+7. Real prices, densities and box ratings for bubble wrap, cardboard boxes and foam (Appendix A, Packaging).
+8. The mass above which a packed part also needs wooden blocking, not just foam (`foam_only_max_kg`, DES-07).

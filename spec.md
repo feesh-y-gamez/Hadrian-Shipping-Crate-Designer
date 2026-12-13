@@ -101,20 +101,22 @@ All types are pydantic models with `frozen=True`. Lengths are in **mm (float)**,
 
 ```text
 Envelope        l, w, h  (mm)        # axis-aligned box from GLB bounds
+PackedUnit      part_id, envelope, box_inside (l,w,h), outer (l,w,h), wrap_area_m2, box_area_m2, mass_kg   DES-17
 Part            id, name, material, density_kg_m3?, mass_kg, dimensions_mm, model_path, envelope
 OrderLine       line_no, part_id, quantity
 Order           order_id, po_number, customer, manifest_name, parts{id→Part}, lines[], assumed_fields[]
   .total_parts / .total_mass_kg
 
 Orientation     permutation of (l,w,h) → (x,y,z); rotation label e.g. "Z90"        DES-05
-Placement       part_id, instance_no, line_no, orientation, x, y, z (min corner, mm, crate-interior coords), tier
+Placement       part_id, instance_no, line_no, orientation, x, y, z (min corner of the PACKED UNIT, mm, crate-interior coords), tier
+FoamBlock       label ("F1"…), l, w, h (cut size incl. oversize), box (x0,y0,z0,x1,y1,z1), volume_m3   DES-18
 Member          label (e.g. "S1", "F3", "W2", "B7"), role (skid|floor_deck|floor_bearer|wall_panel|wall_cleat|lid|
                 support|blocking|hold_down|handhold), catalog_item, length_mm, box (x0,y0,z0,x1,y1,z1 in crate coords)
 Fastener        type (nail|screw), size, count, where
-CrateDesign     crate_no, interior (l,w,h), outer (l,w,h), placements[], members[], fasteners[],
-                restraints{(part instance, direction)→member label}, lift (forklift|handholds, details),
-                lumber_volume_m3, lumber_mass_kg, fastener_mass_kg, gross_kg
-CrateCost       material, fastener_allowance, labor, freight, oversize, overweight, total   (Decimal)
+CrateDesign     crate_no, interior (l,w,h), outer (l,w,h), placements[], members[], foam_blocks[], fasteners[],
+                restraints{(part instance, direction)→member/foam/unit label}, lift (forklift|handholds, details),
+                lumber_volume_m3, lumber_mass_kg, fastener_mass_kg, packaging_mass_kg, gross_kg
+CrateCost       material, fastener_allowance, labor, packaging, freight, oversize, overweight, total   (Decimal)
 SplitOption     description, crate_count, total_cost, total_gross_kg
 Design          order_id, config_hash, crates[], costs[], chosen_split, alternatives[] (≥ single-crate)  SPL-06
 ```
@@ -142,6 +144,7 @@ Design          order_id, config_hash, crates[], costs[], chosen_split, alternat
 | `lateral_load_factor_g` | `0.5` | DES-10 (restraint/wall loads) |
 | `fastener_mass_kg_per_crate_m2` | `0.15` | DES-11 |
 | `exhaustive_split_max_parts` | `8` | SPL-03 |
+| `[packaging]` group (wrap, box, foam keys) | see requirements Appendix A | DES-17, DES-18, CST-11 |
 | `lumber_catalog[]` | items below | DES-01, DES-10 |
 
 Example catalog entry (actual, not nominal, dimensions):
@@ -175,24 +178,38 @@ All iteration is over **sorted** inputs (part ID, then line, then instance), and
 
 **Orientation (`orient.py`).** There are 6 axis-aligned permutations of the envelope (DES-05). The packer prefers orientations with the lowest height (stable, low centre of gravity), but may use any of the 6.
 
-**Packer (`packer.py`), one crate, given a list of part instances:**
+**Packaging (`packaging.py`), DES-17.** Each part instance becomes a `PackedUnit`: box inside = envelope + 2 × `wrap_thickness_mm`, outer = inside + 2 × `box_wall_mm` (+34 mm per axis with the defaults). It also gets the wrap area (inside-box surface × `wrap_layers`), box area, and mass. A part over `box_max_part_kg` raises `DesignError(part, "DES-17")`.
 
-1. Each instance is treated as its envelope **inflated by `part_clearance_mm`** (half on each side). Inflated boxes that touch therefore keep the full clearance between parts (DES-04).
+**Packer (`packer.py`), one crate, given a list of packed units:**
+
+1. Each **packed unit** is packed as-is. Units may touch (DES-04), because the protection is inside the box.
 2. Parts may not rest on parts (DES-06). Height is therefore built as **tiers**: tier 1 sits on floor bearers. Each higher tier sits on bearers on a plywood **intermediate deck** carried by cleats on the walls.
 3. Each tier is packed in 2D with a deterministic **MaxRects (best-short-side-fit)** packer. The packer tries every orientation per item, sorts items by footprint area (descending), then by ID, and runs inside a target floor rectangle.
 4. Candidate layouts: 1..N tiers × a small set of floor widths. The widths come from item dimensions, such as the longest item, sums of the widest items and √ of the total area. **The baseline layout** from DES-15a (one row along the longest axis, smallest-footprint orientation) is always one of the candidates. The chosen layout can therefore never be larger than the baseline.
 5. Each candidate is scored by the **crate cost** from the cost component (compactness ≈ cost because freight dominates). Ties go to smaller interior volume, then to the fixed candidate order.
-6. Output: interior dimensions = packed extent + clearance to walls, deck and lid; plus `Placement`s.
+6. Output: interior dimensions = packed extent + `foam_min_wall_mm` to the walls and the lid (DES-04); plus `Placement`s.
+
+**Foam fill (`foam.py`), DES-18, deterministic:**
+
+1. Collect every x, y and z boundary inside the interior: the interior box, each packed unit, and each member inside the interior (bearers, blocking, hold-downs, deck).
+2. These boundaries cut the interior into a grid of cells. Mark each cell **empty** if no unit or member occupies it.
+3. Merge the empty cells greedily into maximal rectangular blocks, extending along x, then y, then z, scanning in a fixed order. This gives the fewest reasonable blocks with no randomness.
+4. For each block, round each side up to `foam_cut_increment_mm` and add `foam_oversize_mm`. A block thinner than `foam_min_block_mm` is dropped only if every neighbouring unit face still meets `max_free_gap_mm` (DES-07).
+5. Label the blocks F1…Fn in scan order, and total their volume and mass (`foam_density_kg_m3`).
 
 **Structure (`structure.py`)** turns an interior box and its placements into labeled `Member`s built from catalog items only (DES-01):
 
 - **Base.** If the estimated gross weight is over `person_lift_max_kg`, the base gets ≥ 3 **skids** along the length. The skid section is the smallest catalog item whose height is ≥ `fork_opening_min_height_mm`. Skid spacing gives clear openings ≥ `fork_opening_min_width_mm`, and forks enter from both long sides or both ends (DES-08). Otherwise the base gets low runners plus **handhold cleats** on two opposite end panels (DES-09).
 - **Floor.** A plywood deck on floor bearers. **Support bearers** run under each part's footprint (DES-06).
 - **Walls, ends and lid.** Plywood panels framed with board cleats. The lid has hold-down cleats.
-- **Restraint (DES-07).** For each part instance and each of the 6 directions there is a named member within `restraint_gap_mm`. **−Z** is a support bearer. **±X and ±Y** are floor blocking screwed to the deck. Where a neighbour part is between the part and the wall, the restraint is a blocking member between them, so a part never restrains a part. **+Z** is a hold-down cleat across the part, screwed to wall cleats, or the intermediate deck for lower tiers.
+- **Restraint (DES-07).** Every face of every packed unit touches structure, foam or another unit (gap ≤ `max_free_gap_mm`).
+  - **−Z:** support bearers (DES-06).
+  - **±X and ±Y:** foam blocks or neighbouring units. Units heavier than `foam_only_max_kg` also get **wooden blocking** on all four sides, screwed to the deck.
+  - **+Z:** top foam, held down by the lid. Heavy units also get a hold-down cleat across them, pressing through the top foam, never directly on the cardboard.
+  - The restraint table names the member, foam block or unit for each direction.
 - **Fasteners.** Only `fastener_types` from config (nails, screws). Counts come from simple per-joint rules in config, such as screws per blocking piece and nail spacing on panels (DES-02, BLP-07).
 - If the strength check fails, the structure is rebuilt with the next stronger catalog item or an extra member. If it still fails, the crate is marked infeasible so the splitter avoids it (DES-10).
-- Weight: lumber volume × density + fasteners → `gross_kg` (DES-11).
+- Weight: lumber volume × density + fasteners + packaging (boxes, wrap, foam) → `gross_kg` (DES-11).
 
 **Strength (`strength.py`), simple and explainable rules (DES-10):**
 
@@ -223,6 +240,7 @@ A pure function `cost_crate(crate: CrateDesign, settings) -> CrateCost`, all in 
 - Fastener allowance = `fastener_allowance_pct`/100 × material.
 - Labor = `labor_minutes_per_piece` × pieces ÷ 60 × `labor_rate_per_hour`.
 - Freight = max(gross lb, outer in³ ÷ `dim_weight_divisor`) × `freight_rate_per_lb`.
+- Packaging (CST-11) = boxes (area × `box_cost_per_m2` + `box_cost_per_box`) + wrap (area × layers × `wrap_cost_per_m2`) + foam (volume × `foam_cost_per_m3`) + packing labor (`pack_minutes_per_part` per part + `foam_minutes_per_block` per block).
 - Oversize if longest outer dimension (ft) **>** `oversize_length_ft`. Overweight if gross lb **>** `overweight_lb` (CST-06).
 - Unit constants (mm→in, kg→lb, mm²→ft²) are physical constants in `units.py`, not business values.
 - Values are rounded with `ROUND_HALF_UP` to 0.01 only when formatted (CST-08).
@@ -236,13 +254,15 @@ A pure function `cost_crate(crate: CrateDesign, settings) -> CrateCost`, all in 
 | DES-01 | every member's `catalog_item` exists in the catalog |
 | DES-02 | every fastener type is in the allowed set |
 | DES-03 | each oriented envelope lies within the interior box |
-| DES-04 | pairwise and wall/deck/lid gaps ≥ clearance; support/restraint members excluded |
+| DES-04 | foam thickness from each packed unit to the walls and lid ≥ `foam_min_wall_mm`; units may touch each other |
 | DES-05 | each orientation is one of the 24 axis-aligned rotations |
-| DES-06 | the area under each part's base is covered by support members, never by another part |
-| DES-07 | one member within `restraint_gap_mm` in each of the 6 directions |
+| DES-06 | the area under each packed unit's base is covered by support members, never by another unit or foam |
+| DES-07 | free gap at every face of every unit ≤ `max_free_gap_mm` (contact with structure, foam or unit); blocking on units over `foam_only_max_kg` |
 | DES-08/09 | fork opening sizes on two opposite sides when heavy; handholds when light |
 | DES-10 | recomputes load vs capacity per member |
-| DES-11 | recomputes gross weight within 0.1 kg |
+| DES-11 | recomputes gross weight, including packaging, within 0.1 kg |
+| DES-17 | packed size = envelope + 2·wrap + 2·wall per axis; one part per box; mass ≤ `box_max_part_kg` |
+| DES-18 | recomputes the free space with its own voxel grid (`checker_grid_mm`, default 5) and finds no unit face with a gap above `max_free_gap_mm`; every foam block is listed |
 
 The pipeline refuses to publish if any result fails. The failures are shown on the page with the rule ID and reason.
 
@@ -256,10 +276,10 @@ The pipeline refuses to publish if any result fails. The failures are shown on t
   4. Per crate, starting on a new page:
      - dimensions in metric and imperial, and gross weight (BLP-03);
      - **plan, front and side SVG views** with dimension lines, member labels and part envelopes as dashed outlines (BLP-04);
-     - cut list (BLP-05);
+     - cut list, **packing list** (per part: packed size, box size and grade, wrap area) and **foam cut list** (F-labels, sizes, positions) (BLP-05);
      - fastener schedule (BLP-07);
      - securing table (part × direction → member) and lifting instructions (BLP-09);
-     - numbered assembly steps generated from the member build order: base → floor → bearers/blocking → load parts → hold-downs → walls → lid (BLP-08).
+     - numbered assembly steps generated from the build order: wrap and box each part → base → floor → bearers/blocking → load packed units → foam blocks (by label) → hold-downs → walls → top foam → lid (BLP-08).
   5. Cost breakdown per crate and in total (CST-07).
   6. Wood specification with ISPM-15 marking (BLP-12).
   7. Assumed values table (CFG-05, CST-09).
@@ -327,6 +347,8 @@ Hadrian-Shipping-Crate-Designer/
 │  │  ├─ manifest_file.py         # parts.json → Order
 │  │  └─ geometry.py              # GLB → Envelope (trimesh)
 │  ├─ design/
+│  │  ├─ packaging.py             # part → PackedUnit (wrap + box), DES-17
+│  │  ├─ foam.py                  # void decomposition → FoamBlocks, DES-18
 │  │  ├─ orient.py
 │  │  ├─ packer.py
 │  │  ├─ structure.py
@@ -410,8 +432,7 @@ overweight_lb = 200
 overweight_surcharge = "200.00"
 
 [design]
-part_clearance_mm = 25
-restraint_gap_mm = 25
+checker_grid_mm = 5                 # checker's own voxel size (DES-18)
 person_lift_max_kg = 23
 fork_opening_min_height_mm = 100
 fork_opening_min_width_mm = 200
@@ -421,6 +442,28 @@ geometry_tolerance_mm = 1.0
 lateral_load_factor_g = 0.5
 fastener_mass_kg_per_crate_m2 = 0.15
 exhaustive_split_max_parts = 8
+
+[packaging]                         # all placeholders
+wrap_layers = 2
+wrap_thickness_mm = 10              # per side
+wrap_cost_per_m2 = "0.70"            # ~$32 per 24in x 250ft 1/2in roll (Q-12)
+wrap_kg_per_m2 = 0.05
+box_wall_mm = 7                     # double-wall corrugated, ECT-48 (~36 kg rated)
+box_max_part_kg = 30
+box_cost_per_m2 = "2.00"            # ~$8 per 24in cube box (Q-12)
+box_cost_per_box = "2.00"
+box_kg_per_m2 = 0.75
+foam_type = "polyethylene 2.2 lb/ft3"
+foam_density_kg_m3 = 35
+foam_cost_per_m3 = "360.00"         # ~$60 per 48x108x2in plank (Q-12)
+foam_min_wall_mm = 25
+foam_min_block_mm = 10
+foam_cut_increment_mm = 5
+foam_oversize_mm = 3
+max_free_gap_mm = 3
+foam_only_max_kg = 15
+pack_minutes_per_part = 5
+foam_minutes_per_block = 2
 
 [materials]
 wood_spec = "Heat-treated softwood (pine/spruce), ISPM-15 marked (HT); plywood panels"
@@ -443,3 +486,4 @@ These are tracked as questions in [Questions for Maxine.md](Questions%20for%20Ma
 | O-3 | BLP-01 PDF test needs a renderer. WeasyPrint on Windows needs GTK, and a headless browser breaks NFR-01. | Print CSS test with WeasyPrint, **skipped if not installed**, plus a manual Demo in Chrome. |
 | O-4 | Placeholder strength ratings for the catalog. | Conservative published SPF values, labeled assumed. |
 | O-5 | Python 3.10 locally. | Support ≥ 3.10 via the `tomli` backport. No upgrade needed. |
+| O-6 | Inner packaging (Q-9, Q-10 answered): bubble wrap + a cardboard box per part, with foam blocks filling every gap. | Done: §3, §4.3 packaging/foam, §4.4, §4.5, §4.6. Rates are web-sourced placeholders (Q-12, log #25). Wood blocking for units over 15 kg is confirmed for phase 1 (Q-11). Full compartments: not in phase 1 (Q-13 answered). |

@@ -1,7 +1,7 @@
 # Cost considerations — per-part packaging
 
 **Decision this supports:** how each part is individually packaged inside its wooden shipping crate so parts can't damage each other ([Q-9](Questions%20for%20Maxine.md#q-9), [Q-10](Questions%20for%20Maxine.md#q-10)).
-**Status:** Maxine prefers **bubble wrap + a cardboard box per part** (option D). That conflicts with two hard constraints in intent.md, see [§5](#5-conflict-with-intentmd).
+**Status:** **Decided (2026-12-13, log #24):** option D, bubble wrap + a cardboard box per part, **plus foam blocks filling every gap** in the crate ([§8](#8-decision-d--foam-fill)). intent.md, requirements.md and spec.md are updated. §5 describes the conflict as it stood before that decision.
 **Numbers:** produced by [scripts/packaging_costs.py](scripts/packaging_costs.py). Re-run it after changing any rate.
 
 > ⚠️ Every rate here is an **assumed placeholder**. Crate rates come from requirements Appendix A. Cardboard and bubble-wrap rates are Claude's estimates. Use the numbers to compare options, not as quotes.
@@ -97,3 +97,33 @@ The rule came from the brief (`Shipping Crate Designer.pdf`), so it may be the s
   - CFG: add the keys below.
 - **Config keys (placeholders):** `wrap_thickness_mm` 10, `wrap_layers` 2, `wrap_cost_per_m2` 0.60, `box_wall_mm` 7, `box_cost_per_m2` 1.50, `box_cost_per_box` 2.00, `box_kg_per_m2` 0.75, `pack_minutes_per_part` 5, `box_max_part_kg` (box rating).
 - **spec.md:** the envelope = part + 2 × (wrap + wall); the packer packs boxes; the cost component adds the packaging line; the blueprint adds a "pack each part" step and a box schedule.
+
+## 8. Decision: D + foam fill
+
+Maxine chose D and added a **foam fill**: rectangular foam blocks, cut to size, fill every gap around the boxed parts so nothing can roll or shift. This is now in the requirements as DES-17 (wrap + box), DES-18 (foam fill) and CST-11 (packaging cost).
+
+**Foam estimate for the sample order** (polyethylene foam at 30 kg/m³ and $250/m³, about 4 blocks per part at 2 minutes each; all placeholders):
+
+| Void share of crate interior | Foam volume | Foam cost incl. cutting labor | Foam weight |
+|---|---|---|---|
+| 30% | 0.7 m³ | ≈ $380 | ≈ 22 kg |
+| **40%** (likely) | **1.1 m³** | **≈ $480** | **≈ 34 kg** |
+| 50% | 1.7 m³ | ≈ $620 | ≈ 51 kg |
+
+The packed units (parts + wrap + box) total 1.69 m³.
+
+**Total packaging for the sample order ≈ $300 (wrap + boxes) + ≈ $480 (foam) ≈ $780, plus ≈ $35 freight on the foam weight.** That is still below wooden cells (A, ≈ $1,010) and far below wooden boxes (B, ≈ $6,710).
+
+The foam cost depends on how compactly the crates are packed. The fuller the crate, the less foam is needed, so the compactness rule (DES-15) now saves money twice: on freight and on foam.
+
+## 9. Update: web-sourced prices and heavy parts (log #25)
+
+**Prices.** The defaults now come from a web search ([Q-12](Questions%20for%20Maxine.md#q-12)): bubble wrap $0.70/m², ECT-48 double-wall boxes $2.00/m² + $2 per box, and 2.2 lb polyethylene foam at 35 kg/m³ and $360/m³. Rough effect on the sample order:
+
+| | §8 (placeholders) | §9 (web prices) |
+|---|---|---|
+| Wrap + boxes | ≈ $300 | ≈ $355 |
+| Foam (1.1 m³ incl. cutting labor) | ≈ $480 · 34 kg | ≈ $600 · 39 kg |
+| **Total packaging** | **≈ $780** | **≈ $955** |
+
+**Heavy parts.** 20 of the 33 parts are over 15 kg, so phase 1 gives each of them **wooden blocking** (cleats screwed to the deck on four sides) plus a hold-down. That gives each heavy box a wooden cell of its own without full plywood dividers. The blocking cost is in the crate, not in this table. Full compartments (A) or shaft saddles (E) are open as [Q-13](Questions%20for%20Maxine.md#q-13).

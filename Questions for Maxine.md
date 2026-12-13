@@ -109,7 +109,7 @@ Questions Claude raised while building. Each one says where it came from (the [B
 <a id="q-10"></a>
 ## Q-10 — Can cardboard and bubble wrap be used *inside* the wooden crate?
 
-- **Status:** Open (**blocking**: requirements and spec wait on this)
+- **Status:** **Answered** (2026-12-13, [Log #24](BUILD_LOG.md#entry-24)). Yes: cardboard wraps each part, with bubble wrap inside around the part, and **foam shaped to fill every gap** in the crate. The blueprint must use each part's real wrapped size and specify the foam. intent.md, requirements.md (DES-17, DES-18, CST-11) and spec.md are updated. The sign-off sub-question wasn't answered; Maxine's decision is taken as final.
 - **Raised in:** [Log #10](BUILD_LOG.md#entry-10)
 - **Context:** Maxine chose bubble wrap + a cardboard box per part ([Q-9](#q-9)). intent.md lists two **hard constraints from the brief** that this breaks: *"Cardboard is not an option"* and *"Disposable packing (foam, bubble wrap) is not modeled"*. See [cost-considerations.md §5](cost-considerations.md#5-conflict-with-intentmd).
 - **Question:** Is it OK to reword them like this?
@@ -118,3 +118,39 @@ Questions Claude raised while building. Each one says where it came from (the [B
 
   Also, does this need sign-off from the shipping expert (Pranav) or the customer, since the rule came from the brief?
 - **Default until answered:** no change to intent.md or requirements.md. If yes, apply the changes in [cost-considerations.md §7](cost-considerations.md#7-what-changes-if-d-is-chosen).
+
+<a id="q-11"></a>
+## Q-11 — Is foam alone enough to hold the heavy steel parts?
+
+- **Status:** Answered by data ([Log #25](BUILD_LOG.md#entry-25)): Maxine asked whether any part in parts.json is over 15 kg. Two are: the bracket (21.5 kg) and the shaft (27.0 kg). The housing is 11.8 kg. So blocking stays in phase 1, with the default of 15 kg. Refinements go to [phase-2-intent-considerations.md](phase-2-intent-considerations.md). Full compartments: see [Q-13](#q-13).
+- **Raised in:** [Log #24](BUILD_LOG.md#entry-24)
+- **Context:** Foam now fills every gap (DES-18). For heavy parts, foam alone can compress and let the part shift under braking or a drop.
+- **Question:** Should packed parts above a mass limit also get **wooden blocking** on their four sides, and a hold-down over the top foam? With the default limit of 15 kg, the 21.5 kg brackets and 27 kg shafts would get blocking, and the 11.8 kg housings would rely on foam alone.
+- **Default until answered:** yes, with `foam_only_max_kg` = 15 kg (DES-07).
+
+<a id="q-12"></a>
+## Q-12 — Packaging materials and prices
+
+- **Status:** Suggested defaults adopted ([Log #25](BUILD_LOG.md#entry-25)). Maxine wasn't sure and asked for a suggestion from a web search. Real Hadrian supplier prices are still welcome.
+- **Raised in:** [Log #24](BUILD_LOG.md#entry-24)
+- **Question:** Which bubble wrap, box grade and foam does Hadrian actually use or buy, and at what price?
+- **Default until answered:** 2 layers of bubble wrap (10 mm per side, $0.60/m²); double-wall corrugated boxes (7 mm wall, rated 30 kg, $1.50/m² + $2/box); polyethylene foam (30 kg/m³, $250/m³). All are placeholders in config (requirements Appendix A, Packaging).
+
+- **Suggestion (log #25, from a web search on 2026-12-13; US list prices, small quantities):**
+
+  | Material | Suggested product | Price found | Config default |
+  |---|---|---|---|
+  | Bubble wrap | 1/2" (large) barrier bubble, 24" × 250' perforated roll (Uline S-3931P / S-308P, QPS BBL-25024-P) | QPS $32.00 per roll (46.5 m²) ≈ **$0.69/m²** | `wrap_cost_per_m2` 0.60 → **0.70**. 2 layers of 1/2" bubble ≈ 10 mm per side, so `wrap_thickness_mm` stays 10. |
+  | Box | Double-wall corrugated RSC, **ECT-48** (≈ 275 lb test). UPS guidance for a 275 lb double-wall box is up to 80 lb (36 kg). The 500 lb grade goes to 140 lb (64 kg). | PackagingPrice.com 24×24×24" ECT-48, $80.24 per 10 = **$8.02 per box** (≈ 3 m² of board) | `box_cost_per_m2` 1.50 → **2.00** (+ $2.00 per box ≈ $8 for that box). `box_max_part_kg` 30 stays: it is under the 36 kg rating. |
+  | Foam | Polyethylene plank, **2.2 lb/ft³ (35 kg/m³)**, e.g. Ethafoam 220. Firmer than 1.7 lb, and suited to heavy parts. | BGR 48×108×2" plank, $302.30 for 5 ≈ $60 per plank (6 ft³) ≈ **$356/m³** | `foam_density_kg_m3` 30 → **35**; `foam_cost_per_m3` 250 → **360**. |
+
+  Sources: qps4u.com (BBL-25024-P), uline.com (S-3931P, S-308P, S-20991, S-14235), packagingprice.com (24×24×24 double-wall, bundle of 10), store.packbgr.com (2.2 lb PE plank). Prices change. Treat them as order-of-magnitude placeholders until Hadrian gives its own.
+
+<a id="q-13"></a>
+## Q-13 — Full wooden compartments for the heavy parts?
+
+- **Status:** Answered ([Log #26](BUILD_LOG.md#entry-26)): Maxine chose to keep cardboard + foam + wooden blocking for the heavy parts ("Yes, write the plan"). No full compartments and no shaft saddles in phase 1. Both are kept as ideas in [phase-2-intent-considerations.md](phase-2-intent-considerations.md).
+- **Raised in:** [Log #25](BUILD_LOG.md#entry-25)
+- **Context:** Maxine asked, "so we probably must consider the wood compartments idea yes? given the weight of these things". 20 of the 33 parts are over 15 kg (13 brackets at 21.5 kg, 7 shafts at 27.0 kg). Phase 1 already gives each of them **wooden blocking** on four sides, screwed to the deck, plus a hold-down (DES-07). In effect each heavy box sits in an open wooden cell made of cleats. Full plywood compartments (option A in [cost-considerations.md](cost-considerations.md)) add ≈ $1,010 and ≈ 56 kg, and would duplicate what the boxes and foam already do.
+- **Question:** Is cleat-style blocking enough, or should heavy parts get (a) full plywood compartments, or (b) wooden saddles for the 1.57 m shafts only (option E, ≈ +$220)?
+- **Default until answered:** cleat blocking + hold-down for units over 15 kg, as DES-07 says now. No full compartments.

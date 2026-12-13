@@ -30,10 +30,11 @@ Every design is judged against four requirements from the shipping expert:
 
 Hard constraints from the brief:
 
-- The crate is made **entirely of wood and basic fasteners** (nails, screws). No metal brackets.
-- **Cardboard is not an option.** Every order ships in a wooden crate, however small the parts.
-- Disposable packing (foam, bubble wrap) is **not modeled**.
-- **Each part is individually packaged** so that no part can touch or damage another. *(How: see Questions for Maxine, Q-9.)*
+- The crate **structure** is made **entirely of wood and basic fasteners** (nails, screws). No metal brackets.
+- **Every order ships in a wooden crate**, however small the parts. Cardboard is never the outer shipping package.
+- **Each part is individually packaged:** wrapped in **bubble wrap**, then put in **its own cardboard box**. No part can touch or damage another. *(Decided by Maxine: Q-9, Q-10.)*
+- **Foam blocks, cut to size, fill every gap** in the crate around the boxed parts, so nothing can shift or roll in transit.
+- Packing materials are **modeled**. Each boxed part's real size, the foam needed, and their weight and cost are part of the design.
 - Crate size is **not bounded by inventory**. We can build any size.
 - **Flexibility:** no fixed crate configurations. A crate may hold one part, four identical parts, or a whole batch. The design adapts to the geometry, count and weight.
 
@@ -109,8 +110,9 @@ A person who has never seen the order should be able to build the crate from the
 
 - Order and part identification, with a revision or timestamp so the blueprint can be traced to its order.
 - Overall crate dimensions and gross shipping weight.
-- Views of the crate and of how the parts sit inside it. Parts appear only as simple outlines or envelopes, never as the loaded meshes.
+- Views of the crate and of how the boxed parts and foam sit inside it. Parts appear only as simple outlines or envelopes, never as the loaded meshes.
 - A **cut list**: every piece of lumber, with its dimensions and quantity.
+- A **packing list**: for each part, its **wrapped and boxed size**, the box to use and the bubble wrap needed. Also a **foam cut list**: every foam block, with its size and where it goes.
 - A **fastener schedule**: type, size, count and placement.
 - **Assembly steps.**
 - How the parts are **secured**, and how the crate is **lifted** (fork openings, handling points).
@@ -146,12 +148,13 @@ The notes allow us to choose a wood specification and to assume cost parameters.
 
 - **Wood:** heat-treated, ISPM-15-compliant softwood (pine or spruce) in standard lumber sizes. Plywood for panels where useful. *(Approved.)*
 - **Fasteners:** nails and screws only.
+- **Inner packaging:** bubble wrap around each part, a double-wall cardboard box per part rated for its mass, and polyethylene foam blocks cut to fill the gaps. Thicknesses, ratings, densities and prices are placeholders in the configuration file.
 
 ## Non-goals
 
 - Certified engineering analysis (stress, vibration, drop testing). We want a thoughtful, practical design, not a stamped one.
-- Modeling foam or other disposable protective materials.
-- Cardboard or any non-wood packaging. It is not an option.
+- Cardboard as the outer shipping package. Cardboard is used only for the inner per-part boxes.
+- Custom-moulded or contoured foam. Foam is cut as rectangular blocks.
 - Manufacturing-grade CAD. The GLB meshes are approximate and may contain overlapping bodies.
 - Accounts, permissions and multi-tenant concerns, until the hosted phase.
 

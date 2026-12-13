@@ -422,3 +422,122 @@ Inner boxes cost about 6× as much and add about 65% to the shipment weight, so 
 **Files changed:** `BUILD_LOG.md` (appended), `conversation_log/`.
 
 **Response:** confirmed the merge. `main` now holds all the work and logs through #22.
+
+---
+
+<a id="entry-23"></a>
+## #23 — Describe the prototype requirements (succinctly) · 2026-12-13 · ☐
+
+**Prompt**
+> describe the requirements we have for a prototype right now.
+
+**Follow-up** *(sent while #23 was in progress)*
+> succinct as possible plz
+
+**Steps**
+1. Counted the requirements by phase in requirements.md: 72 P1 (the prototype), 9 F (future-readiness), 9 P2 (later).
+2. Summarized P1 in chat, plus the gaps: individual packaging isn't in requirements yet (Q-9/Q-10), and all rates are placeholders.
+
+**Files changed:** `BUILD_LOG.md` (appended).
+
+**Response:** a short summary of the phase 1 prototype requirements and their open gaps.
+
+---
+
+<a id="entry-24"></a>
+## #24 — Bubble wrap + cardboard per part, foam fills every gap · 2026-12-13 · ☐
+
+**Prompt**
+> cardboard should wrap each part, with bubble wrap inside around the part. also, We need foam shaped to fill any gaps in the crate. in your blueprint, you will have to take into account the actual size of each part wrapped, and what foam is needed to fill gap in crate as we do not want the parts rolling around when shipped.
+
+**Follow-up** *(sent while #24 was in progress)*
+> ( you are logging this conversation to buid_log correct ?
+
+**Steps**
+1. Took this as Maxine's answer to [Q-10](Questions%20for%20Maxine.md#q-10): cardboard and bubble wrap are allowed inside the crate. Foam is new and was also excluded by intent.md. Marked Q-10 Answered; the sign-off sub-question was not answered, so Maxine's decision is treated as final.
+2. **intent.md:**
+   - The crate structure stays wood. Every order still ships in a wooden crate, and cardboard is never the outer package.
+   - Each part is bubble-wrapped and in its own cardboard box.
+   - Foam blocks fill every gap.
+   - Packing materials are modeled.
+   - The blueprint gets a packing list (wrapped and boxed sizes) and a foam cut list.
+   - The non-goals now exclude outer cardboard and moulded foam.
+3. **requirements.md:**
+   - A3: pack the "packed unit".
+   - UI-02 and BLP-11: show packed sizes.
+   - DES-01: inner-packaging materials allowed.
+   - DES-04: units may touch; 25 mm of foam to the walls and lid.
+   - DES-06: never rest on foam.
+   - DES-07: every face in contact within 3 mm; wooden blocking for units over 15 kg.
+   - DES-11: packaging mass included.
+   - DES-15: compactness measured on packed units.
+   - **New DES-17** (wrap + box; packed size = envelope + 34 mm per axis), **DES-18** (rectangular foam blocks fill all voids), **CST-11** (packaging cost line); CST-01 now includes it.
+   - BLP-04/05/06/08: views, packing list, foam cut list and assembly steps.
+   - Appendix A: Packaging keys added; `part_clearance_mm` and `restraint_gap_mm` retired. Appendix C: Q7 and Q8 added. Traceability rows updated.
+4. **spec.md:**
+   - New `PackedUnit` and `FoamBlock` types, and modules `packaging.py` and `foam.py`. Foam uses a deterministic grid decomposition with greedy merge, rounding and oversize.
+   - The packer packs packed units, and the restraint rules are revised.
+   - The cost component gets a packaging line.
+   - The checker gets DES-17 and DES-18 (its own voxel grid, `checker_grid_mm`).
+   - The blueprint gets the packing list, foam cut list and new assembly steps.
+   - The config sketch gets a `[packaging]` section; O-6 added.
+5. Estimated foam for the sample order: ≈ 1.1 m³, ≈ $480, ≈ 34 kg at 40% voids. Total packaging ≈ $780. Added this as [cost-considerations.md §8](cost-considerations.md#8-decision-d--foam-fill) and marked the decision there.
+6. Wrote question [Q-11](Questions%20for%20Maxine.md#q-11) (is foam alone enough for heavy parts? default: wooden blocking above 15 kg) and question [Q-12](Questions%20for%20Maxine.md#q-12) (real packaging materials and prices).
+7. Updated HANDOFF.md: packaging decided, open questions, next log #25, next question Q-13.
+8. On the follow-up: confirmed that yes, every prompt is logged in BUILD_LOG.md (append only), and the full conversation goes to `conversation_log/` automatically.
+
+**Files changed:** `intent.md`, `requirements.md`, `spec.md`, `cost-considerations.md`, `Questions for Maxine.md`, `HANDOFF.md`, `BUILD_LOG.md` (appended). Not committed.
+
+**Response:** summarized the changes. The blueprint will list each part's packed size and box, and a labelled foam cut list shown on the views. Foam adds ≈ $480, for ≈ $780 of packaging in total. Q-11 and Q-12 are open, with usable defaults.
+
+<a id="entry-25"></a>
+## #25 — Q-11 by data, Q-12 web prices, phase-2 doc, compartments · 2026-12-13 · ☐
+
+> Q-11 are there any over that in parts.json ? if not, ignore for now but write it down as a future consideration for a new phase. Make a doc called "phase-2-intent-considerations.md" and drop it there. Q-12: suggest something, i am not sure, search internet. Once we are here, we are close to starting to build phase 1.
+
+**Follow-ups** *(sent while #25 was in progress)*
+> so we probably must consider the wood compartments idea yes ?
+> given the weight of these things
+> what is the price difference between wooden compartments vs the cardboard bubble wrap idea
+
+**Steps**
+1. Checked the masses in parts.json. The bracket is 21.5 kg and the shaft 27.0 kg, both over 15 kg; the housing is 11.8 kg. So the "if not" case doesn't apply: blocking stays in phase 1. Marked [Q-11](Questions%20for%20Maxine.md#q-11) answered by data.
+2. Created `phase-2-intent-considerations.md`. It covers heavy-part restraint refinements (threshold by material, parts over the box rating, compartments or saddles, a foam bearing check), packaging materials (stock box sizes, moulded foam, VCI) and orders (consolidation, SPL-07, shape-aware packing).
+3. Searched the web (built-in browser, DuckDuckGo). Found 1/2" bubble at ≈ $0.69/m² (QPS $32 per 24"×250' roll); ECT-48 double-wall 24" cube at $8.02 per box (UPS guidance for 275 lb double-wall: 36 kg); and 2.2 lb PE foam plank at ≈ $356/m³ (BGR).
+4. Wrote the suggestion and sources into [Q-12](Questions%20for%20Maxine.md#q-12). Updated the defaults in requirements Appendix A and the spec.md config: wrap 0.70, box 2.00/m², foam 35 kg/m³ at $360/m³. Updated spec O-6.
+5. Appended cost-considerations.md §9: packaging ≈ $955 at web prices (was ≈ $780). It also notes that heavy parts already get wooden cleat blocking.
+6. Wrote question [Q-13](Questions%20for%20Maxine.md#q-13) (full wooden compartments or shaft saddles for heavy parts? default: cleat blocking only).
+7. Answered the price question from cost-considerations §3 and §9: compartments (A) ≈ $1,010 · 56 kg extra; bubble + cardboard (D) ≈ $355 · 26 kg; D + foam ≈ $955.
+8. Updated HANDOFF.md: date, PRs #1 and #2 merged, uncommitted changes, Q-13, phase-2 doc, next log #26, next question Q-14.
+
+**Files changed:** `Questions for Maxine.md`, `requirements.md`, `spec.md`, `cost-considerations.md`, `phase-2-intent-considerations.md` (new), `HANDOFF.md`, `BUILD_LOG.md` (appended). Not committed.
+
+**Response:** 2 of 3 parts are over 15 kg, so blocking stays in phase 1. Suggested real materials with prices. Compared compartments with cardboard: A ≈ $1,010, D ≈ $355, D + foam ≈ $955. Recommended keeping D + foam + cleat blocking (Q-13 open). Next step: the phase 1 implementation plan.
+
+<a id="entry-26"></a>
+## #26 — Phase 1 implementation plan · 2026-12-13 · ☐
+
+> Yes, write the plan
+
+**Steps**
+1. Took the answer as Maxine's choice on [Q-13](Questions%20for%20Maxine.md#q-13): keep cardboard + foam + wooden blocking for heavy parts, with no full compartments. Marked Q-13 Answered and updated spec O-6.
+2. Read spec §2–§6 (architecture, data model, components, file manifest, tests) and the list of P1/F requirement IDs.
+3. Wrote `plan.md`: 13 milestones, M0 (skeleton) → M12 (end-to-end test and demo). Each has its files, a done-when check and the requirement IDs it covers. The order is inside out: config/model → intake → packing → structure → foam → cost → independent checker → splitter → blueprint → storage/pipeline → web.
+4. Updated HANDOFF.md: plan done, Q-13 answered, next step M0, next log #27.
+
+**Files changed:** `plan.md` (new), `Questions for Maxine.md`, `spec.md`, `HANDOFF.md`, `BUILD_LOG.md` (appended). Not committed.
+
+**Response:** summarized the 13 milestones and suggested committing the docs on a branch before starting M0.
+
+<a id="entry-27"></a>
+## #27 — Commit logs #23–#26 · 2026-12-13 · ☐
+
+> Commit the working tree changes with a sensible message.
+
+**Steps**
+1. Created branch `docs/packaging-foam-plan` from `main` (per the rule: branch first, never commit straight to main).
+2. Committed every working-tree change, including `conversation_log/`, `plan.md` and `phase-2-intent-considerations.md`.
+
+**Files changed:** `BUILD_LOG.md` (appended). Not pushed.
+
+**Response:** reported the branch and the commit; pushing and a PR are next if wanted.

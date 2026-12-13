@@ -304,3 +304,19 @@ Inner boxes cost about 6× as much and add about 65% to the shipment weight, so 
 > push everything too
 
 4. Pushed `docs/requirements-spec-packaging` to `origin` (GitHub). It is not merged into `main`.
+
+---
+
+<a id="entry-15"></a>
+## #15 — Open a pull request · 2026-12-12 · ☐
+
+**Prompt** *(the "Create PR" button in the app)*
+> Create a pull request for the changes in this session, ready for review (not a draft).
+
+**Steps**
+1. Committed the pending changes: the auto-updated `conversation_log/` and this entry.
+2. Pushed `docs/requirements-spec-packaging`, then opened a ready-for-review PR into `main` with `gh pr create`.
+
+**Files changed:** `BUILD_LOG.md`, `conversation_log/`.
+
+**Response:** reported the PR link.

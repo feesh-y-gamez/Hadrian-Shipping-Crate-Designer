@@ -59,6 +59,6 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 ## 7. How to continue the history
 
 Keep following [CLAUDE.md](CLAUDE.md):
-- add a BUILD_LOG.md entry for every prompt, starting at **#15**;
+- add a BUILD_LOG.md entry for every prompt, starting at **#16**;
 - add new questions as **Q-11** onwards;
 - conversation_log/ fills itself.

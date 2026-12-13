@@ -371,3 +371,38 @@ Inner boxes cost about 6× as much and add about 65% to the shipment weight, so 
 **Files changed:** `CLAUDE.md`, `scripts/export_transcript.py`, `BUILD_LOG.md` (appended).
 
 **Response:** confirmed logging continues and is append-only. The guard prevents the auto-log from shrinking. The PR still waits on the gh sign-in.
+
+---
+
+<a id="entry-20"></a>
+## #20 — "Logged in" (gh still not logged in; restarted the sign-in) · 2026-12-13 · ☐
+
+**Prompt**
+> Logged in
+
+**Steps**
+1. Ran `gh auth status`: still not logged in. The "gh sign-in" tab was still waiting at "Press Enter…", because gh only starts checking for the approval after Enter is pressed.
+2. Couldn't close that tab: Maxine had typed in it, so it's hers.
+3. Started a fresh `gh auth login --web` in the background. It printed a new one-time code (also copied to the clipboard) and is now waiting for approval.
+4. Opened https://github.com/login/device in the browser pane. It asked for a GitHub sign-in, because the pane isn't signed in.
+
+**Files changed:** `BUILD_LOG.md` (appended).
+
+**Response:** asked Maxine to enter the new code at github.com/login/device, in the pane or her own browser, and authorize. Once gh is logged in, Claude opens the PR.
+
+---
+
+<a id="entry-21"></a>
+## #21 — "Authorized": gh logged in, PR opened · 2026-12-13 · ☐
+
+**Prompt**
+> Authorized
+
+**Steps**
+1. The background `gh auth login` finished: "✓ Logged in as feesh-y-gamez" (stored in the Windows keyring). `gh auth status` confirms it.
+2. Committed the pending log changes (#20, #21 and the conversation log) on `docs/handoff-after-pr1` and pushed.
+3. Opened a ready-for-review PR into `main` with `gh pr create`.
+
+**Files changed:** `BUILD_LOG.md` (appended), `conversation_log/`.
+
+**Response:** reported the PR link.

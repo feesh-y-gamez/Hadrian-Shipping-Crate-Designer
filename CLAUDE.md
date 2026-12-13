@@ -9,6 +9,7 @@
 
 ## Full conversation log (automatic)
 - A Stop hook (`.claude/settings.json`) runs `scripts/export_transcript.py` after every turn. It writes `conversation_log/<date>_<session>.md` with every prompt, every response and every tool call and result. Thinking is not included.
+- **Cross-session:** each session writes its own file, and `conversation_log/INDEX.md` lists every session in order. BUILD_LOG.md numbering and Q-n numbering continue across sessions, never restart. **Commit `conversation_log/` with every commit** so the history reaches GitHub and other machines.
 - It runs automatically; don't edit those files by hand. If the hook is missing or broken, fix it, or run `python scripts/export_transcript.py <transcript.jsonl>` by hand.
 
 ## Build log (always)

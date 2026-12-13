@@ -320,3 +320,105 @@ Inner boxes cost about 6× as much and add about 65% to the shipment weight, so 
 **Files changed:** `BUILD_LOG.md`, `conversation_log/`.
 
 **Response:** reported the PR link.
+
+---
+
+<a id="entry-17"></a>
+## #17 — Open a PR for the handoff branch · 2026-12-13 · ☐
+
+**Prompt** *(the "Create PR" button in the app)*
+> Create a pull request for the changes in this session, ready for review (not a draft).
+
+**Steps**
+1. Committed the pending auto-updated conversation log and this entry on `docs/handoff-after-pr1`, then pushed.
+2. `gh` is not installed, so opened the PR from GitHub's compare page in the browser pane, where Maxine is signed in: base `main`, ready for review.
+
+**Files changed:** `BUILD_LOG.md`, `HANDOFF.md`, `conversation_log/`.
+
+**Response:** reported the PR link.
+
+---
+
+<a id="entry-18"></a>
+## #18 — "Signed in" (gh login not finished yet) · 2026-12-13 · ☐
+
+**Prompt**
+> Signed in
+
+**Steps**
+1. Ran `gh auth status`: still "not logged into any GitHub hosts".
+2. Read the "gh sign-in" terminal tab. It was waiting at "Press Enter to open https://github.com/login/device", with the one-time code already copied to the clipboard.
+3. Brought the terminal tab forward.
+
+**Files changed:** none.
+
+**Response:** explained that signing in to the website doesn't count. Maxine needs to press Enter in the terminal, paste the code on GitHub, authorize, and wait for "Logged in as …". The PR is still not opened.
+
+---
+
+<a id="entry-19"></a>
+## #19 — Keep logging, append only · 2026-12-13 · ☐
+
+**Prompt**
+> ensure we continue our logging, do NOT delete what is in it, add only
+
+**Steps**
+1. Added an **append-only rule** to CLAUDE.md. Nothing in BUILD_LOG.md, conversation_log/ or the questions file may be deleted or rewritten. Corrections go in new entries.
+2. Added an **append-only guard** to `scripts/export_transcript.py`. A session's conversation log may only grow: if a new render is ever shorter (for example, the transcript was trimmed), the existing file is kept untouched.
+3. Checked again: `gh auth status` still says not logged in, so the PR is still pending.
+4. Note for honesty: before this rule, earlier entries were edited in place a few times. The #6 response was corrected (pointing to #8), a follow-up prompt was added inside #14 and #16, and HANDOFF's "next entry" number was bumped. From now on, changes like these are new entries only.
+
+**Files changed:** `CLAUDE.md`, `scripts/export_transcript.py`, `BUILD_LOG.md` (appended).
+
+**Response:** confirmed logging continues and is append-only. The guard prevents the auto-log from shrinking. The PR still waits on the gh sign-in.
+
+---
+
+<a id="entry-20"></a>
+## #20 — "Logged in" (gh still not logged in; restarted the sign-in) · 2026-12-13 · ☐
+
+**Prompt**
+> Logged in
+
+**Steps**
+1. Ran `gh auth status`: still not logged in. The "gh sign-in" tab was still waiting at "Press Enter…", because gh only starts checking for the approval after Enter is pressed.
+2. Couldn't close that tab: Maxine had typed in it, so it's hers.
+3. Started a fresh `gh auth login --web` in the background. It printed a new one-time code (also copied to the clipboard) and is now waiting for approval.
+4. Opened https://github.com/login/device in the browser pane. It asked for a GitHub sign-in, because the pane isn't signed in.
+
+**Files changed:** `BUILD_LOG.md` (appended).
+
+**Response:** asked Maxine to enter the new code at github.com/login/device, in the pane or her own browser, and authorize. Once gh is logged in, Claude opens the PR.
+
+---
+
+<a id="entry-21"></a>
+## #21 — "Authorized": gh logged in, PR opened · 2026-12-13 · ☐
+
+**Prompt**
+> Authorized
+
+**Steps**
+1. The background `gh auth login` finished: "✓ Logged in as feesh-y-gamez" (stored in the Windows keyring). `gh auth status` confirms it.
+2. Committed the pending log changes (#20, #21 and the conversation log) on `docs/handoff-after-pr1` and pushed.
+3. Opened a ready-for-review PR into `main` with `gh pr create`.
+
+**Files changed:** `BUILD_LOG.md` (appended), `conversation_log/`.
+
+**Response:** reported the PR link.
+
+---
+
+<a id="entry-22"></a>
+## #22 — Merge PR #2 · 2026-12-13 · ☐
+
+**Prompt**
+> Yes, merge it
+
+**Steps**
+1. Appended this entry, refreshed the conversation log, then committed and pushed to `docs/handoff-after-pr1` so it is part of PR #2.
+2. Merged [PR #2](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/2) into `main` with a merge commit, like PR #1. Then switched the local checkout to `main` and pulled.
+
+**Files changed:** `BUILD_LOG.md` (appended), `conversation_log/`.
+
+**Response:** confirmed the merge. `main` now holds all the work and logs through #22.

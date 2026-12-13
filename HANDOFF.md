@@ -28,6 +28,7 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 | [cost-considerations.md](cost-considerations.md) | Per-part packaging options A–E with cost, weight and risk, plus a recommendation. |
 | [Questions for Maxine.md](Questions%20for%20Maxine.md) | Every open and answered question (Q-1…Q-10) with the defaults in use. |
 | [BUILD_LOG.md](BUILD_LOG.md) | **History:** one entry per prompt (verbatim), the steps taken, files changed and a response summary. Entries #1–#13. |
+| [conversation_log/INDEX.md](conversation_log/INDEX.md) | Index of every session's verbatim log, oldest first, kept up automatically. |
 | [conversation_log/](conversation_log/) | **Full verbatim history:** every prompt, response, command and result. Auto-written after every turn by a Stop hook. |
 | [CLAUDE.md](CLAUDE.md) | Working rules: keep the logs, record questions, keep the docs in sync. |
 | `scripts/export_transcript.py` | Writes conversation_log/ (run by the hook in `.claude/settings.json`). |

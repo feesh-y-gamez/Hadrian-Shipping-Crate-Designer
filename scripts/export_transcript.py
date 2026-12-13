@@ -145,9 +145,38 @@ def main() -> int:
     session, date, md = render(transcript)
     OUT_DIR.mkdir(exist_ok=True)
     target = OUT_DIR / f"{date}_{session[:8]}.md"
+    # Append-only guard: a session log may only grow. If the transcript was trimmed or
+    # cleaned up and the new render is shorter, keep the existing log untouched.
+    if target.exists() and len(md) < len(target.read_text(encoding="utf-8")):
+        print(f"kept {target}: new render is shorter than the existing log", file=sys.stderr)
+        write_index()
+        return 0
     target.write_text(md, encoding="utf-8", newline="\n")
+    write_index()
     print(f"wrote {target}")
     return 0
+
+
+def write_index() -> None:
+    """conversation_log/INDEX.md: every session's log, oldest first, so history reads across sessions."""
+    rows = []
+    for f in OUT_DIR.glob("*.md"):
+        if f.name == "INDEX.md":
+            continue
+        text = f.read_text(encoding="utf-8")
+        started = re.search(r"Started ([0-9: -]+)\.", text)
+        first = re.search(r"## 🧑 Prompt 1 .*?\n\n> (.*)", text)
+        prompts = len(re.findall(r"^## 🧑 Prompt ", text, re.M))
+        rows.append((started.group(1) if started else "", f.name, prompts,
+                     (first.group(1)[:90] + "…") if first and len(first.group(1)) > 90 else (first.group(1) if first else "")))
+    rows.sort()
+    lines = ["# Conversation log index", "",
+             "Every Claude Code session on this project, oldest first. Generated automatically; do not edit by hand.",
+             "Curated history: [BUILD_LOG.md](../BUILD_LOG.md) · Current status: [HANDOFF.md](../HANDOFF.md)", "",
+             "| # | Started | Session log | Prompts | First prompt |", "|---|---|---|---|---|"]
+    for i, (started, name, prompts, first) in enumerate(rows, 1):
+        lines.append(f"| {i} | {started} | [{name}]({name}) | {prompts} | {first.replace('|', '/')} |")
+    (OUT_DIR / "INDEX.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

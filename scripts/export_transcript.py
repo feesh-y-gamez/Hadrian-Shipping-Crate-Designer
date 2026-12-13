@@ -145,6 +145,12 @@ def main() -> int:
     session, date, md = render(transcript)
     OUT_DIR.mkdir(exist_ok=True)
     target = OUT_DIR / f"{date}_{session[:8]}.md"
+    # Append-only guard: a session log may only grow. If the transcript was trimmed or
+    # cleaned up and the new render is shorter, keep the existing log untouched.
+    if target.exists() and len(md) < len(target.read_text(encoding="utf-8")):
+        print(f"kept {target}: new render is shorter than the existing log", file=sys.stderr)
+        write_index()
+        return 0
     target.write_text(md, encoding="utf-8", newline="\n")
     write_index()
     print(f"wrote {target}")

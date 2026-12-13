@@ -336,3 +336,38 @@ Inner boxes cost about 6× as much and add about 65% to the shipment weight, so 
 **Files changed:** `BUILD_LOG.md`, `HANDOFF.md`, `conversation_log/`.
 
 **Response:** reported the PR link.
+
+---
+
+<a id="entry-18"></a>
+## #18 — "Signed in" (gh login not finished yet) · 2026-12-13 · ☐
+
+**Prompt**
+> Signed in
+
+**Steps**
+1. Ran `gh auth status`: still "not logged into any GitHub hosts".
+2. Read the "gh sign-in" terminal tab. It was waiting at "Press Enter to open https://github.com/login/device", with the one-time code already copied to the clipboard.
+3. Brought the terminal tab forward.
+
+**Files changed:** none.
+
+**Response:** explained that signing in to the website doesn't count. Maxine needs to press Enter in the terminal, paste the code on GitHub, authorize, and wait for "Logged in as …". The PR is still not opened.
+
+---
+
+<a id="entry-19"></a>
+## #19 — Keep logging, append only · 2026-12-13 · ☐
+
+**Prompt**
+> ensure we continue our logging, do NOT delete what is in it, add only
+
+**Steps**
+1. Added an **append-only rule** to CLAUDE.md. Nothing in BUILD_LOG.md, conversation_log/ or the questions file may be deleted or rewritten. Corrections go in new entries.
+2. Added an **append-only guard** to `scripts/export_transcript.py`. A session's conversation log may only grow: if a new render is ever shorter (for example, the transcript was trimmed), the existing file is kept untouched.
+3. Checked again: `gh auth status` still says not logged in, so the PR is still pending.
+4. Note for honesty: before this rule, earlier entries were edited in place a few times. The #6 response was corrected (pointing to #8), a follow-up prompt was added inside #14 and #16, and HANDOFF's "next entry" number was bumped. From now on, changes like these are new entries only.
+
+**Files changed:** `CLAUDE.md`, `scripts/export_transcript.py`, `BUILD_LOG.md` (appended).
+
+**Response:** confirmed logging continues and is append-only. The guard prevents the auto-log from shrinking. The PR still waits on the gh sign-in.

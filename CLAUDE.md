@@ -22,6 +22,8 @@ For **every** user prompt, append an entry to `BUILD_LOG.md`:
 
 Log only prompts sent to Claude, not slash commands. Update the log before the end of the turn.
 
+**Append only (Maxine's rule, log #19).** Never delete or rewrite anything already in `BUILD_LOG.md`, `conversation_log/` or `Questions for Maxine.md`. Add new entries at the end. To correct an earlier entry, add a new entry that says what was wrong; don't edit the old one. (Q-n status lines may be updated when a question is answered, but the original question text stays.)
+
 ## Questions for Maxine (always)
 - Whenever a question, ambiguity or assumption comes up, add it to `Questions for Maxine.md` as `Q-n`. Give it an anchor `<a id="q-n"></a>`, a status, the log entry it was raised in, and the default being used.
 - In that log entry's steps, write **"Wrote question [Q-n](Questions%20for%20Maxine.md#q-n)"**.

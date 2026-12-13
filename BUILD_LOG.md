@@ -320,3 +320,19 @@ Inner boxes cost about 6× as much and add about 65% to the shipment weight, so 
 **Files changed:** `BUILD_LOG.md`, `conversation_log/`.
 
 **Response:** reported the PR link.
+
+---
+
+<a id="entry-17"></a>
+## #17 — Open a PR for the handoff branch · 2026-12-13 · ☐
+
+**Prompt** *(the "Create PR" button in the app)*
+> Create a pull request for the changes in this session, ready for review (not a draft).
+
+**Steps**
+1. Committed the pending auto-updated conversation log and this entry on `docs/handoff-after-pr1`, then pushed.
+2. `gh` is not installed, so opened the PR from GitHub's compare page in the browser pane, where Maxine is signed in: base `main`, ready for review.
+
+**Files changed:** `BUILD_LOG.md`, `HANDOFF.md`, `conversation_log/`.
+
+**Response:** reported the PR link.

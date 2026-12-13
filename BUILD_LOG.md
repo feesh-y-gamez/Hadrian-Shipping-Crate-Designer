@@ -406,3 +406,19 @@ Inner boxes cost about 6× as much and add about 65% to the shipment weight, so 
 **Files changed:** `BUILD_LOG.md` (appended), `conversation_log/`.
 
 **Response:** reported the PR link.
+
+---
+
+<a id="entry-22"></a>
+## #22 — Merge PR #2 · 2026-12-13 · ☐
+
+**Prompt**
+> Yes, merge it
+
+**Steps**
+1. Appended this entry, refreshed the conversation log, then committed and pushed to `docs/handoff-after-pr1` so it is part of PR #2.
+2. Merged [PR #2](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/2) into `main` with a merge commit, like PR #1. Then switched the local checkout to `main` and pulled.
+
+**Files changed:** `BUILD_LOG.md` (appended), `conversation_log/`.
+
+**Response:** confirmed the merge. `main` now holds all the work and logs through #22.

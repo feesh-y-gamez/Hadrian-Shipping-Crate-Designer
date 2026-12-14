@@ -557,3 +557,40 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
 
 **Response:** yes; repeated the push and PR commands.
+
+<a id="entry-55"></a>
+## #55 — What to do on the PC · 2026-12-13 · ☐
+
+> ok what do i need to do on the pc ?
+
+**Steps**
+1. Gave the PC steps from HANDOFF.md §0: fetch, check out `feat/m0-skeleton`, discard stale local changes if any, pull, rebuild `.venv`, run pytest and `compliance_check.py`, start Claude Code with "Read HANDOFF.md and continue". Don't re-apply the old Dropbox patch.
+
+**Files changed:** none at the time (logged in #57's commit).
+
+**Response:** the four PC steps.
+
+<a id="entry-56"></a>
+## #56 — Push confirmed · 2026-12-13 · ☐
+
+> just pull that
+
+**Steps**
+1. Checked GitHub: `feat/m0-skeleton` = `a304d54`, same as the Mac. Maxine's push worked.
+
+**Files changed:** none at the time.
+
+**Response:** confirmed the push; on the PC just pull (then rebuild `.venv` and continue from HANDOFF.md).
+
+<a id="entry-57"></a>
+## #57 — Commit PC-handoff.txt · 2026-12-13 · ☐
+
+> i just copy your chat into pc handoff.txt push it
+
+**Steps**
+1. Found `PC-handoff.txt` (Maxine's copy of the PC steps from #55–#56) in the project folder; checked it holds no secrets.
+2. Linked it from HANDOFF.md §0. Logged #55–#57. Committed. Push from the Mac (Claude has no GitHub push access here).
+
+**Files changed:** `PC-handoff.txt` (new), `HANDOFF.md`, `Phase_1_BUILD_LOG.md`.
+
+**Response:** committed; gave the one-line push.

@@ -1,0 +1,61 @@
+On the PC, in PowerShell, after you've pushed from the Mac:
+
+1. Get the code
+
+cd X:\Development\python\Hadrian-Shipping-Crate-Designer
+git fetch
+git checkout feat/m0-skeleton
+git status
+
+If git status shows leftover local changes from before the move, discard them with git checkout -- ., because GitHub now has the newer versions. Then:
+
+git pull
+git log --oneline -1
+
+The commit at the top should be a304d54 Never-on-end rule….
+
+2. Rebuild Python
+
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+
+3. Check it
+
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python scripts\compliance_check.py
+
+You should see 180 passed and all measurements pass.
+
+4. Start Claude Code in that folder by running claude, then say:
+
+Read HANDOFF.md and continue.
+
+It will pick up from HANDOFF.md §5:
+
+Check the PR is open.
+Ask you about A14, which needs your answers to Q-20 and Q-21.
+Ask about the two small edge-case tests.
+Then start M1.
+
+Don't apply the old uncommitted-changes.patch from Dropbox, because it's already in this commit.
+
+The build log ends at #54, so this question isn't recorded. That's on purpose: logging it would add a file change after your push. Mention it to Claude on the PC if you want it logged as #55.
+
+just pull that
+
+Working out what "just pull that" means.
+
+I'll check whether your push reached GitHub:
+
+The push worked: GitHub has a304d54. So yes, on the PC you just pull it:
+
+cd X:\Development\python\Hadrian-Shipping-Crate-Designer
+git fetch
+git checkout feat/m0-skeleton
+git pull
+
+If git pull complains about local changes, run git checkout -- . first and then pull again. Those changes are older copies of work that's already in this commit.
+
+After that, I'd still rebuild Python (.venv\Scripts\python -m pip install -e ".[dev]"), because the code has new dependencies like pytest-cov. Then open Claude Code there and say "Read HANDOFF.md and continue."
+
+I can't run anything on the PC from here, because this chat only reaches your Mac.

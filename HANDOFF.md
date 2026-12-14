@@ -8,6 +8,8 @@
 
 ## 0. Resume on the Windows PC in 5 minutes
 
+(The same steps, as Maxine saved them, are in [PC-handoff.txt](PC-handoff.txt).)
+
 1. **Get the code.** The Mac commit on `feat/m0-skeleton` must have been pushed first (§2, Git). Then, in PowerShell:
    ```
    cd X:\Development\python\Hadrian-Shipping-Crate-Designer
@@ -84,7 +86,7 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 **Logging (append only, never delete or rewrite):** one entry per prompt in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) (prompt verbatim, steps matching the task list, files changed, response); questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #60. Next question: Q-23.**
+**Next log entry: #65. Next question: Q-24.** (Log numbers #55–#59 were used twice, on the Mac and on this PC; see log #64 and Q-23.)
 
 ## 5. What's next, in order
 

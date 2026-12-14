@@ -259,3 +259,16 @@ Questions Claude raised while building. Each one says where it came from (the bu
   - (b) The **whole interior**, padding included, is at most 15% empty (`max_void_ratio` = 0.15). That fails every sample crate unless the padding is cut.
   - (c) Something else.
 - **Default until answered:** nothing changes; 0.60 stays as written; A14 stays open. The recommendation is (a). It matches the intent (don't ship air, and keep foam cost down) without fighting the protection rules, and it would replace Q-20 and Q-21.
+
+<a id="q-23"></a>
+## Q-23 — Build log numbers #55–#59 were used twice
+
+- **Status:** Open
+- **Raised in:** [Log #64](Phase_1_BUILD_LOG.md#entry-64)
+- **Context:** On 2026-12-13/14 two sessions ran at the same time: the Mac (Claude desktop app) wrote #55–#63, and the Windows PC (Claude Code) wrote #55–#59 for the A14 fix. Both started at #55 because each read HANDOFF.md before the other pushed. In the merge both series were kept word for word (append-only): the Mac series first (lines "What to do on the PC" … "Presentation was asked for in the wrong chat"), then the PC series ("Pull the latest on the Windows PC" … "Re-run the test builder for the A14 gaps"). Anchors `entry-55` to `entry-59` now exist twice; a link goes to the Mac one.
+- **Question:** How should the duplicates be referred to?
+  - (a) Leave both as written. Refer to the PC series as "PC #55–#59" from now on, and continue at #64 (already the next free number). No old text is changed.
+  - (b) Add anchors `entry-pc-55` … `entry-pc-59` to the PC series headings (an addition, not a rewrite).
+  - (c) Another rule you prefer.
+  - Prevention: only one machine works on the project at a time, and pull before the first prompt.
+- **Default until answered:** (a).

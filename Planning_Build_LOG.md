@@ -541,3 +541,22 @@ Inner boxes cost about 6× as much and add about 65% to the shipment weight, so 
 **Files changed:** `BUILD_LOG.md` (appended). Not pushed.
 
 **Response:** reported the branch and the commit; pushing and a PR are next if wanted.
+
+<a id="entry-28"></a>
+## #28 — Merge PR #3 · 2026-12-13 · ☐
+
+> Yes, merge it
+
+**Steps**
+1. (The `/create-pr` command before this one is not logged, as a slash command; it pushed `docs/packaging-foam-plan` with an extra conversation-log commit and opened PR #3.)
+2. Merged [PR #3](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/3) into `main` with a merge commit (`ee102cb`).
+3. Switched local to `main` and fast-forwarded it to `origin/main`.
+4. Updated HANDOFF.md: PR #3 merged, next log #29.
+
+**Files changed:** `HANDOFF.md`, `BUILD_LOG.md` (appended). Not committed; they go on the next branch.
+
+**Response:** confirmed the merge; next step is M0 of plan.md.
+
+---
+
+**Planning log closed (2026-12-13).** This file was `BUILD_LOG.md`; it was renamed to `Planning_Build_LOG.md` at Maxine's request and holds entries #1–#28 (planning: intent, requirements, spec, packaging, plan). The log continues in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md), starting at **#29**.

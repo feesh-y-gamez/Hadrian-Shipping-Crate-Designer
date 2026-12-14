@@ -1,0 +1,111 @@
+# Shipping Crate Designer — the single configuration file (CFG-01).
+# All values are ASSUMED PLACEHOLDERS until Hadrian's shipper confirms them
+# (requirements Appendix A; packaging prices from a web search, Q-12).
+# Relative paths resolve against this file's folder.
+
+[runtime]
+host = "127.0.0.1"
+port = 8080
+manifest_path = "../Sample Parts/parts.json"
+blueprint_dir = "../blueprints"
+log_dir = "../logs"
+
+[order]
+po_number = "PO-ASSUMED-001"
+customer = "Assumed customer"
+default_quantity_if_missing = 1
+
+[cost]
+currency = "USD"
+material_cost_per_sqft = "6.00"
+fastener_allowance_pct = "5"
+labor_rate_per_hour = "45.00"
+labor_minutes_per_piece = "6"
+freight_rate_per_lb = "0.45"
+dim_weight_divisor = 139            # cubic inches per pound
+oversize_length_ft = "6"
+oversize_surcharge = "150.00"
+overweight_lb = "200"
+overweight_surcharge = "200.00"
+
+[design]
+person_lift_max_kg = 23
+fork_opening_min_height_mm = 100
+fork_opening_min_width_mm = 200
+max_void_ratio = 0.60
+geometry_tolerance_mm = 1.0
+
+[materials]
+wood_spec = "Heat-treated softwood, ISPM-15 marked (HT)"
+fastener_types = ["nail", "screw"]
+
+[packaging]
+wrap_layers = 2
+wrap_thickness_mm = 10              # per side
+wrap_cost_per_m2 = "0.70"           # ~$32 per 24in x 250ft 1/2in roll (Q-12)
+wrap_kg_per_m2 = 0.05
+box_wall_mm = 7                     # double-wall corrugated, ECT-48 (~36 kg rated)
+box_max_part_kg = 30
+box_cost_per_m2 = "2.00"            # ~$8 per 24in cube box (Q-12)
+box_cost_per_box = "2.00"
+box_kg_per_m2 = 0.75
+foam_type = "polyethylene 2.2 lb/ft3"
+foam_density_kg_m3 = 35
+foam_cost_per_m3 = "360.00"         # ~$60 per 48x108x2in plank (Q-12)
+foam_min_wall_mm = 25
+foam_min_block_mm = 10
+foam_cut_increment_mm = 5
+foam_oversize_mm = 3
+max_free_gap_mm = 3
+foam_only_max_kg = 15
+pack_minutes_per_part = 5
+foam_minutes_per_block = 2
+
+# Lumber catalog: ACTUAL (not nominal) dimensions. Strength values are placeholders (Q-3).
+[[lumber_catalog]]
+id = "1x4"
+kind = "board"
+thickness_mm = 19
+width_mm = 89
+max_length_mm = 4880
+density_kg_m3 = 450
+
+[[lumber_catalog]]
+id = "2x4"
+kind = "board"
+thickness_mm = 38
+width_mm = 89
+max_length_mm = 4880
+density_kg_m3 = 450
+
+[[lumber_catalog]]
+id = "4x4"
+kind = "board"
+thickness_mm = 89
+width_mm = 89
+max_length_mm = 4880
+density_kg_m3 = 450
+
+[[lumber_catalog]]
+id = "4x6"
+kind = "board"
+thickness_mm = 89
+width_mm = 140
+max_length_mm = 4880
+density_kg_m3 = 450
+
+[[lumber_catalog]]
+id = "ply12"
+kind = "sheet"
+thickness_mm = 12
+width_mm = 1220
+max_length_mm = 2440
+density_kg_m3 = 550
+
+[[lumber_catalog]]
+id = "ply18"
+kind = "sheet"
+thickness_mm = 18
+width_mm = 1220
+max_length_mm = 2440
+density_kg_m3 = 550

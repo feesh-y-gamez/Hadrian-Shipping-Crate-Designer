@@ -10,13 +10,13 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 | Area | State |
 |---|---|
-| Intent → requirements sync | ✅ Done ([Log #2](BUILD_LOG.md#entry-2)). Requirements edited: DEP-01, ORD-03, DES-04, Appendix C. |
+| Intent → requirements sync | ✅ Done ([Log #2](Planning_Build_LOG.md#entry-2)). Requirements edited: DEP-01, ORD-03, DES-04, Appendix C. |
 | Spec | ✅ First version: [spec.md](spec.md) (FastAPI, Jinja2, Pydantic, trimesh, TOML config; architecture, data model, algorithms, file manifest, tests). |
 | Packing model | ✅ Decided: parts are packed as **bounding boxes** ([Q-1](Questions%20for%20Maxine.md#q-1)). |
 | Per-part packaging | ✅ **Decided** ([Q-10](Questions%20for%20Maxine.md#q-10), log #24): bubble wrap + its own cardboard box per part, and foam blocks filling every gap. intent.md, requirements.md (DES-17, DES-18, CST-11) and spec.md are updated. Cost ≈ $955 at web-sourced prices ([cost-considerations.md §9](cost-considerations.md)). Wooden blocking for parts over 15 kg is confirmed (Q-11). No full compartments (Q-13). |
 | Implementation plan | ✅ [plan.md](plan.md): milestones M0–M12 mapped to requirement IDs (log #26). |
-| Code | ⬜ None yet. |
-| Git | PRs #1 and #2 are merged into `main`. The changes from logs #23–#26 are **not committed yet** (they need a new branch first). |
+| Code | 🟡 **M0 done** and a **rough end-to-end prototype (P0)** running, on branch `feat/m0-skeleton` (logs #30, #32). 17 tests pass. Start it with `.venv/Scripts/python -m crate_designer` → http://127.0.0.1:8080. Next: **M1** (make config + data model real). |
+| Git | PRs #1, #2 and #3 are merged into `main` (log #28). Later changes go on a new branch first. |
 | Phase 2 ideas | [phase-2-intent-considerations.md](phase-2-intent-considerations.md) (log #25). |
 
 ## 3. Where everything is
@@ -29,7 +29,8 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 | [plan.md](plan.md) | Phase 1 build plan: milestones M0–M12 with requirement IDs and done-when checks. |
 | [cost-considerations.md](cost-considerations.md) | Per-part packaging options A–E with cost, weight and risk, plus a recommendation. |
 | [Questions for Maxine.md](Questions%20for%20Maxine.md) | Every open and answered question (Q-1…Q-13) with the defaults in use. |
-| [BUILD_LOG.md](BUILD_LOG.md) | **History:** one entry per prompt (verbatim), the steps taken, files changed and a response summary. Entries #1–#13. |
+| [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) | **Current log:** every prompt of the phase 1 build (verbatim), the steps taken, files changed and a response summary. Entries #29 onwards. |
+| [Planning_Build_LOG.md](Planning_Build_LOG.md) | **Planning history** (was `BUILD_LOG.md`): entries #1–#28. Closed. |
 | [conversation_log/INDEX.md](conversation_log/INDEX.md) | Index of every session's verbatim log, oldest first, kept up automatically. |
 | [conversation_log/](conversation_log/) | **Full verbatim history:** every prompt, response, command and result. Auto-written after every turn by a Stop hook. |
 | [CLAUDE.md](CLAUDE.md) | Working rules: keep the logs, record questions, keep the docs in sync. |
@@ -49,17 +50,28 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 1. ~~Q-10…Q-13~~ done (logs #24–#26).
 2. Clear the remaining open questions (Q-2…Q-8), or keep their defaults.
 3. ~~Implementation plan~~ done: [plan.md](plan.md).
-4. Commit the log #23–#26 changes on a new branch and open a PR (ask first).
-5. Start building at **M0** (project skeleton) in [plan.md](plan.md).
+4. ~~Commit and merge logs #23–#27~~ done (PR #3).
+5. ~~M0~~ built. Continue with **M1** (config and data model) in [plan.md](plan.md).
 
 ## 6. Environment notes
 
-- Windows 11, Git Bash. **Python 3.10.11**. `uv` is not installed. `numpy` is installed; `trimesh` is not yet. The spec targets Python ≥ 3.10 with venv + pip.
+- Windows 11, Git Bash. **Python 3.10.11**. `uv` is not installed. The project venv is `.venv/` (git-ignored): `python -m venv .venv` then `.venv/Scripts/python -m pip install -e ".[dev]"`. Installed: fastapi 0.162, uvicorn 0.54, pydantic 2.14, trimesh 5.2, numpy 2.2, pytest 9.2, pytest-socket 0.8, ruff 0.17.
+- Checks: `.venv/Scripts/python -m pytest`, `.venv/Scripts/python -m ruff check .`, `.venv/Scripts/python scripts/trace_report.py`.
+- **Moving to another machine:** see §8.
 - The logging hook is live: `.claude/settings.json` has a Stop hook that runs `scripts/export_transcript.py`.
 
 ## 7. How to continue the history
 
 Keep following [CLAUDE.md](CLAUDE.md):
-- add a BUILD_LOG.md entry for every prompt, starting at **#27**;
-- add new questions as **Q-14** onwards;
+- add a [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) entry for every prompt, starting at **#34**;
+- add new questions as **Q-15** onwards;
 - conversation_log/ fills itself.
+
+## 8. Continuing on another machine
+
+1. **Push first** (on this machine): commit and push the current branch, including `conversation_log/`. Anything not pushed stays here.
+2. On the new machine: install Git, Python ≥ 3.10, GitHub CLI (`gh auth login`) and Claude Code.
+3. `git clone https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer.git`, then check out the working branch (or `main` if it's merged).
+4. Create the venv and install (§6). The venv is never committed; it is rebuilt per machine.
+5. Open the folder in Claude Code and say "read HANDOFF.md". The logging hook comes with the repo (`.claude/settings.json`), so the logs keep going.
+6. What does **not** travel: Claude's raw session transcripts and memory (they live in the user profile on each machine). The committed `conversation_log/` is the portable copy, and BUILD_LOG/Q numbering continues from the files.

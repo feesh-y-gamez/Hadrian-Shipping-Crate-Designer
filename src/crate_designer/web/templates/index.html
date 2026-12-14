@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping Crate Designer</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header><h1>Shipping Crate Designer</h1><span class="tag">prototype</span></header>
+<main>
+  <section>
+    <p id="order-line">Loading order…</p>
+    <button id="design-btn" type="button" disabled>Design crates</button>
+    <span id="busy" hidden>Designing… <span class="spinner"></span></span>
+  </section>
+  <section id="error" class="error" hidden></section>
+  <section>
+    <h2>Order manifest</h2>
+    <table id="manifest"><thead><tr><th>Line</th><th>Part</th><th>Name</th><th>Material</th>
+      <th class="n">Qty</th><th class="n">Mass each (kg)</th><th class="n">Size (mm)</th></tr></thead>
+      <tbody></tbody></table>
+    <p id="totals"></p>
+  </section>
+  <section id="results" hidden>
+    <h2>Crates</h2>
+    <table id="crates"><thead><tr><th>Crate</th><th>Contents</th><th class="n">Outer (mm)</th>
+      <th class="n">Gross (kg)</th><th>Lifting</th><th class="n">Cost</th></tr></thead><tbody></tbody></table>
+    <p id="cost-total"></p>
+    <ul id="notes" class="notes"></ul>
+  </section>
+  <section id="blueprint" hidden>
+    <h2>Blueprint</h2>
+    <p><a id="bp-link" target="_blank" rel="noopener">Open blueprint</a></p>
+    <p class="small">Saved in <span id="bp-folder"></span> as <span id="bp-name"></span></p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

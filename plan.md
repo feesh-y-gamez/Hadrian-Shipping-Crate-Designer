@@ -1,6 +1,6 @@
 # Phase 1 — implementation plan
 
-Derived from [spec.md](spec.md), which is derived from [requirements.md](requirements.md). Written in [Log #26](BUILD_LOG.md#entry-26).
+Derived from [spec.md](spec.md), which is derived from [requirements.md](requirements.md). Written in [Log #26](Planning_Build_LOG.md#entry-26).
 
 **How to use it.** Build the milestones in order. Each one ends with `pytest` and `ruff` green and a commit on a feature branch. Every test carries `@pytest.mark.req(...)` with the requirement IDs it proves, so `scripts/trace_report.py` can show coverage as we go (NFR-03). Tick the box when a milestone is merged.
 
@@ -8,7 +8,7 @@ Derived from [spec.md](spec.md), which is derived from [requirements.md](require
 
 ---
 
-## M0 — Project skeleton ☐
+## M0 — Project skeleton ☑ *(built in [Log #30](Phase_1_BUILD_LOG.md#entry-30); ☑ = built, merge pending)*
 
 - `pyproject.toml` (Python ≥ 3.10; FastAPI, Uvicorn, Jinja2, Pydantic v2, trimesh, numpy, tomli; dev: pytest, httpx, pytest-socket, ruff). Use a venv and pip.
 - The `src/crate_designer/` package tree from spec §5, with empty modules.
@@ -19,6 +19,24 @@ Derived from [spec.md](spec.md), which is derived from [requirements.md](require
 
 **Done when:** `pip install -e .[dev]` works on Windows, `pytest` runs (architecture test passes), `ruff check` is clean.
 **Requirements:** NFR-01, NFR-03, DEP-03 (no network).
+
+## P0 — Rough end-to-end prototype ☑ *(built in [Log #32](Phase_1_BUILD_LOG.md#entry-32); Maxine chose "prototype first" in log #31)*
+
+A thin version of every stage, joined up behind the one-button page, so the whole flow can be seen early. The milestones below now **replace each rough piece with the real one** instead of building from nothing.
+
+| Stage | Prototype shortcut | Replaced in |
+|---|---|---|
+| Config | all Appendix A keys load and validate; no tests per key yet | M1 |
+| Intake | real parts.json + GLB check; no bad-input fixtures yet | M2 |
+| Packing | one crate per part ID, one tier, a regular grid with the smallest crate surface | M3, M8 |
+| Structure | fixed member choices, blocking round the group, no strength check | M4 |
+| Foam | an estimated volume and block count, no cut list | M5 |
+| Cost | the full formula, not yet checked against a hand calculation | M6 |
+| Checker | not wired in | M7 |
+| Blueprint | views, packing list, cut list, steps, cost, assumed values; marked PROTOTYPE | M9 |
+| Storage, web | working; no logging file, minimal error tests | M10, M11 |
+
+Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:8080. Sample result: 3 crates, ≈ 1,114 kg gross, ≈ $6,104 at placeholder prices.
 
 ## M1 — Configuration and data model ☐
 

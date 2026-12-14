@@ -1,6 +1,6 @@
 # Phase 2 — intent considerations
 
-Ideas held back from phase 1. Each one needs Maxine's decision before it moves into `intent.md`. Started in [Log #25](BUILD_LOG.md#entry-25).
+Ideas held back from phase 1. Each one needs Maxine's decision before it moves into `intent.md`. Started in [Log #25](Planning_Build_LOG.md#entry-25).
 
 ## 1. Restraint of heavy parts (from [Q-11](Questions%20for%20Maxine.md#q-11))
 

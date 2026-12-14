@@ -650,3 +650,15 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `presentation/*.html` (new), `Phase_1_BUILD_LOG.md`.
 
 **Response:** committed; the pages are in `presentation/`; push from the Mac.
+
+<a id="entry-62"></a>
+## #62 — Was the presentation made? · 2026-12-14 · ☐
+
+> did you ever make the presentation content ? index.html etc ?
+
+**Steps**
+1. Checked: yes, in another session (logs #58–#61): `presentation/index.html`, `1_current_state.html`, `2_whats_left.html`, `3_how_we_got_here.html`, committed as `99381fd`. Not pushed yet (with `bf09c53`, 2 commits ahead of GitHub). Committed this entry.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`.
+
+**Response:** pointed to `presentation/` and gave the push command.

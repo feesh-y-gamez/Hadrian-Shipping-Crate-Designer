@@ -59,6 +59,8 @@ class CutPiece(_Frozen):
 
 
 class CrateCost(_Frozen):
+    """Exact Decimal values; rounded to the cent only for display (CST-08)."""
+
     material: Decimal
     fastener_allowance: Decimal
     labor: Decimal
@@ -79,11 +81,13 @@ class CrateDesign(_Frozen):
     cut_list: list[CutPiece]
     lift: str
     lumber_mass_kg: float
+    fastener_mass_kg: float
     packaging_mass_kg: float
     foam_volume_m3: float
     foam_blocks_est: int
     parts_mass_kg: float
     gross_kg: float
+    baseline_volume_m3: float  # DES-15(a) limit for this crate
     cost: CrateCost | None = None
 
 

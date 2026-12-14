@@ -34,6 +34,7 @@ function showOrder(o) {
     cell(tr, r.dimensions_mm.map((x) => x.toFixed(0)).join(" × "), "n");
     body.appendChild(tr);
   }
+  $("manifest-section").hidden = false;
   $("totals").textContent = `${o.lines.length} lines · ${o.total_parts} parts · ${o.total_mass_kg} kg`;
 }
 
@@ -73,8 +74,10 @@ async function call(method, url) {
 
 async function load() {
   try {
+    // UI-02 / intent: the manifest appears only after the button is clicked.
+    // On load we only look up the latest saved blueprint (DEP-06).
     const o = await call("GET", "/api/orders/current");
-    showOrder(o);
+    $("order-line").textContent = "Click the button to load the order and design its crates.";
     showBlueprint(o.blueprint);
     $("design-btn").disabled = false;
   } catch (err) { showError(err); }

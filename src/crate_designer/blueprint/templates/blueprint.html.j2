@@ -50,8 +50,8 @@
 <table>
   <tr><th>Crate</th><th>Contents</th><th>Outer size</th><th class="n">Gross</th><th class="n">Cost</th></tr>
   {% for x in crates %}<tr><td>{{ x.c.crate_no }}</td><td>{{ x.c.contents }}</td><td>{{ x.outer }}</td>
-    <td class="n">{{ "%.1f"|format(x.c.gross_kg) }} kg</td><td class="n">{{ cur }} {{ x.c.cost.total }}</td></tr>{% endfor %}
-  <tr><th colspan="3">Total ({{ crates|length }} crates)</th><th class="n">{{ "%.1f"|format(design.total_gross_kg) }} kg<br>{{ "%.0f"|format(total_gross_lb) }} lb</th><th class="n">{{ cur }} {{ design.total_cost }}</th></tr>
+    <td class="n">{{ "%.1f"|format(x.c.gross_kg) }} kg</td><td class="n">{{ cur }} {{ x.c.cost.total|money }}</td></tr>{% endfor %}
+  <tr><th colspan="3">Total ({{ crates|length }} crates)</th><th class="n">{{ "%.1f"|format(design.total_gross_kg) }} kg<br>{{ "%.0f"|format(total_gross_lb) }} lb</th><th class="n">{{ cur }} {{ design.total_cost|money }}</th></tr>
 </table>
 
 {% for x in crates %}{% set c = x.c %}
@@ -59,8 +59,8 @@
 <h2>Crate {{ c.crate_no }} — {{ c.contents }}</h2>
 <table class="kv">
   <tr><td>Outer size (L × W × H)</td><td>{{ x.outer }}</td></tr>
-  <tr><td>Inside size</td><td>{{ x.interior }}</td></tr>
-  <tr><td>Gross weight</td><td>{{ "%.1f"|format(c.gross_kg) }} kg ({{ "%.0f"|format(x.gross_lb) }} lb): parts {{ c.parts_mass_kg }} kg, wood {{ c.lumber_mass_kg }} kg, packaging and foam {{ c.packaging_mass_kg }} kg</td></tr>
+  <tr><td>Inside size</td><td>{{ x.interior }}<br><span class="small">Compactness limit (DES-15): {{ "%.3f"|format(c.baseline_volume_m3) }} m³; this crate {{ "%.3f"|format(c.interior[0]*c.interior[1]*c.interior[2]/1e9) }} m³</span></td></tr>
+  <tr><td>Gross weight</td><td>{{ "%.1f"|format(c.gross_kg) }} kg ({{ "%.0f"|format(x.gross_lb) }} lb): parts {{ c.parts_mass_kg }} kg, wood {{ c.lumber_mass_kg }} kg, fasteners {{ c.fastener_mass_kg }} kg, packaging and foam {{ c.packaging_mass_kg }} kg</td></tr>
   <tr><td>Lifting</td><td>{{ c.lift }}</td></tr>
 </table>
 
@@ -91,7 +91,7 @@
   <li>Lay out the base ({% if c.cut_list[0].role == "skid" %}skids S{% else %}runners R{% endif %}) and fasten the floor deck D1 on top.</li>
   <li>Fasten the floor bearers B1 across the deck, one pair under each row of boxes.</li>
   <li>Put {{ settings.packaging.foam_min_wall_mm|int }} mm of foam along the inside edges, then set the boxes on the bearers as the plan view shows.</li>
-  {% if x.heavy %}<li>Screw the blocking (K) to the deck around the boxes. These parts are over {{ settings.packaging.foam_only_max_kg|int }} kg.</li>{% endif %}
+  {% if x.heavy %}<li>Screw the blocking (K) to the deck on all four sides of every box. These parts are over {{ settings.packaging.foam_only_max_kg|int }} kg.</li>{% endif %}
   <li>Fill every gap with foam blocks cut to fit. No box may move.</li>
   <li>Fasten the side panels, then the end panels, with their cleats outside.</li>
   <li>Lay foam on top{% if x.heavy %}, fit the hold-downs (K) across it{% endif %}, and fasten the lid.</li>
@@ -99,14 +99,14 @@
 
 <h3>Cost</h3>
 <table>
-  <tr><td>Material</td><td class="n">{{ c.cost.material }}</td></tr>
-  <tr><td>Fastener allowance</td><td class="n">{{ c.cost.fastener_allowance }}</td></tr>
-  <tr><td>Labor</td><td class="n">{{ c.cost.labor }}</td></tr>
-  <tr><td>Packaging (boxes, wrap, foam, packing labor)</td><td class="n">{{ c.cost.packaging }}</td></tr>
-  <tr><td>Freight</td><td class="n">{{ c.cost.freight }}</td></tr>
-  <tr><td>Oversize surcharge</td><td class="n">{{ c.cost.oversize }}</td></tr>
-  <tr><td>Overweight surcharge</td><td class="n">{{ c.cost.overweight }}</td></tr>
-  <tr><th>Total ({{ cur }})</th><th class="n">{{ c.cost.total }}</th></tr>
+  <tr><td>Material</td><td class="n">{{ c.cost.material|money }}</td></tr>
+  <tr><td>Fastener allowance</td><td class="n">{{ c.cost.fastener_allowance|money }}</td></tr>
+  <tr><td>Labor</td><td class="n">{{ c.cost.labor|money }}</td></tr>
+  <tr><td>Packaging (boxes, wrap, foam, packing labor)</td><td class="n">{{ c.cost.packaging|money }}</td></tr>
+  <tr><td>Freight</td><td class="n">{{ c.cost.freight|money }}</td></tr>
+  <tr><td>Oversize surcharge</td><td class="n">{{ c.cost.oversize|money }}</td></tr>
+  <tr><td>Overweight surcharge</td><td class="n">{{ c.cost.overweight|money }}</td></tr>
+  <tr><th>Total ({{ cur }})</th><th class="n">{{ c.cost.total|money }}</th></tr>
 </table>
 </section>
 {% endfor %}

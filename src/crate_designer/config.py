@@ -13,7 +13,15 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PositiveFloat,
+    PositiveInt,
+    ValidationError,
+    field_validator,
+)
 
 from .errors import ConfigError
 
@@ -37,6 +45,7 @@ class Runtime(_Section):
     manifest_path: Path
     blueprint_dir: Path
     log_dir: Path
+    orders_dir: Path  # phase 2 (MUL-01)
 
 
 class OrderCfg(_Section):
@@ -65,7 +74,33 @@ class DesignCfg(_Section):
     fork_opening_min_width_mm: PositiveFloat
     max_void_ratio: float = Field(gt=0, le=1)
     geometry_tolerance_mm: PositiveFloat = 1.0
-    max_crate_gross_kg: PositiveFloat | None = None
+    max_crate_gross_kg: PositiveFloat | None  # "none" in the file = no cap
+
+    @field_validator("max_crate_gross_kg", mode="before")
+    @classmethod
+    def _none_means_no_cap(cls, value):
+        return None if isinstance(value, str) and value.strip().lower() == "none" else value
+
+    fastener_mass_kg_per_crate_m2: float = Field(ge=0)
+
+
+class StructureCfg(_Section):
+    skid_item: str
+    skid_count: int = Field(ge=3)
+    runner_item: str
+    deck_item: str
+    bearer_item: str
+    bearers_per_row: PositiveInt
+    panel_item: str
+    cleat_item: str
+    cleat_spacing_mm: PositiveFloat
+    min_cleat_length_mm: PositiveFloat
+    handhold_item: str
+    handhold_length_mm: PositiveFloat
+    blocking_item: str
+    hold_down_item: str
+    foam_blocks_per_unit: int = Field(ge=0)
+    foam_blocks_per_crate: int = Field(ge=0)
 
 
 class MaterialsCfg(_Section):
@@ -110,6 +145,7 @@ class Settings(_Section):
     order: OrderCfg
     cost: CostCfg
     design: DesignCfg
+    structure: StructureCfg
     materials: MaterialsCfg
     packaging: PackagingCfg
     lumber_catalog: list[LumberItem] = Field(min_length=1)
@@ -125,7 +161,7 @@ class Settings(_Section):
     def assumed_values(self) -> list[tuple[str, str]]:
         """Flat (key, value) list that the blueprint prints (CFG-05, CST-09)."""
         rows: list[tuple[str, str]] = []
-        for section in ("order", "cost", "design", "materials", "packaging"):
+        for section in ("order", "cost", "design", "structure", "materials", "packaging"):
             for key, value in getattr(self, section).model_dump().items():
                 rows.append((f"{section}.{key}", str(value)))
         return rows
@@ -144,14 +180,22 @@ def load_settings(path: str | os.PathLike | None = None) -> Settings:
         raise ConfigError(f"config file is not valid TOML: {exc}") from exc
 
     runtime = data.get("runtime", {})
-    for key in ("manifest_path", "blueprint_dir", "log_dir"):  # DEP-05
+    for key in ("manifest_path", "blueprint_dir", "log_dir", "orders_dir"):  # DEP-05
         if key in runtime:
             runtime[key] = (cfg_path.parent / runtime[key]).resolve()
     data["config_path"] = cfg_path
     data["config_hash"] = hashlib.sha256(raw).hexdigest()[:12]  # CFG-05
     try:
-        return Settings.model_validate(data)
+        settings = Settings.model_validate(data)
     except ValidationError as exc:
         err = exc.errors()[0]
         key = ".".join(str(p) for p in err["loc"])
         raise ConfigError(f"config error: {key}: {err['msg']}", field=key) from exc
+    ids = {item.id for item in settings.lumber_catalog}
+    for key, value in settings.structure.model_dump().items():
+        if key.endswith("_item") and value not in ids:
+            raise ConfigError(
+                f"config error: structure.{key}: '{value}' is not in lumber_catalog",
+                field=f"structure.{key}",
+            )
+    return settings

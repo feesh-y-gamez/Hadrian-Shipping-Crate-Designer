@@ -28,3 +28,25 @@ Log only prompts sent to Claude, not slash commands. Update the log before the e
 - Whenever a question, ambiguity or assumption comes up, add it to `Questions for Maxine.md` as `Q-n`. Give it an anchor `<a id="q-n"></a>`, a status, the log entry it was raised in, and the default being used.
 - In that log entry's steps, write **"Wrote question [Q-n](Questions%20for%20Maxine.md#q-n)"**.
 - When Maxine answers, set the status to Answered, record the answer, and log the follow-up changes.
+
+## Editor workflow: one plan step = one branch = one PR (always)
+Maxine's workflow (log #37). Each step of `plan.md` (P0, M0 … M12) is one unit of work: **its own branch and its own PR**.
+
+| Stage | Who | What | Output |
+|---|---|---|---|
+| 1. Plan step | — | Pick step X in `plan.md`. Create branch `feat/<step>-<short-name>` from `main`. | branch |
+| 2. Editor | Claude Opus 5.5 (this session) | Write the code that implements step X, following the spec. | code changes |
+| 3. Test builder | agent `test-builder` (**Sonnet 5.5**), following skill `test-builder` | Write unit tests for the just-written code, run them, and write the report that proves each test validates that code. | `test-reports/<step>-tests.md` |
+| 4. Test validator | agent `test-validator` (**Sonnet 5.5**, a fresh context for independence), following skill `test-validator` | Read the test report, the current edits and the tests. Check that the tests cover and prove the new functionality, including a mutation spot-check. | `test-reports/<step>-test-validation.md` |
+| 5. Requirements validator | agent `requirements-validator` (**Sonnet 5.5**), following skill `validate-intent-requirements-spec` | Check that the implementation complies with intent, requirements and spec. Gaps are OK; going against them is NOT OK (log #34). | `intent-requirements-spec-check-phase1.md` |
+| 6. PR | — | Commit (with `conversation_log/`), push, and open the PR, after asking Maxine (see Git rules). | PR |
+
+- **Models (Maxine, log #38):** only the editor (stage 2) runs in **Opus 5.5**, in the main session. Stages 3–5 run in **Sonnet 5.5** as subagents defined in `.claude/agents/` (`model: sonnet`). The main session starts each one with the Agent tool (`subagent_type` = the agent name), reads its hand-back, logs it, and talks to Maxine. The subagents never ask Maxine directly and never edit the logs. If the named agents aren't loaded in a session (they load at session start), use `general-purpose` with `model: "sonnet"` and point it at the skill file.
+- **Stages 2 → 3 → 4 → 5 run straight through.** Don't wait for Maxine between them while building a feature.
+- **When a stage fails** (tests fail because of the code, the test validator finds gaps, or the requirements validator finds conflicts): **stop, make sure the stage's report is written, and notify Maxine** with a short summary and the options. She decides the next step, for example re-run the test builder and validator, fix the conflicts, or accept and continue. **Don't fix validator findings before she says so.**
+- After an approved fix, re-run the stage that failed and every later stage.
+- A step is done when stages 3–5 pass, or Maxine has accepted what remains, and the PR is open.
+- Log each stage as numbered steps in the current build log (one step per task-list item).
+
+## Git rules
+- Never commit straight to `main`. Ask Maxine before committing, pushing or opening a PR, unless she has already asked for it in this request.

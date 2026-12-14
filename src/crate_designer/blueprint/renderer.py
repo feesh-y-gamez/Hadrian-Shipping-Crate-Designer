@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
@@ -17,6 +18,14 @@ _env = Environment(
     loader=PackageLoader("crate_designer.blueprint", "templates"),
     autoescape=select_autoescape(["html", "j2"]),
 )
+
+
+def cents(value: Decimal) -> str:
+    """Display rounding to the cent; values stay exact in the design data (CST-08)."""
+    return str(Decimal(value).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+_env.filters["money"] = cents
 
 
 def _mm_in(dims: tuple[float, ...]) -> str:

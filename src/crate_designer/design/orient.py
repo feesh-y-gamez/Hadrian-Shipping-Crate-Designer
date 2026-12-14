@@ -1,9 +1,10 @@
-"""Orientation (DES-05). Prototype: lowest height, longest side along x."""
+"""Orientations (DES-05): only 90° turns, i.e. the axis-aligned permutations of a box."""
 
 from __future__ import annotations
 
+from itertools import permutations
 
-def lowest_height(dims: tuple[float, float, float]) -> tuple[float, float, float]:
-    """(x, y, z) with z the smallest side and x the longest: stable, low centre of gravity."""
-    a, b, c = sorted(dims, reverse=True)
-    return (a, b, c)
+
+def orientations(dims: tuple[float, float, float]) -> list[tuple[float, float, float]]:
+    """The distinct axis-aligned orientations (x, y, z) of a box, in a fixed order."""
+    return sorted(set(permutations(dims)))

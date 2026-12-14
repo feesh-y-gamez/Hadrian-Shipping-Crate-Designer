@@ -163,3 +163,22 @@ Questions Claude raised while building. Each one says where it came from (the bu
 - **Context:** The build log was split: `Planning_Build_LOG.md` (#1–#28) and the new `Phase_1_BUILD_LOG.md`.
 - **Question:** Should the phase 1 log continue the numbering (#29, #30, …) or restart at #1?
 - **Default until answered:** continue at #29, so every "Log #n" link stays unique across both files (CLAUDE.md: numbering never restarts).
+
+<a id="q-15"></a>
+## Q-15 — Compactness baseline stands long parts on end
+
+- **Status:** Open
+- **Raised in:** [Log #34](Phase_1_BUILD_LOG.md#entry-34)
+- **Context:** DES-15(a) says each crate's interior must be no larger than a baseline: one row of boxes, each in its **smallest-footprint** orientation. For the shaft that means standing the 1.6 m box on end. The spec also says the packer prefers the **lowest** height (stable, low centre of gravity). For the sample order the two rules disagree: lying-down layouts are 5–10 % larger than the baseline.
+- **Question:** Keep DES-15(a) as written, even if it sometimes stands parts on end? Or define the baseline with each box lying in its lowest-height orientation?
+- **Default until answered:** follow DES-15(a) as written. The packer gets the baseline and all orientations as candidates and never picks one larger than the baseline.
+- **Update (log #36), now that the default is in the code:** the sample crates became long single rows. The bracket crate is 3.6 m × 0.34 m, the housing crate 3.8 m × 0.52 m, and the 7 shafts **stand on end** in a crate 1.6 m tall and 0.32 m wide. That meets every requirement, but it looks top-heavy and awkward to handle. **Recommendation:** change DES-15(a) so the baseline uses each box's **lowest-height** orientation, or replace it with a void-ratio limit only. That needs your approval, because it changes a requirement.
+
+<a id="q-16"></a>
+## Q-16 — Blocking for heavy boxes in the middle of a group
+
+- **Status:** Open
+- **Raised in:** [Log #34](Phase_1_BUILD_LOG.md#entry-34)
+- **Context:** DES-07 says every box over 15 kg gets wooden blocking on its four sides. In a tight grid, inner boxes touch other boxes on some sides. The prototype only blocks round the outside of the group.
+- **Question:** Is box-to-box contact inside a blocked group enough, or should every heavy box have its own wooden blocking (which needs room between the boxes)?
+- **Default until answered:** follow DES-07 as written: blocking on all four sides of every heavy box.

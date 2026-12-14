@@ -27,10 +27,16 @@ def _view(
             f'<rect x="{x * scale:.1f}" y="{y * scale:.1f}" width="{w * scale:.1f}" '
             f'height="{h * scale:.1f}" class="unit"/>'
         )
-        if w * scale > 28 and h * scale > 14:
+        if label and w * scale > 28 and h * scale > 24:  # BLP-04: part ID on every box
+            cx, cy = (x + w / 2) * scale, (y + h / 2) * scale
+            lines = label.split(" ")
+            tspans = "".join(
+                f'<tspan x="{cx:.1f}" dy="{0 if i == 0 else 12}">{escape(t)}</tspan>'
+                for i, t in enumerate(lines)
+            )
             parts.append(
-                f'<text x="{(x + w / 2) * scale:.1f}" y="{(y + h / 2) * scale + 4:.1f}" '
-                f'class="ulabel">{escape(label)}</text>'
+                f'<text x="{cx:.1f}" y="{cy - 6 * (len(lines) - 1) + 4:.1f}" '
+                f'class="ulabel">{tspans}</text>'
             )
     parts.append(
         f'<line x1="0" y1="{h_px + 18:.1f}" x2="{W_PX}" y2="{h_px + 18:.1f}" class="dim"/>'
@@ -45,7 +51,7 @@ def _view(
 def plan_view(crate: CrateDesign) -> Markup:
     L, W, _ = crate.interior
     rects = [
-        (p.x, W - p.y - p.size[1], p.size[0], p.size[1], f"#{p.instance_no}")
+        (p.x, W - p.y - p.size[1], p.size[0], p.size[1], f"{p.part_id} #{p.instance_no}")
         for p in crate.placements
     ]
     return _view(L, W, rects, f"Plan view of crate {crate.crate_no}")
@@ -56,5 +62,8 @@ def side_view(crate: CrateDesign) -> Markup:
     seen = {}
     for p in crate.placements:  # front row only
         seen.setdefault(round(p.x), p)
-    rects = [(p.x, H - p.z - p.size[2], p.size[0], p.size[2], "") for p in seen.values()]
+    rects = [
+        (p.x, H - p.z - p.size[2], p.size[0], p.size[2], f"{p.part_id} #{p.instance_no}")
+        for p in seen.values()
+    ]
     return _view(L, H, rects, f"Side view of crate {crate.crate_no}")

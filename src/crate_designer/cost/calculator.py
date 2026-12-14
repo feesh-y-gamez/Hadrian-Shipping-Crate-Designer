@@ -12,6 +12,7 @@ CENT = Decimal("0.01")
 
 
 def money(x: Decimal) -> Decimal:
+    """Round to the cent for display only (CST-08)."""
     return x.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
@@ -44,16 +45,14 @@ def cost_crate(crate: CrateDesign, settings: Settings) -> CrateCost:
     oversize = c.oversize_surcharge if longest_ft > c.oversize_length_ft else Decimal("0")
     overweight = c.overweight_surcharge if gross_lb > c.overweight_lb else Decimal("0")
 
-    parts = [
-        money(x) for x in (material, fasteners, labor, packaging, freight, oversize, overweight)
-    ]
-    return CrateCost(
-        material=parts[0],
-        fastener_allowance=parts[1],
-        labor=parts[2],
-        packaging=parts[3],
-        freight=parts[4],
-        oversize=parts[5],
-        overweight=parts[6],
-        total=sum(parts, Decimal("0")),
+    total = material + fasteners + labor + packaging + freight + oversize + overweight
+    return CrateCost(  # exact values: rounded to the cent only for display (CST-08)
+        material=material,
+        fastener_allowance=fasteners,
+        labor=labor,
+        packaging=packaging,
+        freight=freight,
+        oversize=oversize,
+        overweight=overweight,
+        total=total,
     )

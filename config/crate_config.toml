@@ -9,6 +9,7 @@ port = 8080
 manifest_path = "../Sample Parts/parts.json"
 blueprint_dir = "../blueprints"
 log_dir = "../logs"
+orders_dir = "../orders"           # phase 2 (MUL-01); not used in phase 1
 
 [order]
 po_number = "PO-ASSUMED-001"
@@ -33,7 +34,28 @@ person_lift_max_kg = 23
 fork_opening_min_height_mm = 100
 fork_opening_min_width_mm = 200
 max_void_ratio = 0.60
+max_crate_gross_kg = "none"         # hard per-crate limit in kg, or "none" for no cap (DES-16)
 geometry_tolerance_mm = 1.0
+fastener_mass_kg_per_crate_m2 = 0.15  # nails/screws, per m2 of crate outer surface (DES-11)
+
+[structure]
+# Which catalog item each member uses, and the simple layout rules (CFG-01).
+skid_item = "4x6"                   # stood on edge: its width is the fork-opening height
+skid_count = 3                      # DES-08: at least 3 skids
+runner_item = "2x4"                 # light crates (DES-09)
+deck_item = "ply18"
+bearer_item = "2x4"                 # laid flat under each row of boxes (DES-06)
+bearers_per_row = 2
+panel_item = "ply12"                # walls, ends, lid
+cleat_item = "1x4"
+cleat_spacing_mm = 610              # max spacing of vertical panel cleats
+min_cleat_length_mm = 50
+handhold_item = "1x4"
+handhold_length_mm = 300
+blocking_item = "1x4"               # on edge between and around heavy boxes (DES-07)
+hold_down_item = "2x4"              # across the top foam, one per column of boxes
+foam_blocks_per_unit = 4            # foam block estimate until M5 (DES-18)
+foam_blocks_per_crate = 6
 
 [materials]
 wood_spec = "Heat-treated softwood, ISPM-15 marked (HT)"

@@ -2,7 +2,7 @@
 
 Derived from [spec.md](spec.md), which is derived from [requirements.md](requirements.md). Written in [Log #26](Planning_Build_LOG.md#entry-26).
 
-**How to use it.** Build the milestones in order. Each one ends with `pytest` and `ruff` green and a commit on a feature branch. Every test carries `@pytest.mark.req(...)` with the requirement IDs it proves, so `scripts/trace_report.py` can show coverage as we go (NFR-03). Tick the box when a milestone is merged.
+**How to use it.** Build the milestones in order. Each one ends with `pytest` and `ruff` green, and goes through the **editor workflow** in CLAUDE.md (log #37). It's one branch and one PR per step: editor → `test-builder` → `test-validator` → `validate-intent-requirements-spec`. Any failure stops the work and goes to Maxine. Every test carries `@pytest.mark.req(...)` with the requirement IDs it proves, so `scripts/trace_report.py` can show coverage as we go (NFR-03). Tick the box when a milestone is merged.
 
 **Order of work.** The pipeline is built from the inside out: data types → intake → design → cost → checker → blueprint → storage → web. Each step can be tested on its own, with no server, before the next one needs it. The checker is built **after** the design code but from the requirements, not by reading `design/`, so it stays independent (DES-12).
 
@@ -27,8 +27,9 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Stage | Prototype shortcut | Replaced in |
 |---|---|---|
 | Config | all Appendix A keys load and validate; no tests per key yet | M1 |
+| Data model | a subset of spec §3: `CutPiece` (no positions) instead of `Member`; no `Orientation`, `FoamBlock`, `Fastener`, `SplitOption`, restraints or alternatives yet (declared in log #37, compliance A10) | M1 |
 | Intake | real parts.json + GLB check; no bad-input fixtures yet | M2 |
-| Packing | one crate per part ID, one tier, a regular grid with the smallest crate surface | M3, M8 |
+| Packing | one crate per part ID, one tier, a regular grid with the smallest crate surface **among layouts no larger than the DES-15(a) baseline** (log #36) | M3, M8 |
 | Structure | fixed member choices, blocking round the group, no strength check | M4 |
 | Foam | an estimated volume and block count, no cut list | M5 |
 | Cost | the full formula, not yet checked against a hand calculation | M6 |
@@ -36,7 +37,7 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Blueprint | views, packing list, cut list, steps, cost, assumed values; marked PROTOTYPE | M9 |
 | Storage, web | working; no logging file, minimal error tests | M10, M11 |
 
-Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:8080. Sample result: 3 crates, ≈ 1,114 kg gross, ≈ $6,104 at placeholder prices.
+Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:8080. Sample result: 3 crates, ≈ 1,114 kg gross, ≈ $6,104 at placeholder prices. After the compliance fixes (log #36): ≈ 978 kg, ≈ $5,812.
 
 ## M1 — Configuration and data model ☐
 

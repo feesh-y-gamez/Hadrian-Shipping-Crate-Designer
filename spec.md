@@ -115,7 +115,8 @@ Member          label (e.g. "S1", "F3", "W2", "B7"), role (skid|floor_deck|floor
 Fastener        type (nail|screw), size, count, where
 CrateDesign     crate_no, interior (l,w,h), outer (l,w,h), placements[], members[], foam_blocks[], fasteners[],
                 restraints{(part instance, direction)→member/foam/unit label}, lift (forklift|handholds, details),
-                lumber_volume_m3, lumber_mass_kg, fastener_mass_kg, packaging_mass_kg, gross_kg
+                lumber_volume_m3, lumber_mass_kg, fastener_mass_kg, packaging_mass_kg, gross_kg,
+                baseline_volume_m3 (DES-15a limit, for the check and the blueprint; log #37)
 CrateCost       material, fastener_allowance, labor, packaging, freight, oversize, overweight, total   (Decimal)
 SplitOption     description, crate_count, total_cost, total_gross_kg
 Design          order_id, config_hash, crates[], costs[], chosen_split, alternatives[] (≥ single-crate)  SPL-06
@@ -145,6 +146,7 @@ Design          order_id, config_hash, crates[], costs[], chosen_split, alternat
 | `fastener_mass_kg_per_crate_m2` | `0.15` | DES-11 |
 | `exhaustive_split_max_parts` | `8` | SPL-03 |
 | `[packaging]` group (wrap, box, foam keys) | see requirements Appendix A | DES-17, DES-18, CST-11 |
+| `[structure]` group: which catalog item each member uses (`skid_item`, `runner_item`, `deck_item`, `bearer_item`, `panel_item`, `cleat_item`, `handhold_item`, `blocking_item`, `hold_down_item`), `skid_count` (≥ 3), `bearers_per_row`, `cleat_spacing_mm`, `min_cleat_length_mm`, `handhold_length_mm`, and the foam block estimate until M5 (`foam_blocks_per_unit`, `foam_blocks_per_crate`) | see §7 | DES-01, DES-06…09, CFG-01 (added log #36) |
 | `lumber_catalog[]` | items below | DES-01, DES-10 |
 
 Example catalog entry (actual, not nominal, dimensions):
@@ -185,7 +187,7 @@ All iteration is over **sorted** inputs (part ID, then line, then instance), and
 1. Each **packed unit** is packed as-is. Units may touch (DES-04), because the protection is inside the box.
 2. Parts may not rest on parts (DES-06). Height is therefore built as **tiers**: tier 1 sits on floor bearers. Each higher tier sits on bearers on a plywood **intermediate deck** carried by cleats on the walls.
 3. Each tier is packed in 2D with a deterministic **MaxRects (best-short-side-fit)** packer. The packer tries every orientation per item, sorts items by footprint area (descending), then by ID, and runs inside a target floor rectangle.
-4. Candidate layouts: 1..N tiers × a small set of floor widths. The widths come from item dimensions, such as the longest item, sums of the widest items and √ of the total area. **The baseline layout** from DES-15a (one row along the longest axis, smallest-footprint orientation) is always one of the candidates. The chosen layout can therefore never be larger than the baseline.
+4. Candidate layouts: 1..N tiers × a small set of floor widths. The widths come from item dimensions, such as the longest item, sums of the widest items and √ of the total area. **The baseline layout** from DES-15a (one row along the longest axis, smallest-footprint orientation) is always one of the candidates, and **any candidate larger than the baseline is rejected**, so the chosen layout is never larger than the baseline. Boxes heavier than `foam_only_max_kg` are spaced apart by the blocking thickness so that blocking fits on all four sides (DES-07); the baseline uses the same spacing, so the comparison is like for like (log #36, see Q-15).
 5. Each candidate is scored by the **crate cost** from the cost component (compactness ≈ cost because freight dominates). Ties go to smaller interior volume, then to the fixed candidate order.
 6. Output: interior dimensions = packed extent + `foam_min_wall_mm` to the walls and the lid (DES-04); plus `Placement`s.
 
@@ -199,7 +201,7 @@ All iteration is over **sorted** inputs (part ID, then line, then instance), and
 
 **Structure (`structure.py`)** turns an interior box and its placements into labeled `Member`s built from catalog items only (DES-01):
 
-- **Base.** If the estimated gross weight is over `person_lift_max_kg`, the base gets ≥ 3 **skids** along the length. The skid section is the smallest catalog item whose height is ≥ `fork_opening_min_height_mm`. Skid spacing gives clear openings ≥ `fork_opening_min_width_mm`, and forks enter from both long sides or both ends (DES-08). Otherwise the base gets low runners plus **handhold cleats** on two opposite end panels (DES-09).
+- **Base.** If the estimated gross weight is over `person_lift_max_kg`, the base gets ≥ 3 **skids** along the length. The skid section is the smallest catalog item whose height is ≥ `fork_opening_min_height_mm`. Skid spacing gives clear openings ≥ `fork_opening_min_width_mm`, and forks enter from both long sides or both ends (DES-08): the skids run along the length when that gives the required openings, otherwise across the width. The forklift-or-handholds choice is made on the **finished crate's gross weight** (the light version is built first and kept only if it stays at or under the limit). Otherwise the base gets low runners plus **handhold cleats** on two opposite end panels (DES-09).
 - **Floor.** A plywood deck on floor bearers. **Support bearers** run under each part's footprint (DES-06).
 - **Walls, ends and lid.** Plywood panels framed with board cleats. The lid has hold-down cleats.
 - **Restraint (DES-07).** Every face of every packed unit touches structure, foam or another unit (gap ≤ `max_free_gap_mm`).
@@ -312,7 +314,7 @@ class BlueprintStore(Protocol):
 | *(P2)* `GET /orders`, `GET /orders/{id}`, `POST /api/orders/{id}/design`, `POST /api/orders/batch` | MUL-01..09; stable URLs (NFR-09) |
 
 - Errors: domain exceptions (`IntakeError`, `DesignError`, `CheckFailed`) become HTTP 422 with `{code, message, part_id?, field?, rule?}`. Any other exception becomes 500 with a generic message, and the trace goes to the log only, never to the page (UI-07).
-- `index.html`: the button, a progress indicator, the manifest table, a totals strip, a crate summary table, a cost total, the blueprint link with its saved path, and an error panel. The JS writes text with `textContent` only, never `innerHTML`, so manifest text cannot inject markup (NFR-06).
+- `index.html` (static HTML, no template values): the button, a progress indicator, the manifest table, a totals strip, a crate summary table, a cost total, the blueprint link with its saved path, and an error panel. The JS writes text with `textContent` only, never `innerHTML`, so manifest text cannot inject markup (NFR-06).
 - Start command: `python -m crate_designer`. It reads config and binds `host:port`, default `127.0.0.1:8080` (DEP-01, DEP-02).
 
 ### 4.9 Logging — NFR-05
@@ -371,7 +373,7 @@ Hadrian-Shipping-Crate-Designer/
 │  └─ web/
 │     ├─ app.py                   # create_app(settings, store)
 │     ├─ routes.py
-│     ├─ templates/index.html.j2
+│     ├─ templates/index.html      # static page: it has no server-side values (log #36)
 │     └─ static/{app.js, app.css}
 ├─ scripts/
 │  ├─ make_fixtures.py            # generates synthetic GLBs + manifests with trimesh
@@ -443,6 +445,24 @@ lateral_load_factor_g = 0.5
 fastener_mass_kg_per_crate_m2 = 0.15
 exhaustive_split_max_parts = 8
 
+[structure]                         # member choices and layout rules (CFG-01, log #36)
+skid_item = "4x6"                   # on edge: its width is the fork-opening height
+skid_count = 3
+runner_item = "2x4"
+deck_item = "ply18"
+bearer_item = "2x4"
+bearers_per_row = 2
+panel_item = "ply12"
+cleat_item = "1x4"
+cleat_spacing_mm = 610
+min_cleat_length_mm = 50
+handhold_item = "1x4"
+handhold_length_mm = 300
+blocking_item = "1x4"
+hold_down_item = "2x4"
+foam_blocks_per_unit = 4            # estimate until M5
+foam_blocks_per_crate = 6
+
 [packaging]                         # all placeholders
 wrap_layers = 2
 wrap_thickness_mm = 10              # per side
@@ -487,3 +507,4 @@ These are tracked as questions in [Questions for Maxine.md](Questions%20for%20Ma
 | O-4 | Placeholder strength ratings for the catalog. | Conservative published SPF values, labeled assumed. |
 | O-5 | Python 3.10 locally. | Support ≥ 3.10 via the `tomli` backport. No upgrade needed. |
 | O-6 | Inner packaging (Q-9, Q-10 answered): bubble wrap + a cardboard box per part, with foam blocks filling every gap. | Done: §3, §4.3 packaging/foam, §4.4, §4.5, §4.6. Rates are web-sourced placeholders (Q-12, log #25). Wood blocking for units over 15 kg is confirmed for phase 1 (Q-11). Full compartments: not in phase 1 (Q-13 answered). |
+| O-7 | Compliance fixes (log #36): DES-15(a) is enforced as a hard limit, and heavy boxes are spaced for blocking. The result for the sample is long single-row crates, with shafts standing on end. | Done in code. Whether to keep DES-15(a) as written is [Q-15](Questions%20for%20Maxine.md#q-15). |

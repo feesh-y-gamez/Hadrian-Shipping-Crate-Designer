@@ -72,7 +72,7 @@ class DesignCfg(_Section):
     person_lift_max_kg: PositiveFloat
     fork_opening_min_height_mm: PositiveFloat
     fork_opening_min_width_mm: PositiveFloat
-    max_void_ratio: float = Field(gt=0, le=1)
+    max_waste_ratio: float = Field(ge=0, lt=1)  # DES-15(b), Q-22
     geometry_tolerance_mm: PositiveFloat = 1.0
     max_crate_gross_kg: PositiveFloat | None  # 0 (or "none") in the file = no cap
 

@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-14, run 5 (re-run after the approved A13 fix, log #53). Commit `53c3131` + uncommitted changes (Q-18 and Q-19 answered; 180 tests). Step checked: P0 prototype + M0 + compliance fixes (stage 5 of the editor workflow). Earlier runs are kept below (run 4 and older sections).
+**Latest run:** 2026-12-13, run 6 (re-run after Q-22 answered, log #58). Commit `67dead2` + uncommitted changes (Q-20/Q-21 superseded by Q-22; 197 tests). Step checked: A14 waste-ratio fix (stage 5 of the editor workflow). Earlier runs are kept below (run 5 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (run 4: pytest 171 passed, ruff clean, traceability 79/94, 0 hardcoded numbers), check the intent's hard constraints.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 197 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints, independent probe of waste calculation.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,78 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 6 (2026-12-13)
+
+Re-run after Q-22 answered (Maxine, log #58): DES-15(b) now limits **waste beyond padding** (empty grid slots × box volume ÷ interior volume before lengthening) to `max_waste_ratio` = 0.15, replacing `max_void_ratio` 0.60. Foam room, blocking gaps, bearer and end foam are required padding, not waste. Probe script: `/tmp/probe6.py` (not part of the repo).
+
+### Summary (run 6)
+
+- **A14 is FIXED** (proof below). The packer now rejects layouts with waste beyond padding over `max_waste_ratio` (0.15). Waste is computed correctly as (empty slots × box volume) ÷ interior volume. The sample order's waste is 0.00, 0.00, 0.06. Small parts work (100mm cube: void 0.64, waste 0.00). No leftover `max_void_ratio` references in code or config.
+- **No new conflicts.** 0 open conflicts after the A14 fix.
+- **Intent:** the eight hard constraints are **not broken**. All requirements pass.
+- **Q-20 and Q-21** are superseded by Q-22 (documented in Questions for Maxine.md). Q-19 remains a declared P0 shortcut (B5).
+- All measurements pass: pytest 197 passed, ruff clean, traceability 80/94, 0 hardcoded numbers. No new questions.
+
+### A. Conflicts open after run 6
+
+**None.** A14 from run 5 is fixed.
+
+### A14: now fixed (proof)
+
+| Check | Result |
+|---|---|
+| Config | `max_waste_ratio = 0.15` in `config/crate_config.toml` line 36 (DES-15(b), Q-22). `max_void_ratio` removed. |
+| Code | `packer.best_grid` line 83-85: rejects layouts with `waste > max_waste_ratio + EPS`. `designer._crate` line 87: stores `waste_ratio` from grid, measured before lengthening. No "void" references in src/ or config/. |
+| Data model | `CrateDesign.waste_ratio` field (model/design.py line 92) with correct comment. |
+| Docs | requirements.md DES-15(b) and Appendix A line 238; spec.md §4.3 step 4 line 191, Appendix A line 443, O-10 line 514; plan.md P0 Packing row line 32. All reference `max_waste_ratio` and waste beyond padding. |
+| Questions | Q-20 status: superseded by Q-22. Q-21 status: superseded by Q-22. Q-22 status: Answered (a). |
+| Tests | tests/unit/test_waste_ratio.py (stage 3 passed); test-reports/A14-waste-ratio-tests.md and A14-waste-ratio-test-validation.md (stage 4 passed). |
+| Measurements | compliance_check.py lines 92-96, 110-118, 167: measures and validates waste ≤ `max_waste_ratio`. Sample order: crate 1 waste 0.00, crate 2 waste 0.00, crate 3 waste 0.06. All ≤ 0.15. |
+| Independent probe | `/tmp/probe6.py`: verified waste = (empty slots × box volume) ÷ interior; packer enforces max_waste_ratio; small part (100mm cube) has void 0.64 but waste 0.00 (padding doesn't count). All tests pass. |
+| Blueprint | Line 62 of blueprint.html.j2: displays "Waste beyond padding: X% (limit Y%)" correctly. |
+
+The void ratio (whole interior including padding) is still computed by `compliance_check.py` for information (line 109), but is no longer limited. Small parts that have high void due to fixed padding (25mm foam room, 34mm packaging, 38mm bearer) now work because only the **empty slots** count as waste, not the padding.
+
+### B. Declared prototype shortcuts (run 6)
+
+B1 to B5 as in run 5. No changes.
+
+### C. Gaps (run 6)
+
+As in run 5. No changes.
+
+### Documents against each other and against the code (run 6)
+
+| Check | Result |
+|---|---|
+| intent, requirements, spec | All use "waste beyond padding" and `max_waste_ratio`. No `max_void_ratio` in source code or config. Leftover `max_void_ratio` references only in crossed-out text (requirements open item 5), historical logs, and test reports. |
+| Appendix A keys | requirements Appendix A line 238 and spec Appendix A line 443 match config/crate_config.toml line 36: `max_waste_ratio = 0.15`. |
+| DES-15(b) | requirements line 99, spec §4.3 step 4 line 191, packer.py lines 9-12 and 83-85, designer.py line 87, compliance_check.py lines 110-118: all consistent. |
+| Q-20, Q-21, Q-22 | Questions for Maxine.md lines 229, 241, 254: all correctly updated. |
+
+### D. Verified compliant (run 6)
+
+| Rule | Evidence |
+|---|---|
+| DES-15(b) | Probe: waste calculated as (empty slots × box volume) ÷ interior; packer rejects layouts over 0.15; sample crates 0.00, 0.00, 0.06. Test suite green (197 passed). |
+| CFG-01 | 0 hardcoded numbers; `max_waste_ratio` in config only. |
+| Intent hard constraints | Not broken (wood with nails and screws only; always a wooden outer crate; one part per box; foam fills gaps; packaging modeled; nothing hardcoded; meshes never shown; local only). |
+| Everything in run 5, section D | The full suite is green (197 passed, +17 from run 5). |
+
+### Measurements (run 6, sample order; `.venv/Scripts/python scripts/compliance_check.py`)
+
+pytest 197 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1058.9 kg, USD 6,071.22, design time 7 ms (UI-08 <= 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste (≤ 0.15) | Void (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Exact | Not on end |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 3580 × 444 × 355 | 0.564 | 0.573 | 0.00 | 0.33 | 25.0 | forklift | 1688 | 401.1 (+0.02) | oversize, overweight | yes | yes |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 355.6 (+0.02) | overweight | yes | yes |
+| 3 — 13 housings | 2066 × 1008 × 532 | 1.108 | 1.141 | 0.06 | 0.24 | 25.0 | forklift | 402 | 302.1 (-0.06) | oversize, overweight | yes | yes |
+
+Total outer sizes: 3642 × 506 × 544, 1676 × 1668 × 458, 2128 × 1070 × 721. Each is lower than long, inside and outside.
+
+---
 
 ## Run 5 (2026-12-14)
 
@@ -283,3 +355,4 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 3 | 2026-12-13 | After fixing A10–A11, [log #37](Phase_1_BUILD_LOG.md#entry-37) | 1 new (A12); A10–A11 fixed | Awaiting Maxine's approval to fix A12. Q-15 still needs a decision. |
 | 4 | 2026-12-14 | P0 + M0 + fixes, commit `53c3131` + uncommitted ([log #46](Phase_1_BUILD_LOG.md#entry-46) to [#48](Phase_1_BUILD_LOG.md#entry-48), test builder's 138 tests) | 1 new (A13); A12 fixed | CONFLICTS FOUND. Awaiting Maxine's approval to fix A13. Q-18 and Q-19 raised. |
 | 5 | 2026-12-14 | After the A13 fix, commit `53c3131` + uncommitted ([log #53](Phase_1_BUILD_LOG.md#entry-53), 180 tests) | 1 new (A14, DES-15(b)); A13 fixed | CONFLICTS FOUND. Awaiting Maxine's decision on Q-20 and Q-21. Q-19 is now a declared shortcut (B5). |
+| 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #58](Phase_1_BUILD_LOG.md#entry-58)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |

@@ -29,7 +29,7 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Config | all Appendix A keys load and validate; no tests per key yet | M1 |
 | Data model | a subset of spec §3: `CutPiece` (no positions) instead of `Member`; no `Orientation`, `FoamBlock`, `Fastener`, `SplitOption`, restraints or alternatives yet (declared in log #37, compliance A10) | M1 |
 | Intake | real parts.json + GLB check; no bad-input fixtures yet | M2 |
-| Packing | one crate per part ID, one tier, a regular grid with the smallest crate surface **among layouts no larger than the DES-15(a) baseline** (log #36); crates that would be on end are lengthened with end foam (log #53, Q-18) | M3, M8 |
+| Packing | one crate per part ID, one tier, a regular grid with the smallest crate surface **among layouts no larger than the DES-15(a) baseline** (log #36) and with at most `max_waste_ratio` (15%) waste beyond padding (DES-15b, log #58); crates that would be on end are lengthened with end foam (log #53, Q-18) | M3, M8 |
 | Weight cap | `max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53) | M8 |
 | Structure | fixed member choices, blocking round the group, no strength check | M4 |
 | Foam | an estimated volume and block count, no cut list | M5 |

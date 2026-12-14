@@ -557,3 +557,83 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
 
 **Response:** yes; repeated the push and PR commands.
+
+<a id="entry-55"></a>
+## #55 — Pull the latest on the Windows PC · 2026-12-13 · ☐
+
+> can you pull the latest please
+
+**Steps**
+1. **Pull latest from GitHub.** Fetched: `feat/m0-skeleton` had the Mac commit `a304d54` (logs #40–#54), and `main` had `67dead2` (PR #4 merged). The local uncommitted changes (log #41–#44, HANDOFF, conversation log) were already contained upstream. They were stashed as a backup (`stash@{0}`, "pre-pull local copies"), not dropped. Then fast-forward pull, and local `main` updated to `67dead2`. Tests: 180 passed.
+2. **Log entry #55.** This entry. HANDOFF.md: next log #56.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Still to do:** HANDOFF §5 step 1 (push and open the PR) is done: PR #4 is merged. Next is A14 / Q-20 / Q-21 for Maxine, then M1 on a new branch from `main`.
+
+**Response:** pulled; the Mac work and the PR #4 merge are here; 180 tests pass; next are Q-20 and Q-21, then M1.
+
+<a id="entry-56"></a>
+## #56 — Show Q-20 and Q-21 · 2026-12-13 · ☐
+
+> Yes, show them
+
+**Steps**
+1. **Read Q-20, Q-21 and A14.** Read them from `Questions for Maxine.md` and from run 5 of the compliance report, and summarized them for Maxine with the recommendations.
+2. **Log entry #56.** This entry. HANDOFF.md: next log #57.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Still to do:** Maxine's answers to Q-20 and Q-21. Then fix A14 (document change, test, measurement) and re-run stages 3–5.
+
+**Response:** explained both questions in plain terms. Recommended Q-20 (a), exempt the lengthening foam, and Q-21 (a) plus a caveat, or (b) raise the limit to 0.90.
+
+<a id="entry-57"></a>
+## #57 — Fixed-size crates? What 0.60 means; Maxine wants ≤ 15% · 2026-12-13 · ☐
+
+> are you using fixed sized crates ? why would smaller parts do this ? also, what is .60 ? is that 60% ?  I would say we want 15% or less space.
+
+**Steps**
+1. **Check how void ratio is defined.** DES-15(b): void = 1 − (packed-unit volume ÷ interior volume). The 0.60 means 60%. Crates are sized per order (packer + structure), not fixed.
+2. **Work out what 15% would mean.** Ran `design_order` on synthetic parts and the sample order (a throwaway script, deleted). Results, void against the boxed parts / against the bare parts: 100 mm cube 0.71/0.88; 150 mm cube 0.61/0.79; 300 mm cube 0.54/0.67; 600 x 400 x 300 0.30/0.45; 8 x 100 mm cubes 0.48/0.78; sample crates 0.33/0.53, 0.33/0.55, 0.24/0.42. The fixed padding is 42 mm per side, plus a 38 mm bearer. Under the current definition, 15% needs boxes of about 900 mm or more on every side.
+3. **Log entry #57 and question.** Wrote question [Q-22](Questions%20for%20Maxine.md#q-22) (what "15% space" measures; default unchanged, recommendation (a): wasted space beyond the required padding). HANDOFF.md: next log #58, next question Q-23.
+
+**Files changed:** `Questions for Maxine.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Response:** no, not fixed sizes. Small parts score badly because of the fixed padding. 0.60 means 60%. 15% of the whole interior is impossible with this padding, so I suggested measuring 15% as waste beyond the required padding (Q-22).
+
+<a id="entry-58"></a>
+## #58 — Q-22 (a): waste beyond padding ≤ 15% (fixes A14) · 2026-12-13 · ☐
+
+> (a) waste beyond padding
+
+**Steps**
+1. **Branch from main and read the packer.** Created `fix/a14-waste-ratio` from `main` (`67dead2`). The local edits for logs #55–#57 came along. Read `packer.py`, `designer.py`, `config.py`, `model/design.py`, the blueprint template and `compliance_check.py`.
+2. **Update requirements, spec, config, questions.** Rewrote DES-15(b) in `requirements.md` and updated its Verify line, the Appendix A row and open item 5. `spec.md`: §4.3 step 4, the CrateDesign sketch, the reference-scenario line, Appendix A, and new O-10. `plan.md`: P0 Packing row. `Questions for Maxine.md`: Q-22 Answered (a); Q-20 and Q-21 Superseded by Q-22.
+3. **Editor: enforce waste-beyond-padding limit.** Renamed config `max_void_ratio` 0.60 to `max_waste_ratio` 0.15 (`Field(ge=0, lt=1)`). Added `Grid.waste_ratio` = empty slots × box volume ÷ interior volume. `best_grid(..., max_waste_ratio)` rejects candidates over the limit; the baseline has no empty slots. `CrateDesign.waste_ratio` is measured before lengthening. The blueprint shows "Waste beyond padding: N% (limit M%)". `compliance_check.py` measures the waste independently and keeps the whole-interior void as information. Adapted 2 existing tests for the rename; `orient.py` changed by ruff format only. Result: 180 tests pass, all measurements pass, sample crates 0.00 / 0.00 / 0.06 waste. Probe of 4,620 cases (box sizes 50–900 mm, n = 2–15, with and without blocking gap): max waste 0.079, so the limit never binds. DES-15(a) already rules out wasteful grids.
+4. **Test builder (Sonnet).** Agent `test-builder`: 16 new tests in `tests/unit/test_waste_ratio.py`; 196 passed; changed modules at 99–100% line coverage; report `test-reports/A14-waste-ratio-tests.md`.
+5. **Test validator (Sonnet).** Agent `test-validator`: **GAPS FOUND**; report `test-reports/A14-waste-ratio-test-validation.md`. Mutations missed: (1) designer not passing `max_waste_ratio`; (2) `CrateDesign.waste_ratio` forced to 0; (3) removing the rejection check in `best_grid`, because the test case never forces a rejection. Workflow stopped here for Maxine (CLAUDE.md failure rule). Stage 5 not run.
+6. **Log entry #58 and handoff.** This entry. HANDOFF.md: next log #59.
+
+**Files changed:** `requirements.md`, `spec.md`, `plan.md`, `Questions for Maxine.md`, `config/crate_config.toml`, `src/crate_designer/{config.py, design/packer.py, design/designer.py, design/orient.py, model/design.py, blueprint/templates/blueprint.html.j2}`, `scripts/compliance_check.py`, `tests/unit/{test_compliance_fixes.py, test_config.py, test_waste_ratio.py}`, `test-reports/A14-waste-ratio-*.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Nothing committed.
+
+**Still to do:** Maxine to choose: re-run the test builder for the 3 gaps, or accept. Then the requirements validator (stage 5), then the PR.
+
+**Response:** done to stage 4. The test validator found 3 test gaps (the code is fine). The limit currently never binds (max 7.9% in 4,620 cases). Asked whether to re-run the test builder.
+
+<a id="entry-59"></a>
+## #59 — Re-run the test builder for the A14 gaps; stages 4–5 · 2026-12-13 · ☐
+
+> Yes, re-run it
+
+**Steps**
+1. **Re-run test builder for 3 gaps.** Agent `test-builder` (Sonnet) strengthened `test_best_grid_rejects_candidate_over_max_waste_ratio` (7 cubes: the 4×2 grid is rejected, 7×1 chosen) and `test_designer_passes_max_waste_ratio_through` (spy on `best_grid`, config 0.07). Added `test_crate_design_waste_ratio_matches_grid_independently` (waste 0.046 worked by hand). It applied each of the 3 missed mutations and saw a test fail for each, then restored the code exactly. 197 passed. Appended "Re-run (log #59)" to `test-reports/A14-waste-ratio-tests.md`.
+2. **Re-run test validator.** Agent `test-validator` (Sonnet): **PASS**. 4 of 5 mutations caught, including all 3 earlier gaps. Missed: `>` vs `>=` on the waste check (a difference of 1e-6 at the limit, negligible), noted as acceptable. Scratch worktree removed; `src` unchanged. Appended "Re-run (log #59)" to `test-reports/A14-waste-ratio-test-validation.md`.
+3. **Requirements validator.** Agent `requirements-validator` (Sonnet), run 6: **COMPLIANT, 0 conflicts; A14 fixed**; intent hard constraints not broken. pytest 197, ruff clean, traceability 80/94, 0 hardcoded numbers. Sample order: 3 crates, 1,058.9 kg, USD 6,071.22, 7 ms. Waste 0.00 / 0.00 / 0.06. No new questions. Run 6 added to `intent-requirements-spec-check-phase1.md`. I checked: 197 passed, ruff clean.
+4. **Log entry #59 and handoff.** This entry. HANDOFF.md §5: PR #4 done, A14 fixed on this branch, next is commit + PR. Next log #60.
+
+**Files changed:** `tests/unit/test_waste_ratio.py`, `test-reports/A14-waste-ratio-tests.md`, `test-reports/A14-waste-ratio-test-validation.md`, `intent-requirements-spec-check-phase1.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Nothing committed.
+
+**Still to do:** commit, push and open the PR for `fix/a14-waste-ratio` (Maxine to approve).
+
+**Response:** all three stages passed; A14 is fixed with 0 conflicts. Asked whether to commit, push and open the PR.

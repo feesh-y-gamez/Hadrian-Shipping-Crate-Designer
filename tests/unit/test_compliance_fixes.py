@@ -72,8 +72,13 @@ def test_every_crate_is_no_larger_than_the_baseline(design, settings):
     for c in design.crates:
         vol = math.prod(c.interior) / 1e9
         assert vol <= _baseline_m3(c, settings) * (1 + 1e-9), c.contents
-        void = 1 - sum(math.prod(p.size) for p in c.placements) / math.prod(c.interior)
-        assert void <= settings.design.max_void_ratio
+        # DES-15(b), Q-22: waste beyond padding (empty grid slots), end foam exempt.
+        slots = len({round(p.x, 3) for p in c.placements}) * len(
+            {round(p.y, 3) for p in c.placements}
+        )
+        before = (c.interior[0] - c.lengthened_mm) * c.interior[1] * c.interior[2]
+        waste = (slots - len(c.placements)) * math.prod(c.placements[0].size) / before
+        assert waste <= settings.design.max_waste_ratio + 1e-9
 
 
 @pytest.mark.req("DES-05")

@@ -74,12 +74,17 @@ class DesignCfg(_Section):
     fork_opening_min_width_mm: PositiveFloat
     max_void_ratio: float = Field(gt=0, le=1)
     geometry_tolerance_mm: PositiveFloat = 1.0
-    max_crate_gross_kg: PositiveFloat | None  # "none" in the file = no cap
+    max_crate_gross_kg: PositiveFloat | None  # 0 (or "none") in the file = no cap
 
     @field_validator("max_crate_gross_kg", mode="before")
     @classmethod
-    def _none_means_no_cap(cls, value):
-        return None if isinstance(value, str) and value.strip().lower() == "none" else value
+    def _zero_or_none_means_no_cap(cls, value):
+        # Spec §7: 0 = no cap. "none" is kept as an alias (A12, log #46).
+        if isinstance(value, str) and value.strip().lower() == "none":
+            return None
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and value == 0:
+            return None
+        return value
 
     fastener_mass_kg_per_crate_m2: float = Field(ge=0)
 

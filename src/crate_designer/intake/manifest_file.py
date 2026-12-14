@@ -55,7 +55,7 @@ class ManifestFileSource:
                     part_id = data["parts"][loc[1]].get("id")
                 except (KeyError, IndexError, AttributeError, TypeError):
                     part_id = None
-            field = str(loc[-1])
+            field = str(loc[-1]) if loc else "manifest"  # top level is not an object
             raise IntakeError(
                 f"manifest field '{field}': {err['msg']}", part_id=part_id, field=field
             ) from exc

@@ -1,8 +1,11 @@
 """Packs identical packed units into one crate, on one tier.
 
 DES-15(a): the chosen layout is never larger than the baseline (one row along the
-crate's long axis, each box in its smallest-footprint orientation, same foam room and
+crate's long axis, each box lying in its lowest-height orientation, same foam room and
 spacing). The baseline is itself a candidate, so a valid layout always exists.
+DES-05(b): no box stands with its longest side vertical (log #47, Q-15). Layouts whose
+interior is lower than it is long are preferred; if none is, the designer lengthens the
+crate with end foam (log #53, Q-18).
 
 PROTOTYPE: one tier and a regular grid. M3 adds tiers and MaxRects (DES-06, DES-15).
 """
@@ -41,17 +44,22 @@ def _interior(nx, ny, unit, gap, wall, base_h):
 
 
 def baseline_volume(n, outer, wall, gap, base_h) -> float:
-    """DES-15(a) baseline: one row of n boxes, smallest footprint (tallest side up)."""
+    """DES-15(a) baseline: one row of n boxes, lowest height (shortest side up, log #47)."""
     a, b, c = sorted(outer)
     vols = []
-    for ux, uy in ((a, b), (b, a)):
-        lx, ly, lz = _interior(n, 1, (ux, uy, c), gap, wall, base_h)
+    for ux, uy in ((b, c), (c, b)):
+        lx, ly, lz = _interior(n, 1, (ux, uy, a), gap, wall, base_h)
         vols.append(lx * ly * lz)
     return min(vols)
 
 
 def best_grid(
-    n: int, outer: tuple[float, float, float], wall: float, gap: float, base_h: float
+    n: int,
+    outer: tuple[float, float, float],
+    wall: float,
+    gap: float,
+    base_h: float,
+    part_id: str | None = None,  # kept for error messages in later milestones
 ) -> Grid:
     """Smallest crate surface among layouts no larger than the baseline (DES-15a)."""
     limit = baseline_volume(n, outer, wall, gap, base_h)
@@ -59,8 +67,6 @@ def best_grid(
     for unit in orientations(outer):  # 90° turns only (DES-05)
         for nx in range(1, n + 1):
             ny = math.ceil(n / nx)
-            if (ny - 1) * nx >= n:  # a whole empty row
-                continue
             lx, ly, lz = _interior(nx, ny, unit, gap, wall, base_h)
             if lx < ly:  # keep the crate's long axis along x
                 continue
@@ -68,10 +74,12 @@ def best_grid(
             if vol > limit * (1 + EPS):
                 continue
             surface = 2 * (lx * ly + lx * lz + ly * lz)
+            on_end = lz >= lx  # DES-05(b): such a crate would need lengthening
             candidates.append(
-                (round(surface, 3), nx * ny - n, round(lz, 3), unit, nx, ny, (lx, ly, lz))
+                (on_end, round(surface, 3), nx * ny - n, round(lz, 3), unit, nx, ny, (lx, ly, lz))
             )
-    _, _, _, unit, nx, ny, interior = min(candidates)  # ties: fewer empty cells, lower
+    # Not-on-end first, then smallest surface; ties: fewer empty cells, lower.
+    _, _, _, _, unit, nx, ny, interior = min(candidates)
     return Grid(
         nx=nx,
         ny=ny,

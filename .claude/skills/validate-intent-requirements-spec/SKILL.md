@@ -5,6 +5,8 @@ description: Check what has been built against intent.md, requirements.md and sp
 
 # Validate intent, requirements and spec
 
+> **Python path:** the commands below use `.venv/Scripts/python` (Windows). On macOS/Linux use `.venv/bin/python` (log #53).
+
 > **Runs in Sonnet** through the subagent `requirements-validator` (`.claude/agents/requirements-validator.md`, `model: sonnet`), started by the main session (Opus) with the Agent tool. Only the editor runs in Opus (log #38). If the agent isn't available in a session, start a `general-purpose` agent with `model: sonnet` and point it at this file.
 > Steps 1–6 run in that agent. Step 7 (report and ask Maxine) and step 8 are done by the main session.
 

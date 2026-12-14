@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import math
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -50,7 +51,7 @@ def _order_in_code(mass_kg: float, dims=(100.0, 80.0, 60.0), qty: int = 1) -> Or
 
 
 def _baseline_m3(crate, settings) -> float:
-    """Independent DES-15(a) baseline: one row, smallest footprint, same foam room and gap."""
+    """Independent DES-15(a) baseline: one row, lowest height, same foam room and gap."""
     st, p = settings.structure, settings.packaging
     n = len(crate.placements)
     a, b, c = sorted(crate.units[0].outer)
@@ -59,8 +60,8 @@ def _baseline_m3(crate, settings) -> float:
     w = p.foam_min_wall_mm
     return (
         min(
-            (n * x + (n - 1) * gap + 2 * w) * (y + 2 * w) * (c + w + base_h)
-            for x, y in ((a, b), (b, a))
+            (n * x + (n - 1) * gap + 2 * w) * (y + 2 * w) * (a + w + base_h)
+            for x, y in ((b, c), (c, b))
         )
         / 1e9
     )
@@ -73,6 +74,43 @@ def test_every_crate_is_no_larger_than_the_baseline(design, settings):
         assert vol <= _baseline_m3(c, settings) * (1 + 1e-9), c.contents
         void = 1 - sum(math.prod(p.size) for p in c.placements) / math.prod(c.interior)
         assert void <= settings.design.max_void_ratio
+
+
+@pytest.mark.req("DES-05")
+def test_no_box_stands_on_end(design):
+    """DES-05(b), log #47: no packed unit has its longest side vertical."""
+    for c in design.crates:
+        for p in c.placements:
+            assert p.size[2] < max(p.size) or min(p.size) == max(p.size), (c.contents, p.size)
+
+
+@pytest.mark.req("DES-05")
+def test_no_crate_stands_on_end(design):
+    """DES-05(b), log #48: every crate is lower than it is long, inside and outside."""
+    for c in design.crates:
+        assert c.interior[2] < max(c.interior[:2]), (c.contents, c.interior)
+        assert c.outer[2] < max(c.outer[:2]), (c.contents, c.outer)
+
+
+@pytest.mark.req("DES-05")
+def test_crate_that_would_stand_on_end_is_returned_for_lengthening_not_rejected():
+    """Q-18 (log #53): best_grid no longer raises. A cube 100, wall 25, base_h 200 can only
+    give interior 150 x 150 x (200 + 100 + 25 = 325): taller than long. It is returned as is
+    (the designer lengthens it, see test_designer)."""
+    from crate_designer.design.packer import best_grid
+
+    g = best_grid(1, (100.0, 100.0, 100.0), wall=25.0, gap=0.0, base_h=200.0, part_id="CUBE")
+    assert g.interior == (150.0, 150.0, 325.0)
+    assert g.unit == (100.0, 100.0, 100.0)
+
+
+@pytest.mark.req("DES-05")
+def test_orientations_leave_out_longest_side_up():
+    from crate_designer.design.orient import orientations
+
+    shaft = (1564.0, 206.0, 206.0)
+    assert all(o[2] == 206.0 for o in orientations(shaft))
+    assert len(orientations((100.0, 100.0, 100.0))) == 1
 
 
 @pytest.mark.req("CFG-01")
@@ -210,18 +248,22 @@ def test_config_has_every_appendix_a_key(settings):
 
 
 @pytest.mark.req("CFG-03", "DES-16")
-def test_max_crate_gross_none_means_no_cap(tmp_path: Path, settings):
+def test_max_crate_gross_zero_means_no_cap(tmp_path: Path, settings):
     assert settings.design.max_crate_gross_kg is None
     text = (REPO_ROOT / "config" / "crate_config.toml").read_text(encoding="utf-8")
     capped = tmp_path / "capped.toml"
     capped.write_text(
-        text.replace('max_crate_gross_kg = "none"', "max_crate_gross_kg = 500"), encoding="utf-8"
+        re.sub(r"(?m)^max_crate_gross_kg = 0 ", "max_crate_gross_kg = 500 ", text), encoding="utf-8"
     )
     assert load_settings(capped).design.max_crate_gross_kg == 500
     bad = tmp_path / "bad.toml"
     bad.write_text(
-        text.replace('max_crate_gross_kg = "none"', "max_crate_gross_kg = -5"), encoding="utf-8"
+        re.sub(r"(?m)^max_crate_gross_kg = 0 ", "max_crate_gross_kg = -5 ", text), encoding="utf-8"
     )
     with pytest.raises(ConfigError) as info:
         load_settings(bad)
     assert "design.max_crate_gross_kg" in info.value.message
+    alias = tmp_path / "alias.toml"
+    alias_text = re.sub(r"(?m)^max_crate_gross_kg = 0 ", 'max_crate_gross_kg = "none" ', text)
+    alias.write_text(alias_text, encoding="utf-8")
+    assert load_settings(alias).design.max_crate_gross_kg is None

@@ -167,12 +167,15 @@ Questions Claude raised while building. Each one says where it came from (the bu
 <a id="q-15"></a>
 ## Q-15 — Compactness baseline stands long parts on end
 
-- **Status:** Open
+- **Status:** Answered (log #47)
 - **Raised in:** [Log #34](Phase_1_BUILD_LOG.md#entry-34)
 - **Context:** DES-15(a) says each crate's interior must be no larger than a baseline: one row of boxes, each in its **smallest-footprint** orientation. For the shaft that means standing the 1.6 m box on end. The spec also says the packer prefers the **lowest** height (stable, low centre of gravity). For the sample order the two rules disagree: lying-down layouts are 5–10 % larger than the baseline.
 - **Question:** Keep DES-15(a) as written, even if it sometimes stands parts on end? Or define the baseline with each box lying in its lowest-height orientation?
 - **Default until answered:** follow DES-15(a) as written. The packer gets the baseline and all orientations as candidates and never picks one larger than the baseline.
 - **Update (log #36), now that the default is in the code:** the sample crates became long single rows. The bracket crate is 3.6 m × 0.34 m, the housing crate 3.8 m × 0.52 m, and the 7 shafts **stand on end** in a crate 1.6 m tall and 0.32 m wide. That meets every requirement, but it looks top-heavy and awkward to handle. **Recommendation:** change DES-15(a) so the baseline uses each box's **lowest-height** orientation, or replace it with a void-ratio limit only. That needs your approval, because it changes a requirement.
+
+- **Update (log #46):** Maxine: *"we wont ship them on end"*. Standing parts on end is ruled out. Waiting for her choice: a lowest-height baseline, or the void-ratio limit only.
+- **Answer (log #47):** option A. The DES-15(a) baseline lays each box down in its **lowest-height** orientation; the size cap stays. New rule DES-05(b): no box stands with its longest side vertical. Done in intent.md, requirements.md, spec.md and the code; the shafts now lie flat.
 
 <a id="q-16"></a>
 ## Q-16 — Blocking for heavy boxes in the middle of a group
@@ -182,3 +185,65 @@ Questions Claude raised while building. Each one says where it came from (the bu
 - **Context:** DES-07 says every box over 15 kg gets wooden blocking on its four sides. In a tight grid, inner boxes touch other boxes on some sides. The prototype only blocks round the outside of the group.
 - **Question:** Is box-to-box contact inside a blocked group enough, or should every heavy box have its own wooden blocking (which needs room between the boxes)?
 - **Default until answered:** follow DES-07 as written: blocking on all four sides of every heavy box.
+
+<a id="q-17"></a>
+## Q-17 — Does "never on end" apply to every part?
+
+- **Status:** Answered (log #48)
+- **Raised in:** [Log #47](Phase_1_BUILD_LOG.md#entry-47)
+- **Context:** Maxine said the shafts won't ship on end. DES-05(b) now says no packed unit stands with its longest side vertical, for **every** part. For squat parts such as the bracket (360 × 220 × 258 mm) this only rules out one or two orientations.
+- **Question:** Should the rule apply to every part, or only to long ones (for example, longest side over 2 × the shortest)?
+- **Default until answered:** every part.
+- **Answer (log #48):** *"for any rectangluar crate, NEVER ship it on end."* Applies to every packed unit (cubes exempt) and to the crates themselves: a crate is always lower than it is long.
+
+
+<a id="q-18"></a>
+## Q-18 — Small and near-cube parts cannot ship under "never on end"
+
+- **Status:** Answered (log #53)
+- **Raised in:** [Log #51](Phase_1_BUILD_LOG.md#entry-51)
+- **Context:** DES-05(b) (log #48) says every crate is lower than it is long, inside and outside, and that if no layout allows it the part fails under DES-16. Checked with synthetic orders (stage 5, run 4):
+  - **Cubes and near-cubes alone in a crate cannot be packed.** A single 200 × 200 × 200 mm part (or 200 × 200 × 210) fails with `DesignError` rule DES-05, because the crate is always as tall as it is long (the foam room, the bearers and the lid add height). The intent and DES-05(b) exempt cubes from the box rule, but the crate rule still stops them.
+  - **The outside of the crate is not checked by the code** (conflict A13 in the compliance report). The packer only tests the interior. Real examples: one PART-001 alone is 506 × 366 × 544 mm outside, and two PART-003 are 688 × 591 × 721 mm outside. Both stand on end outside.
+  - Making these crates lower than long means making the crate **longer than the parts need**, with extra foam. That would make the interior larger than the DES-15(a) baseline, which DES-15(a) forbids. The two rules cannot both hold for these cases.
+- **Question:** For parts whose crate would otherwise be as tall as it is long (a lone near-cube; one bracket; two housings), which rule gives way?
+  - (a) The part fails under DES-05/DES-16 (as the docs say now). A single bracket then cannot ship alone.
+  - (b) Allow the crate to be longer than the best fit, with extra foam, so it stays lower than long. DES-15(a)'s size cap would then not apply to these crates (needs a change to DES-15(a)).
+  - (c) Another rule you prefer.
+- **Default until answered:** (a), as DES-05(b) is written. The fix for conflict A13 will check the outer height and fail with rule DES-05 where no layout is lower than long outside. (b) is the recommendation, because (a) makes some sample single-part crates unshippable.
+- **Answer (log #53):** option **(b)**. A crate that would be as tall as it is long is lengthened with foam at both ends; the added length is not counted against DES-15(a). DES-05(b), DES-15(a), spec O-9 and the code are updated (A13 fixed).
+
+<a id="q-19"></a>
+## Q-19 — A positive `max_crate_gross_kg` is loaded but not enforced yet
+
+- **Status:** Answered (log #53)
+- **Raised in:** [Log #51](Phase_1_BUILD_LOG.md#entry-51)
+- **Context:** `max_crate_gross_kg = 0` means no cap (A12, fixed in log #46). The setting is loaded and validated, but no design code reads it. A positive value is silently ignored, so a crate over the cap would still be published. DES-16 and spec §4.3 say a part over the cap fails with `DesignError(part_id, rule)`. plan.md assigns DES-16 to M8, but the P0 shortcut table does not list it. The default (no cap) is not affected.
+- **Question:** Until M8, should a positive cap (a) be ignored as now, with a row added to plan.md's P0 table and a note on the blueprint's PROTOTYPE banner, or (b) be refused at start-up with a message that it is not enforced yet?
+- **Default until answered:** (a). Treated as a gap for M8, not a conflict, because the shipped default is 0.
+- **Answer (log #53):** keep the default **(a)**, and document it. Added to plan.md's P0 shortcut table and to the blueprint's PROTOTYPE notes; enforcement comes in M8.
+
+<a id="q-20"></a>
+## Q-20 — Does the void-ratio limit apply to the foam added by lengthening a crate?
+
+- **Status:** Open
+- **Raised in:** [Log #53](Phase_1_BUILD_LOG.md#entry-53)
+- **Context:** Q-18 (b) says a crate that would be as tall as it is long is lengthened with foam at both ends, and that the added length is not counted against DES-15(a)'s size cap. DES-15(b) (void ratio at most `max_void_ratio`, default 0.60) has no such exemption, and the code does not enforce it. Probe in stage 5, run 5: 43 synthetic crates are over 0.60 only because of the lengthening (a single 150 mm cube goes from 0.54 to 0.61; a 100 x 50 x 200 mm pair from 0.57 to 0.63), and 155 more were already over and got worse. The three sample parts at 1 to 8 and the sample order are not affected (void at most 0.33).
+- **Question:** For a lengthened crate, should the void ratio also be measured without the added length?
+  - (a) Yes. The lengthening is exempt from DES-15(b) as well as DES-15(a).
+  - (b) No. The void ratio counts the whole interior, and where it would go over the limit the part is packed another way or fails under DES-16.
+  - (c) Another rule you prefer.
+- **Default until answered:** (b) as DES-15(b) is written. This is reported as conflict A14 in the compliance report. (a) is the recommendation, because (b) would make some small single-part crates impossible to ship, which Q-18 was meant to avoid.
+
+<a id="q-21"></a>
+## Q-21 — Small parts cannot meet the void-ratio limit even without lengthening
+
+- **Status:** Open
+- **Raised in:** [Log #53](Phase_1_BUILD_LOG.md#entry-53)
+- **Context:** The wall foam (25 mm each side), the packaging (34 mm per axis) and the floor bearer are fixed amounts, so for small parts they are most of the crate. Probe in stage 5, run 5: 352 synthetic crates are over `max_void_ratio` 0.60 with no lengthening at all, for parts whose smallest side is 100 mm or less (for example a lone 100 mm cube: 0.64 even before lengthening; 50 mm cubes in groups of 2 to 8: 0.62 to 0.72). Parts with every side over about 150 mm, and the sample parts, are fine. The code publishes these crates; DES-15(b) says each crate shall be at or under the ratio, and the config says the 0.60 is a placeholder to calibrate.
+- **Question:** What should happen when a crate of small parts cannot get under `max_void_ratio`?
+  - (a) Accept it: DES-15(b) applies to the reference scenario and to parts large enough for the overhead not to dominate. Add that to the requirement.
+  - (b) Raise `max_void_ratio` (config only), for example to 0.90, which covers every probe.
+  - (c) Fail the part under DES-16.
+  - (d) Another rule you prefer.
+- **Default until answered:** nothing changes in the code; the crates are published. Reported as part of conflict A14. (a) or (b) is the recommendation, because small parts must still ship (intent: every order ships in a wooden crate, however small the parts).

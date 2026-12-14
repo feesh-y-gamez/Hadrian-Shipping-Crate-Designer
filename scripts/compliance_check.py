@@ -91,13 +91,20 @@ def main() -> int:
         "",
         "| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Void (≤ "
         f"{s.design.max_void_ratio}) | Foam room (≥ {s.packaging.foam_min_wall_mm:.0f}) "
-        "| Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) "
+        "| Not on end (DES-05b) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     fw = s.packaging.foam_min_wall_mm
     for c in design.crates:
         L, W, H = c.interior
         vol = L * W * H / 1e9
+        best_fit_m3 = (L - c.lengthened_mm) * W * H / 1e9  # Q-18: end foam is exempt
+        never_on_end = (
+            H < L
+            and c.outer[2] < c.outer[0]
+            and all(p.size[2] < max(p.size) or min(p.size) == max(p.size) for p in c.placements)
+        )
         void = 1 - sum(math.prod(p.size) for p in c.placements) / (L * W * H)
         room = min(
             min(p.x for p in c.placements),
@@ -145,7 +152,8 @@ def main() -> int:
             + k_.overweight
         )
         checks = {
-            "DES-15a": vol <= c.baseline_volume_m3 * (1 + 1e-6),
+            "DES-15a": best_fit_m3 <= c.baseline_volume_m3 * (1 + 1e-6),
+            "DES-05b": never_on_end,
             "DES-15b": void <= s.design.max_void_ratio,
             "DES-04": room >= fw - 1e-6,
             "DES-08/09": ok_open and lift_ok,
@@ -161,7 +169,8 @@ def main() -> int:
             f"{mark['DES-15a']} | {c.baseline_volume_m3:.3f} | {void:.2f}{mark['DES-15b']} | "
             f"{room:.1f}{mark['DES-04']} | {lift}{mark['DES-08/09']} | {opening:.0f} | "
             f"{c.gross_kg:.1f} ({delta:+.2f}){mark['DES-11']} | {', '.join(sur) or 'none'}"
-            f"{mark['CST-06']} | {'yes' if exact else 'no'}{mark['CST-08']} |"
+            f"{mark['CST-06']} | {'yes' if exact else 'no'}{mark['CST-08']} | "
+            f"{'yes' if never_on_end else 'no'}{mark['DES-05b']} |"
         )
     lines += [
         "",

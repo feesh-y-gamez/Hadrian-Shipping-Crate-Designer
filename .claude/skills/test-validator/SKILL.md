@@ -5,6 +5,8 @@ description: Stage 4 of the editor workflow (CLAUDE.md). Independently review th
 
 # Test validator
 
+> **Python path:** the commands below use `.venv/Scripts/python` (Windows). On macOS/Linux use `.venv/bin/python` (log #53).
+
 > **Runs in Sonnet** through the subagent `test-validator` (`.claude/agents/test-validator.md`, `model: sonnet`), started by the main session (Opus) with the Agent tool. Only the editor runs in Opus (log #38). If the agent isn't available in a session, start a `general-purpose` agent with `model: sonnet` and point it at this file.
 
 Check, **independently**, that the test builder's tests prove the new code works. The validator is a second opinion, so it must not just trust the builder's report.

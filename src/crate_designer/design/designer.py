@@ -6,6 +6,8 @@ one tier per crate, foam as an estimated volume (M5 adds the real foam cut list)
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..config import Settings
 from ..cost.calculator import cost_crate
 from ..model.design import CrateDesign, Design, PackedUnit, Placement
@@ -21,6 +23,8 @@ PROTOTYPE_NOTES = [
     "PROTOTYPE: no strength check and no independent checker yet (M4, M7).",
     "PROTOTYPE: simplified design data: no member positions, fastener schedule or "
     "six-direction securing table yet (M1, M9).",
+    "PROTOTYPE: a positive max_crate_gross_kg is loaded but not enforced yet; "
+    "the per-crate weight cap comes in M8 (Q-19).",
 ]
 
 
@@ -37,6 +41,18 @@ def _crate(
     p, d = settings.packaging, settings.design
     n = len(placements)
     pieces, outer, lift = structure.build(grid, heavy, forklift, settings)
+    # DES-05(b), Q-18: a crate is never on end. If the best fit would be as tall as it
+    # is long (inside or outside), lengthen it with foam at both ends until it is not.
+    # Each pass adds at least the shortfall to the length and none to the height, so it ends.
+    extra = 0.0
+    while (short_by := max(outer[2] - outer[0], grid.interior[2] - grid.interior[0])) >= 0:
+        step = short_by + p.foam_cut_increment_mm
+        extra += step
+        ix, iy, iz = grid.interior
+        grid = replace(grid, interior=(round(ix + step, 3), iy, iz))
+        pieces, outer, lift = structure.build(grid, heavy, forklift, settings)
+    if extra:
+        placements = [pl.model_copy(update={"x": pl.x + extra / 2}) for pl in placements]
     lumber_kg = structure.lumber_mass_kg(pieces, settings)
     ux, uy, uz = grid.unit
     inside_m3 = grid.volume_mm3 / 1e9
@@ -67,6 +83,7 @@ def _crate(
         parts_mass_kg=round(parts_kg, 1),
         gross_kg=round(gross, 2),
         baseline_volume_m3=grid.baseline_volume_mm3 / 1e9,
+        lengthened_mm=round(extra, 3),
     )
     return crate.model_copy(update={"cost": cost_crate(crate, settings)})
 
@@ -89,7 +106,7 @@ def design_order(order: Order, settings: Settings) -> Design:
         chosen = None
         for forklift in (False, True):
             base_h = settings.lumber(st.bearer_item).thickness_mm
-            grid = best_grid(n, unit.outer, wall, gap, base_h)
+            grid = best_grid(n, unit.outer, wall, gap, base_h, part_id=part_id)
             placements, instance = [], 0
             ux, uy, _ = grid.unit
             for ln in lines:

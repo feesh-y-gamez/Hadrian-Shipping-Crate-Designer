@@ -34,7 +34,7 @@ person_lift_max_kg = 23
 fork_opening_min_height_mm = 100
 fork_opening_min_width_mm = 200
 max_void_ratio = 0.60
-max_crate_gross_kg = "none"         # hard per-crate limit in kg, or "none" for no cap (DES-16)
+max_crate_gross_kg = 0              # hard per-crate limit in kg; 0 = no cap ("none" also accepted) (DES-16)
 geometry_tolerance_mm = 1.0
 fastener_mass_kg_per_crate_m2 = 0.15  # nails/screws, per m2 of crate outer surface (DES-11)
 

@@ -331,3 +331,229 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`, plus the commit.
 
 **Response:** confirmed the commit and push; it's safe to sleep the machine.
+
+<a id="entry-41"></a>
+## #41 — How to move this chat to another machine · 2026-12-13 · ☐
+
+> How can i copy this chat over to anothe machine and resume it in a another claude session
+
+**Steps**
+1. Found the session files: `C:\Users\mixx\.claude\projects\X--Development-python-Hadrian-Shipping-Crate-Designer\`. They are `92a707a0-cd27-4ce8-abf7-72feff9ff3d4.jsonl` (the chat), a folder of the same name (saved tool outputs) and `memory\`, about 8 MB in all. Claude Code is version 2.1.310.
+2. Explained two ways to continue: (a) copy those files to the same place on the new machine and run `claude --resume`; (b) start a fresh session from HANDOFF.md, which is already pushed.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** gave the copy-and-resume steps in PowerShell, the condition that the folder name must match the project path, and recommended the HANDOFF.md route as the simpler and safer one.
+
+<a id="entry-42"></a>
+## #42 — Copy the chat to Dropbox for another machine · 2026-12-13 · ☐
+
+> I want you to copy the chat ( and anything else necessary to resume ) to another machine.... to here "C:\Users\mixx\Dropbox\Hadrian_work"
+
+**Steps** *(one per task-list item)*
+1. **Copy session files to Dropbox.** Copied `C:\Users\mixx\.claude\projects\X--Development-python-Hadrian-Shipping-Crate-Designer\` to `C:\Users\mixx\Dropbox\Hadrian_work\claude-session\`: the session `.jsonl`, its tool-output folder and `memory\`, about 8 MB.
+2. **Write resume instructions next to them.** Wrote `Hadrian_work\RESUME-ON-NEW-MACHINE.md` (clone, check out, venv, restore the session, `claude --resume`). Saved the uncommitted changes as `Hadrian_work\uncommitted-changes.patch`, because the code itself is on GitHub at `53c3131`.
+3. **Verify the copy.** Compared file sizes and checksums of the session file in its source and in the copy.
+4. **Log entry #42.** This entry.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (next log #43). Outside the repo: `C:\Users\mixx\Dropbox\Hadrian_work\` (new). Not committed.
+
+**Response:** confirmed what was copied and where, and how to resume on the new machine. The last few lines of this chat are written after the copy.
+
+<a id="entry-43"></a>
+## #43 — How to start the copied chat on the other machine · 2026-12-13 · ☐
+
+> ill have to git pull the repo first, right ? how do i actually  start the chat on the other machine with this data ?
+
+**Steps**
+1. Explained the order: get the repo (clone, or `git pull` if it's already there), check out `feat/m0-skeleton`, apply the patch, put the session folder in `%USERPROFILE%\.claude\projects\`, then start Claude Code **in a terminal, in the project folder**, with `claude --resume 92a707a0-cd27-4ce8-abf7-72feff9ff3d4` (or `claude --continue`, or `claude --resume` to pick from a list).
+
+**Files changed:** `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** yes, get the repo first; gave the exact commands and the resume command, with the HANDOFF.md fallback.
+
+<a id="entry-44"></a>
+## #44 — Save the resume instructions to Dropbox · 2026-12-13 · ☐
+
+> can you save all these instructions for use on the other machine into the dropbox folder i shared plz
+
+**Steps** *(one per task-list item)*
+1. **Log entry #44.** This entry. HANDOFF.md: next log #45.
+2. **Rewrite the resume instructions in Dropbox.** `C:\Users\mixx\Dropbox\Hadrian_work\RESUME-ON-NEW-MACHINE.md` now has the full steps from #42–#43: install the tools; clone or `git pull`; check out the branch and apply the patch; restore the chat; rebuild the venv; resume in a terminal (`--resume <id>`, `--continue`, or the picker); the different-path rename; the HANDOFF.md fallback; then what's next.
+3. **Refresh the chat copy and patch.** Re-copied the session files and re-made `uncommitted-changes.patch`, so they include #41–#44, and checked the checksums.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Outside the repo: `Dropbox\Hadrian_work\` (updated). Not committed.
+
+**Response:** confirmed the instructions file and the refreshed copies in Dropbox.
+
+<a id="entry-45"></a>
+## #45 — Move to the Mac and continue in the Claude desktop app · 2026-12-13 · ☐
+
+> there is a project here: /Users/maxine/Development/Hadrian/Hadrian Shipping Crate Designer that i want to resume chat for from another machine, the chat is here: ( copied from other claude ). /Users/maxine/Development/Hadrian/Hadrian_work let me know if we can resume this session here !
+
+> option 1, yes do steps 1-3, convert everything u need to mac
+
+> i installed 3.12 via brew but its still seeing 3.9.6
+
+> ok ran it, its saying this cd "/Users/maxine/Development/Hadrian/Hadrian Shipping Crate Designer" && claude --resume 92a707a0-cd27-4ce8-abf7-72feff9ff3d4
+
+> it seemed to resume but i want to do it here
+
+**Steps**
+1. **Checked out `feat/m0-skeleton`** (`53c3131`) on the Mac (it was on `main`) and applied `Hadrian_work/uncommitted-changes.patch` (logs #41–#44, HANDOFF.md, conversation log).
+2. **Converted Windows paths to macOS.** `.venv\Scripts\python` / `.venv/Scripts/python(.exe)` → `.venv/bin/python` in `.claude/launch.json`, the three skills, `scripts/compliance_check.py`, `README.md` and `HANDOFF.md` (§0 setup, §8 environment).
+3. **Made a Mac copy of the Claude Code session** in `Hadrian_work/claude-session-mac/-Users-maxine-Development-Hadrian-Hadrian-Shipping-Crate-Designer/`, with only the `cwd` fields rewritten to the Mac path (1,239 lines). The original copy is untouched.
+4. **Wrote `Hadrian_work/setup-mac.sh`**: copies the session into `~/.claude/projects`, builds `.venv` with a Homebrew Python ≥ 3.10 (macOS's own `python3` is 3.9.6), runs pytest and ruff. Fixed it to find `python3.12` after the first run picked up 3.9.6. Maxine ran it; `claude --resume` worked.
+5. **Checked the code on Linux:** 29 passed, ruff clean.
+6. **Work now continues in the Claude desktop app** (not Claude Code). Differences: the Stop hook does not run here, so `conversation_log/` is not written automatically for these turns; this entry is the record. Tests run in a separate Linux environment, not the Mac `.venv`.
+
+**Files changed:** `.claude/launch.json`, `.claude/skills/{test-builder,test-validator,validate-intent-requirements-spec}/SKILL.md`, `scripts/compliance_check.py`, `README.md`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`. Outside the repo: `Hadrian_work/claude-session-mac/`, `Hadrian_work/setup-mac.sh`. Not committed.
+
+**Response:** the project is on the working branch and converted for the Mac; continuing here from HANDOFF.md §5 (A12, then Q-15).
+
+<a id="entry-46"></a>
+## #46 — A12 fixed; logging here; what DES-15(a) means · 2026-12-13 · ☐
+
+> A12: "Yes, fix it (Recommended)". Q-15: "1/ are we logging this whole chat to the phase 1 log as the other machine was and 2/can you explain this ? compactness rule DES-15(a) we wont ship them on end"
+
+*(Answers to a two-question form: A12 approval and Q-15.)*
+
+**Steps**
+1. **Fixed A12** (approved). `config.py`: the validator (renamed `_zero_or_none_means_no_cap`) now reads `0` as no cap, as spec §7 says; `"none"` stays as an alias. `config/crate_config.toml`: `max_crate_gross_kg = 0`. requirements.md Appendix C default now reads `0 = no cap`. Test renamed `test_max_crate_gross_zero_means_no_cap` and now also checks the `"none"` alias.
+2. **Checked:** `scripts/compliance_check.py` (Linux copy): 29 passed, ruff clean, traceability 44/94, all measurements pass. Stage 5 (requirements-validator) not re-run yet; the compliance report still lists A12 as open.
+3. **Logging answer:** BUILD_LOG entries continue here by hand, one per prompt. The automatic `conversation_log/` comes from Claude Code's Stop hook, which does not run in the desktop app.
+4. **Q-15 explained.** Maxine: "we wont ship them on end". Recorded on Q-15; waiting for her choice of the replacement rule.
+
+**Files changed:** `src/crate_designer/config.py`, `config/crate_config.toml`, `tests/unit/test_compliance_fixes.py`, `requirements.md`, `Questions for Maxine.md`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** A12 fixed; explained the logging difference and DES-15(a), and asked which replacement rule to use.
+
+<a id="entry-47"></a>
+## #47 — Q-15: lowest-height baseline, never on end · 2026-12-13 · ☐
+
+> A, recommended: lowest-height baseline. The baseline lays each box down in its flattest position instead of its smallest-floor position. The size cap stays, and shafts lie flat.
+
+**Steps**
+1. **Docs.** intent.md: parts are never shipped standing on end. requirements.md: DES-05(b) added (longest side never vertical, unless a cube); DES-15(a) baseline now uses each unit's lowest-height orientation. spec.md §4 packer steps 3–4 and new open-item row O-8.
+2. **Code.** `design/orient.py`: `orientations()` leaves out longest-side-vertical turns. `design/packer.py`: `baseline_volume()` uses the shortest side vertical.
+3. **Tests.** `test_compliance_fixes.py`: the independent baseline helper changed to match; new `test_no_box_stands_on_end` and `test_orientations_leave_out_longest_side_up` (DES-05).
+4. **Checked** (`compliance_check.py`, Linux copy): 31 passed, ruff clean, traceability 45/94, all measurements pass. Sample order: 3 crates, 1,058.9 kg, USD 6,071.22 (was 977.5 kg, USD 5,811.67). Shaft crate 1614 × 1606 × 269 mm, shafts lying side by side; bracket crate 3580 × 444 × 355; housing crate 2066 × 1008 × 532.
+5. **Questions.** Q-15 marked Answered. Wrote question [Q-17](Questions%20for%20Maxine.md#q-17) (does "never on end" apply to every part? default: yes).
+6. HANDOFF.md updated (§2 tests, §5 step 2, §6, next log #48, next Q-18).
+
+**Files changed:** `intent.md`, `requirements.md`, `spec.md`, `src/crate_designer/design/orient.py`, `src/crate_designer/design/packer.py`, `tests/unit/test_compliance_fixes.py`, `Questions for Maxine.md`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`. Not committed. Stage 5 (requirements-validator) still to re-run.
+
+**Response:** shafts lie flat; new crate sizes, weight and cost; asked Q-17.
+
+<a id="entry-48"></a>
+## #48 — Nothing rectangular ships on end (Q-17) · 2026-12-13 · ☐
+
+> for any rectangluar crate, NEVER ship it on end.
+
+> are you logging all this chat to the log file, what is name of file ?
+
+**Steps**
+1. **Q-17 answered:** the rule covers every packed unit (cubes exempt) **and every crate**. Marked Answered in `Questions for Maxine.md`.
+2. **Docs.** intent.md: nothing rectangular ships on end, neither a box nor a crate. requirements.md DES-05(b): every crate is lower than it is long, inside and outside; if no layout allows it, the part fails under DES-16. spec.md §4 packer step 3.
+3. **Code.** `design/packer.py`: layouts whose crate is as tall as it is long are rejected; if none is left, `DesignError(rule="DES-05", part_id=…)`. `design/designer.py` passes the part ID.
+4. **Tests.** New `test_no_crate_stands_on_end` (interior and outer) and `test_crate_that_would_stand_on_end_is_rejected`.
+5. **Checked** (`compliance_check.py`, Linux copy): 33 passed, ruff clean, all measurements pass. Sample crates unchanged from #47 (none was on end).
+6. **Logging answer:** this chat is logged by hand in `Phase_1_BUILD_LOG.md`, one entry per prompt (#45 on), prompts verbatim. `conversation_log/` is not being written: its Stop hook runs only in Claude Code.
+7. HANDOFF.md: next log #49, Q-17 answered, tests 33.
+
+**Files changed:** `intent.md`, `requirements.md`, `spec.md`, `src/crate_designer/design/packer.py`, `src/crate_designer/design/designer.py`, `tests/unit/test_compliance_fixes.py`, `Questions for Maxine.md`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** rule applied to boxes and crates; named the log file and explained that the verbatim conversation log is not written in this app.
+
+<a id="entry-49"></a>
+## #49 — What the build log records · 2026-12-13 · ☐
+
+> does the build log include your replies or only my commandds
+
+**Steps**
+1. Answered from CLAUDE.md's build-log rule: each entry has the prompt verbatim, the steps, the files changed and a 1–3 line **Response** summary, not the full reply.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (next log #50).
+
+**Response:** prompts are verbatim, replies are short summaries; offered a hand-kept verbatim session file in `conversation_log/`.
+
+<a id="entry-50"></a>
+## #50 — Build log format confirmed · 2026-12-13 · ☐
+
+> thats perfect.
+
+**Steps**
+1. Read as: the build log as it is (prompt verbatim + steps + files + short response) is enough; no hand-kept verbatim file in `conversation_log/` for this chat.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (next log #51).
+
+**Response:** confirmed; keeping the build log as is.
+
+<a id="entry-51"></a>
+## #51 — Stages 3–5 for P0: tests, validation, compliance · 2026-12-13 · ☐
+
+> yes go
+
+> cool
+
+**Steps**
+1. **Copied the repo to the cloud workspace** (tarball via `Hadrian_work/repo-snapshot.tgz`), venv on Python 3.13: 33 passed.
+2. **Stage 3, test builder** (Sonnet agent): 138 new tests in `tests/unit/` (171 total, all pass), 97 % line coverage, traceability 79/94. Report `test-reports/P0-tests.md`. **READY FOR VALIDATION.** Fixed two P0 bugs, each with a test: `intake/manifest_file.py` (a manifest whose top level is not an object crashed with IndexError → now an IntakeError, 422); `storage/local.py` (`latest()` sorted names as text, so `-10` came before `-2` → new `_age_key`). Reviewed both diffs: correct.
+3. **Stage 4, test validator** (Sonnet agent, independent): **GAPS FOUND (minor)**. Report `test-reports/P0-test-validation.md`. 30 mutations, 22 caught; real gaps: foam volume of heavy crates (blocking) not asserted, `foam_blocks_est` only checked for n = 1, placement order not asserted. Dead code at `packer.py:70-71`. One wrong claim in P0-tests.md (line 71 is the empty-row guard).
+4. **Stage 5, requirements validator** (Sonnet agent): **CONFLICTS FOUND: A13.** DES-05(b) says crates are lower than long inside **and outside**, but only the interior is checked; skids and lid add ≈ 190 mm of height. A single PART-001 gets an outer crate 506 × 366 × 544 mm (on end). The three sample crates are fine. A12 confirmed fixed; Q-15/Q-17 changes otherwise compliant. Wrote questions [Q-18](Questions%20for%20Maxine.md#q-18) (small and near-cube parts can't meet both "never on end" and the DES-15(a) size cap) and [Q-19](Questions%20for%20Maxine.md#q-19) (a positive `max_crate_gross_kg` is ignored until M8). Report `intent-requirements-spec-check-phase1.md` (run 4).
+5. **Confirmed A13 myself** (PART-001 ×1: outer 506 × 366 × 544). Per CLAUDE.md, stopped: no fix before Maxine decides.
+6. **Brought results back** to the Mac folder (checked first that none of the target files had changed since the snapshot). Re-ran there (Linux copy): 171 passed, ruff clean, all measurements pass.
+
+**Files changed:** new `tests/unit/{conftest,helpers,test_blueprint,test_config,test_cost,test_designer,test_manifest_file,test_orient,test_packaging,test_packer,test_storage,test_structure,test_web}.py`, `test-reports/P0-tests.md`, `test-reports/P0-test-validation.md`; changed `src/crate_designer/intake/manifest_file.py`, `src/crate_designer/storage/local.py`, `intent-requirements-spec-check-phase1.md`, `Questions for Maxine.md`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`. Outside the repo: `Hadrian_work/repo-snapshot.tgz`, `Hadrian_work/stage-results.tgz`. Not committed.
+
+**Response:** reported the three stages; asked Maxine about A13 / Q-18, Q-19 and the test gaps.
+
+<a id="entry-52"></a>
+## #52 — Status · 2026-12-13 · ☐
+
+> stastus
+
+**Steps**
+1. Gave the current status from HANDOFF.md and log #51. No changes.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (next log #53).
+
+**Response:** status summary; still waiting on Q-18, the A13 fix, the test gaps and Q-19.
+
+<a id="entry-53"></a>
+## #53 — Q-18 (b), A13 fixed, Q-19 documented, stages 3–5 re-run, handoff, commit · 2026-12-13 · ☐
+
+> 1. Q-18 B
+> 2. 2 yes, 
+> 3. 3 Yes, but document this. 
+>
+> DO it lets get to PR and push this
+
+> ya lets push it and I want a new handoff doc cause i am switching back, ensure the latest log is also committed and everyhthing we4 did.
+
+> ( switching back to other pc )
+
+> status ?
+
+**Steps**
+1. **Q-18(b): lengthen crates that would be on end (A13).** requirements.md DES-05(b): a best-fit crate that would be as tall as it is long is lengthened with foam at both ends; DES-15(a): that added length is not counted against the cap. spec.md packer step 3 and O-9. Code: `design/packer.py` prefers not-on-end layouts and no longer raises; `design/designer.py::_crate` lengthens by the shortfall + `foam_cut_increment_mm` (outer and interior), rebuilds the structure and centres the parts; `model/design.py` `lengthened_mm`; `scripts/compliance_check.py` measures DES-15(a) without the extra length and adds a DES-05b column. PART-001 alone: outer 549 × 366 × 544 (+43 mm). Q-18 marked Answered.
+2. **Add 3 missing tests, remove dead packer code.** Removed the never-true empty-row guard in `packer.py`. Test builder (re-run, Sonnet): 180 pass; rewrote the 5 tests of the old reject rule to the new lengthen rule; added lengthening tests and the 3 gap tests (foam with blocking, `foam_blocks_est` for qty 3, placement order). No src change. READY FOR VALIDATION.
+3. **Document Q-19 shortcut.** plan.md P0 table: new "Weight cap" row (positive cap not enforced until M8) and Packing row note; new PROTOTYPE note in `designer.py` (shown on the blueprint). Q-19 marked Answered.
+4. **Re-run checks and requirements validator.** Test validator (re-run): GAPS FOUND, minor — the "height exactly equal to length" boundary is untested in `designer.py:49` and `packer.py:77`; earlier gaps closed. Requirements validator (run 5): **A13 fixed** (2,996 probe crates, none on end inside or outside, none erroring); **A14 open**: DES-15(b) void ratio ≤ 0.60 fails for small parts (550 of 2,996 probes, 43 of them only because of lengthening; sample order fine). Wrote questions [Q-20](Questions%20for%20Maxine.md#q-20) and [Q-21](Questions%20for%20Maxine.md#q-21) (raised by the validator). Not fixed: Maxine asked to push first; both are in HANDOFF.md §5.
+5. **Log, commit, push, open PR.** Brought everything back to the Mac and checked there (Linux copy): 180 passed, ruff clean, all measurements pass. Switched venv paths back to Windows (`.venv\Scripts`) in the skills, `launch.json`, `compliance_check.py`, README and plan.md, with the macOS form noted, because work returns to the Windows PC. **Rewrote HANDOFF.md** for resuming on Windows. This entry. Committed everything (with `conversation_log/`) on `feat/m0-skeleton`. Push: Claude has no GitHub push access from this app, so Maxine pushes from the Mac Terminal and opens the PR with `gh`.
+
+**Files changed:** `src/crate_designer/design/{packer,designer}.py`, `src/crate_designer/model/design.py`, `scripts/compliance_check.py`, `tests/unit/{test_designer,test_packer,test_compliance_fixes,test_web}.py`, `test-reports/P0-tests.md`, `test-reports/P0-test-validation.md`, `requirements.md`, `spec.md`, `plan.md`, `README.md`, `.claude/launch.json`, `.claude/skills/*/SKILL.md`, `Questions for Maxine.md`, `intent-requirements-spec-check-phase1.md`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`.
+
+**Response:** A13 fixed, Q-19 documented, checks re-run (A14 and two small test gaps left for Maxine), new handoff, everything committed; gave the push and PR commands.
+
+<a id="entry-54"></a>
+## #54 — Ready to push? · 2026-12-13 · ☐
+
+> are we ready to push
+
+**Steps**
+1. Checked: working tree clean, `feat/m0-skeleton` one commit ahead of GitHub, 180 tests pass. Added this entry to the same commit (amended, not yet pushed). HANDOFF.md: next log #55.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Response:** yes; repeated the push and PR commands.

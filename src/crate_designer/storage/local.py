@@ -10,6 +10,13 @@ from pathlib import Path
 from .base import SAFE_NAME, BlueprintRef
 
 
+def _age_key(name: str) -> tuple[str, int]:
+    """Oldest first: by timestamp, then by the collision suffix (-2, -3 ... -10 sort as numbers)."""
+    stem = name[: -len(".html")].split("_", 1)[1]
+    stamp, _, n = stem.partition("-")
+    return stamp, int(n) if n else 1
+
+
 class LocalFolderStore:
     def __init__(self, folder: Path) -> None:
         self.folder = Path(folder)
@@ -36,7 +43,8 @@ class LocalFolderStore:
         if not self.folder.is_dir():
             return None
         names = sorted(
-            p.name for p in self.folder.glob(f"{order_id}_*.html") if SAFE_NAME.match(p.name)
+            (p.name for p in self.folder.glob(f"{order_id}_*.html") if SAFE_NAME.match(p.name)),
+            key=_age_key,
         )
         return self._ref(names[-1]) if names else None
 

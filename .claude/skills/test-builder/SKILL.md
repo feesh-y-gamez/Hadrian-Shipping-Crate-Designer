@@ -5,6 +5,8 @@ description: Stage 3 of the editor workflow (CLAUDE.md). After code is written f
 
 # Test builder
 
+> **Python path:** the commands below use `.venv/Scripts/python` (Windows). On macOS/Linux use `.venv/bin/python` (log #53).
+
 > **Runs in Sonnet** through the subagent `test-builder` (`.claude/agents/test-builder.md`, `model: sonnet`), started by the main session (Opus) with the Agent tool. Only the editor runs in Opus (log #38). If the agent isn't available in a session, start a `general-purpose` agent with `model: sonnet` and point it at this file.
 
 Build the tests for the code that was just written for a plan step, and **prove** that they test it with a written report.

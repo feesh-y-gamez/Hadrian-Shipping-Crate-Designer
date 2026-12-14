@@ -4,7 +4,9 @@ A local, one-user web app that designs wooden shipping crates for an order and w
 
 **Status:** M0, project skeleton. The app does nothing yet. The full README comes in M12 (NFR-08).
 
-## Setup (Windows, Git Bash or PowerShell)
+## Setup (Windows, Git Bash or PowerShell; Python ≥ 3.10)
+
+On macOS/Linux use `python3` and `.venv/bin/python` instead of `.venv\Scripts\python`.
 
 ```
 python -m venv .venv

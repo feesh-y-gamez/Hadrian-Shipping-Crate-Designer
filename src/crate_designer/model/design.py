@@ -88,6 +88,7 @@ class CrateDesign(_Frozen):
     parts_mass_kg: float
     gross_kg: float
     baseline_volume_m3: float  # DES-15(a) limit for this crate
+    lengthened_mm: float = 0.0  # DES-05(b)/Q-18: end-foam length added so it is not on end
     cost: CrateCost | None = None
 
 

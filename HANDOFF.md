@@ -1,28 +1,36 @@
-# Handoff — where we are and what's next (2026-12-13, end of session `92a707a0`)
+# Handoff — where we are and what's next (2026-12-13, after log #53)
 
 **Read this first** if you are picking up the Shipping Crate Designer project: a new agent, a new session or a new machine. Then read [CLAUDE.md](CLAUDE.md) for the working rules. Everything needed to continue is in this file and the files it links to.
 
+> **Where this came from.** Logs #29–#44 ran in Claude Code on Windows (session `92a707a0`). Logs **#45–#53 ran on Maxine's Mac in the Claude desktop app**, not Claude Code. There the Stop hook did not run, so **`conversation_log/` has nothing for #45–#53**: the build log entries are the record (prompts verbatim, steps, files, response summaries). Work now moves **back to the Windows PC**.
+
 ---
 
-## 0. Resume in 5 minutes
+## 0. Resume on the Windows PC in 5 minutes
 
-1. **Get the code.**
-   - Same machine: open `X:\Development\python\Hadrian-Shipping-Crate-Designer`.
-   - New machine: `git clone https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer.git`, then `git checkout feat/m0-skeleton`.
-   - **⚠ Only what was pushed is on GitHub.** Check whether `feat/m0-skeleton` on GitHub has the commit "Save work in progress before relocating (log #39)". If not, the work from logs #34–#39 never left the old machine. In that case, re-do it from §3 and §5 below, which describe every change.
-2. **Set up Python** (Windows, Git Bash or PowerShell; Python ≥ 3.10):
+1. **Get the code.** The Mac commit on `feat/m0-skeleton` must have been pushed first (§2, Git). Then, in PowerShell:
+   ```
+   cd X:\Development\python\Hadrian-Shipping-Crate-Designer
+   git fetch
+   git checkout feat/m0-skeleton
+   git status          # if it shows local changes from before the move, they are older than GitHub: discard them with  git checkout -- .  (ask first if unsure)
+   git pull
+   git log --oneline -3   # the top commit is the log #53 commit
+   ```
+   The old `uncommitted-changes.patch` in Dropbox is **already included** in this commit; don't apply it again.
+2. **Rebuild Python** (the venv may be stale; Python ≥ 3.10):
    ```
    python -m venv .venv
    .venv\Scripts\python -m pip install -e ".[dev]"
    ```
-3. **Check that everything works:**
+3. **Check:**
    ```
-   .venv\Scripts\python -m pytest -q                  # expect 29 passed
+   .venv\Scripts\python -m pytest -q                  # expect 180 passed
    .venv\Scripts\python -m ruff check .               # expect "All checks passed!"
    .venv\Scripts\python scripts\compliance_check.py   # expect "all measurements pass"
    .venv\Scripts\python -m crate_designer             # http://127.0.0.1:8080, click "Design crates"
    ```
-4. **Open the folder in Claude Code** and say: *"Read HANDOFF.md and continue."* The logging hook (`.claude/settings.json`), the skills (`.claude/skills/`) and the Sonnet agents (`.claude/agents/`) come with the repo.
+4. **Open Claude Code in the project folder** and say: *"Read HANDOFF.md and continue."* Resuming the old session `92a707a0` also works, but it stops at log #44: tell it to read this file first.
 5. **Next action: §5.**
 
 ---
@@ -37,38 +45,25 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 | Area | State |
 |---|---|
-| Intent → requirements → spec | ✅ Done and in sync ([intent.md](intent.md), [requirements.md](requirements.md), [spec.md](spec.md)). Packaging decided: bubble wrap + its own box per part, foam fill, wooden blocking above 15 kg, no full compartments. |
-| Plan | ✅ [plan.md](plan.md): **P0** (rough prototype) + milestones **M0–M12**, each with files, a done-when check and requirement IDs. |
-| **M0** project skeleton | ✅ Built (log #30). |
-| **P0** rough end-to-end prototype | ✅ **Running** (log #32). One click designs the sample order: 3 crates, ≈ 978 kg, ≈ USD 5,812 (placeholder prices). Writes a self-contained blueprint to `blueprints/`. |
-| Compliance check | 3 runs (logs #34, #36, #37). Conflicts A1–A11 found and fixed. **A12 open, awaiting Maxine's approval** (§5, step 1). |
-| Tests | **29 pass**, ruff clean, 87 % line coverage, traceability 44/94 requirement IDs. |
-| Workflow tooling | ✅ The editor workflow is in CLAUDE.md. 3 skills, and 3 Sonnet agents for test builder, test validator and requirements validator (logs #36–#38). |
-| Git | `main` = PR #3 merged. Branch **`feat/m0-skeleton`** has commit `adc22dc` (M0 + P0 + log split). Logs #34–#39 are committed and pushed on top **only if Maxine approved that at the end of log #39** (check GitHub, §0). **No PR yet** for this branch. |
+| Intent → requirements → spec → plan | ✅ In sync, including the decisions of logs #46–#53. |
+| **M0** skeleton, **P0** prototype | ✅ Built and running. Sample order: **3 crates, 1,058.9 kg, USD 6,071.22** (placeholder prices). All crates lie flat. |
+| Tests | **180 pass**, ruff clean, **97 %** line coverage, traceability **79/94** (the 15 left belong to later milestones). |
+| Stage 3 test builder | ✅ READY (runs 1 and 2: `test-reports/P0-tests.md`). Fixed 2 P0 bugs (manifest top level not an object; latest-blueprint sort). |
+| Stage 4 test validator | ⚠ **GAPS FOUND, minor** (run 2: `test-reports/P0-test-validation.md`): two `>=` boundary cases untested (designer.py:49 and packer.py:77, "height exactly equal to length"). Not yet decided by Maxine. |
+| Stage 5 requirements validator | ⚠ **A14 open** (run 5: `intent-requirements-spec-check-phase1.md`). A12 and A13 fixed. |
+| Git | Branch **`feat/m0-skeleton`**: `adc22dc` (M0 + P0), `53c3131` (logs #34–#39), then **one commit for logs #40–#53** made on the Mac. Push it and open the PR from the Mac (I had no GitHub push access there). **No PR merged yet.** |
 | Code milestones M1–M12 | ⬜ Not started. Each replaces a P0 shortcut (plan.md P0 table). |
 
-## 3. What was done in the last session (logs #29–#39), briefly
+## 3. What was done in logs #40–#53, briefly
 
-- **#29** The build log was split: `Planning_Build_LOG.md` (#1–#28, closed) and `Phase_1_BUILD_LOG.md` (#29 on). Numbering continues (Q-14).
-- **#30** M0: `pyproject.toml`, the package tree from spec §5, a test for the import rules, loopback-only tests (pytest-socket), `scripts/trace_report.py`.
-- **#31–#32** Maxine chose "prototype first". P0 built: config + loader, parts.json + GLB intake, wrap + box packed units, a grid packer, simple structure, Decimal cost, Jinja2 blueprint, local store, FastAPI one-button page. Steps in the log now follow the on-screen task list (CLAUDE.md).
-- **#33** Committed `adc22dc` on `feat/m0-skeleton`.
-- **#34** First compliance check; report [intent-requirements-spec-check-phase1.md](intent-requirements-spec-check-phase1.md). **Maxine's rule: gaps are OK; going against intent, requirements or spec is NOT OK.**
-- **#36** Created the skill `validate-intent-requirements-spec` and `scripts/compliance_check.py`. Fixed A1–A9:
-  - DES-15(a) baseline enforced;
-  - a `[structure]` config section, so nothing is hardcoded;
-  - exact costs;
-  - fastener mass in the gross weight;
-  - the lift rule uses gross weight;
-  - blocking on all four sides of heavy boxes;
-  - part-ID labels;
-  - the manifest appears only after the click;
-  - spec updates.
-
-  The fix also caught and fixed a fork-opening problem: skids now run across the crate when needed.
-- **#37** Fixed A10 (data-model shortcut declared) and A11 (`orders_dir`, `max_crate_gross_kg` keys). Run 3 found **A12**. Created the skills `test-builder` and `test-validator`, added `pytest-cov`, and wrote the **editor workflow** into CLAUDE.md.
-- **#38** Stages 3–5 run in **Sonnet 5.5**: `.claude/agents/test-builder.md`, `test-validator.md`, `requirements-validator.md`. Only the editor runs in Opus 5.5.
-- **#39** This handoff.
+- **#40–#44** (Windows): prepared the move — Dropbox copy of the chat, `uncommitted-changes.patch`, resume instructions.
+- **#45** Moved to the Mac: checked out `feat/m0-skeleton`, applied the patch, converted paths, made a Mac copy of the Claude Code session and `Hadrian_work/setup-mac.sh`. Work continued in the Claude desktop app.
+- **#46 A12 fixed:** `max_crate_gross_kg = 0` means no cap (`"none"` kept as an alias).
+- **#47 Q-15:** the DES-15(a) baseline uses each box's **lowest-height** orientation; new **DES-05(b)**: a box never stands with its longest side vertical. Shafts lie flat.
+- **#48 Q-17:** *"for any rectangluar crate, NEVER ship it on end"* — applies to every box (cubes exempt) **and every crate** (lower than it is long, inside and outside).
+- **#49–#50** Logging here is by hand in the build log; Maxine is happy with that.
+- **#51** Stages 3–5: 138 new tests; test-validator gaps; requirements validator found **A13** (crate outer height not checked) and raised Q-18, Q-19.
+- **#53** (#52 was a status question) Maxine: **Q-18 = (b)** — a crate that would be on end is **lengthened** with foam at both ends; that extra length is exempt from DES-15(a) (`CrateDesign.lengthened_mm`). **Q-19 = keep default, document it** (plan.md P0 "Weight cap" row, blueprint PROTOTYPE note). Removed dead code in the packer. Stages 3–5 re-run: A13 fixed; **A14** and **Q-20, Q-21** raised; two small test gaps. Paths switched back to Windows (`.venv\Scripts`), with the macOS form noted in README and the skills. This handoff. Commit.
 
 ## 4. How work is done (CLAUDE.md has the full rules)
 
@@ -77,40 +72,30 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 | Stage | Who (model) | Output |
 |---|---|---|
 | 1. Pick plan step X, branch `feat/<step>-<name>` from `main` | main session | branch |
-| 2. Editor: write the code | main session (**Opus 5.5**) | code |
-| 3. Test builder | agent `test-builder` (**Sonnet 5.5**), skill `.claude/skills/test-builder/` | `test-reports/<step>-tests.md` (why each test proves the code) |
-| 4. Test validator | agent `test-validator` (**Sonnet 5.5**), independent; coverage + mutation spot-check in a scratch worktree | `test-reports/<step>-test-validation.md` |
-| 5. Requirements validator | agent `requirements-validator` (**Sonnet 5.5**), skill `validate-intent-requirements-spec` | `intent-requirements-spec-check-phase1.md` |
+| 2. Editor: write the code | main session (**Opus**) | code |
+| 3. Test builder | agent `test-builder` (**Sonnet**), skill `.claude/skills/test-builder/` | `test-reports/<step>-tests.md` |
+| 4. Test validator | agent `test-validator` (**Sonnet**), independent; coverage + mutation spot-check in a scratch worktree | `test-reports/<step>-test-validation.md` |
+| 5. Requirements validator | agent `requirements-validator` (**Sonnet**), skill `validate-intent-requirements-spec` | `intent-requirements-spec-check-phase1.md` |
 | 6. PR | main session, after asking Maxine | PR |
 
-- Stages 2–5 run straight through, without waiting for Maxine.
-- **Any failure stops the work, writes its report, and notifies Maxine.** Nothing is fixed before she says so.
-- The agents never ask Maxine directly and never edit the logs. The main session does both.
-- If the named agents don't appear in the Agent tool, use `general-purpose` with `model: "sonnet"` and point it at the skill file.
+- Stages 2–5 run straight through. **Any failure stops the work, writes its report, and notifies Maxine.** Nothing is fixed before she says so. After an approved fix, re-run the failed stage and every later one.
+- The agents never ask Maxine directly and never edit the logs.
+- If the named agents don't appear in the Agent tool, use `general-purpose` with `model: "sonnet"` and point it at the agent file and skill.
 
-**Logging (append only, never delete or rewrite):**
-- one entry per prompt in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md): prompt verbatim, then numbered steps that match the task list, then files changed, then the response;
-- questions go in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default;
-- `conversation_log/` is written automatically and must be committed with every commit.
+**Logging (append only, never delete or rewrite):** one entry per prompt in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) (prompt verbatim, steps matching the task list, files changed, response); questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #41. Next question: Q-17.**
+**Next log entry: #55. Next question: Q-22.**
 
 ## 5. What's next, in order
 
-1. **A12: ask Maxine** for approval to fix it, if she hasn't given it.
-   - The conflict: spec §7 says `max_crate_gross_kg = 0` means no cap, but the config uses `"none"` and `config.py` (`DesignCfg._none_means_no_cap`) rejects 0.
-   - The fix: accept `0` as no cap (keep `"none"` as an alias), put `max_crate_gross_kg = 0` in `config/crate_config.toml`, and update `test_max_crate_gross_none_means_no_cap`.
-   - Then re-run stage 5, the `requirements-validator` agent.
-2. **Q-15: Maxine's decision** on DES-15(a).
-   - Following it exactly makes long single-row crates: brackets 3.6 m × 0.34 m, and shafts **standing on end** in a crate 1.6 m tall and 0.32 m wide.
-   - Recommendation: change the baseline to each box's lowest-height orientation, or keep only the void-ratio limit. That changes a requirement, so it needs her OK.
-3. **Run stages 3–4 for the work already on `feat/m0-skeleton`.** M0, P0 and the fixes haven't been through the test builder or test validator yet. Start the `test-builder` agent with the step name "P0" (the diff is `main...feat/m0-skeleton` plus uncommitted changes), then `test-validator`. If either fails, stop and report to Maxine.
-4. **Open the PR** for `feat/m0-skeleton` → `main` (ask first). The repo has no CI. After that, **merge** when Maxine says so.
-5. **Start M1** (config and data model, the real versions) on a new branch `feat/m1-config-model`, through the full workflow:
-   - per-key config tests (CFG-02…06);
-   - the full spec §3 model (`Orientation`, `Member` with position boxes, `FoamBlock`, `Fastener`, `SplitOption`, restraints, alternatives);
-   - the remaining §4.1 keys (strength ratings in the lumber catalog, `ui_time_limit_s`, `lateral_load_factor_g`, `exhaustive_split_max_parts`).
-6. Then M2 … M12 in plan.md order. Each one replaces a row of the P0 shortcut table.
+1. **Push and open the PR** if that wasn't done on the Mac (§2 Git). Check on GitHub that `feat/m0-skeleton` has the log #53 commit. PR title: *"M0 skeleton + P0 prototype, compliance fixes, never-on-end rule, test suite"*. Merge only when Maxine says so.
+2. **Ask Maxine: A14 / Q-20 and Q-21** (void ratio, DES-15(b)).
+   - The ≤ 60 % empty-space rule can't hold for small parts: a lone 50 mm cube's crate is 92 % void (fixed 25 mm foam room, 34 mm packaging, bearers). 550 of 2,996 probe crates are over 0.60; 43 only because of the lengthening. The sample order is fine (0.33, 0.33, 0.24). No design code reads `max_void_ratio` yet.
+   - **Q-20:** exempt the lengthening foam from DES-15(b) as well? Recommendation (a): yes.
+   - **Q-21:** small parts over the limit even without lengthening: accept and say so in DES-15(b), raise `max_void_ratio` (e.g. 0.90), or fail the part? Recommendation (a) or (b).
+3. **Ask Maxine about the two test gaps** (stage 4 run 2): add tests where the best-fit height is **exactly** equal to the length (designer and packer). Small and safe; approval needed by the workflow. Optional: drop the unused `part_id` argument of `best_grid`.
+4. **Start M1** (config and data model, the real versions) on a new branch `feat/m1-config-model` from `main` after the PR merges, through the full workflow: per-key config tests (CFG-02…06); the full spec §3 model (`Orientation`, `Member` with positions, `FoamBlock`, `Fastener`, `SplitOption`, restraints, alternatives; add `lengthened_mm` to spec §3); the remaining §4.1 keys.
+5. Then M2 … M12 in plan.md order. Each one replaces a row of the P0 shortcut table.
 
 ## 6. Open questions (defaults are in use, so nothing blocks the work)
 
@@ -122,8 +107,10 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 | Q-7 | The old `maxine_rosa_Builder_part1/` folder | leave it alone |
 | Q-8 | Approve action in phase 1? | review only |
 | Q-14 | Log numbering continues at #29+ | continue |
-| **Q-15** | DES-15(a) makes long rows and shafts standing on end | follow as written; **decision needed** |
-| Q-16 | Blocking for inner heavy boxes | all four sides, as written (built) |
+| Q-16 | Blocking for inner heavy boxes | all four sides (built) |
+| **Q-20** | Void-ratio limit vs lengthening foam | (b) as written; recommendation (a) exempt |
+| **Q-21** | Small parts can't meet the void ratio at all | publish anyway; recommendation accept or raise the limit |
+| Answered in #46–#53 | Q-15 lowest-height baseline · Q-17 never on end, boxes and crates · Q-18 (b) lengthen · Q-19 keep default, documented | — |
 
 ## 7. Where everything is
 
@@ -131,27 +118,26 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 |---|---|
 | [intent.md](intent.md) → [requirements.md](requirements.md) → [spec.md](spec.md) | Source documents, each derived from the one before. Keep them in sync. |
 | [plan.md](plan.md) | Build plan: the P0 shortcut table, then M0–M12. |
-| [intent-requirements-spec-check-phase1.md](intent-requirements-spec-check-phase1.md) | Compliance report: open conflicts, fixed ones with proof, shortcuts, gaps, measurements, run history. |
-| [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) / [Planning_Build_LOG.md](Planning_Build_LOG.md) | Curated history: #29 on / #1–#28. |
-| [conversation_log/INDEX.md](conversation_log/INDEX.md) | Word-for-word history of every session (automatic). |
-| [Questions for Maxine.md](Questions%20for%20Maxine.md) | Q-1…Q-16 with status and defaults. |
+| [intent-requirements-spec-check-phase1.md](intent-requirements-spec-check-phase1.md) | Compliance report: open conflicts (A14), fixed ones with proof, shortcuts, gaps, measurements, run history (5 runs). |
+| `test-reports/P0-tests.md`, `test-reports/P0-test-validation.md` | Stage 3 and 4 reports (two runs each). |
+| [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) / [Planning_Build_LOG.md](Planning_Build_LOG.md) | Curated history: #29 on / #1–#28. **#45–#53 are the only record of the Mac sessions.** |
+| [conversation_log/INDEX.md](conversation_log/INDEX.md) | Word-for-word history of the Claude Code sessions (automatic; nothing for #45–#53). |
+| [Questions for Maxine.md](Questions%20for%20Maxine.md) | Q-1…Q-21 with status and defaults. |
 | [cost-considerations.md](cost-considerations.md), [phase-2-intent-considerations.md](phase-2-intent-considerations.md) | Packaging cost options and the decision; ideas for phase 2. |
 | [CLAUDE.md](CLAUDE.md) | Working rules (logging, questions, editor workflow, git). |
 | `.claude/settings.json` | Stop hook that writes `conversation_log/` after every turn. |
-| `.claude/skills/` | `validate-intent-requirements-spec`, `test-builder`, `test-validator`. |
-| `.claude/agents/` | `requirements-validator`, `test-builder`, `test-validator` (all `model: sonnet`). |
-| `.claude/launch.json` | Starts the app in the built-in browser (`crate-designer`, port 8080). |
+| `.claude/skills/`, `.claude/agents/` | The three stage skills and their Sonnet agents. |
+| `.claude/launch.json` | Starts the app in the built-in browser (`.venv/Scripts/python.exe`, port 8080). |
 | `config/crate_config.toml` | The one config file. Every assumed value is here, as placeholders. |
-| `src/crate_designer/` | The app (layout as in spec §5). |
-| `tests/` | `test_architecture.py` (import rules, network block), `test_prototype_smoke.py`, `unit/test_compliance_fixes.py`. |
-| `scripts/` | `compliance_check.py` (measurements), `trace_report.py`, `export_transcript.py` (log hook), `packaging_costs.py`. |
+| `src/crate_designer/` | The app (layout as in spec §5). Never-on-end logic: `design/orient.py`, `design/packer.py`, `design/designer.py::_crate`. |
+| `tests/` | `test_architecture.py`, `test_prototype_smoke.py`, `unit/` (one file per module + `test_compliance_fixes.py`, `helpers.py`, `conftest.py`). |
+| `scripts/` | `compliance_check.py` (measurements, now with a DES-05b column), `trace_report.py`, `export_transcript.py` (log hook), `packaging_costs.py`. |
 | `Sample Parts/` | `parts.json` (3 parts, 9 lines, 33 parts, 621.9 kg) + 3 GLBs. |
 | `blueprints/`, `logs/`, `reports/`, `.venv/` | Generated; git-ignored. |
 
 ## 8. Environment notes
 
-- Windows 11, Git Bash. **Python 3.10.11.** `uv` is not installed.
-- Installed in `.venv`: fastapi 0.162, uvicorn 0.54, pydantic 2.14, trimesh 5.2, numpy 2.2, jinja2 3.1, pytest 9.2, pytest-socket 0.8, pytest-cov, ruff 0.17.
-- `gh` CLI 2.106.1 is installed and signed in as `feesh-y-gamez`. In Git Bash it may not be on PATH: use `"/c/Program Files/GitHub CLI/gh.exe"`.
-- Git warns about LF → CRLF on Windows; that's harmless.
-- **What does not travel between machines:** `.venv/` (rebuild it), Claude's raw transcripts and memory (in the user profile). The committed `conversation_log/` is the portable history.
+- **Windows PC (primary):** Windows 11, Git Bash or PowerShell, Python 3.10.11, project at `X:\Development\python\Hadrian-Shipping-Crate-Designer`. Use `.venv\Scripts\python`. `gh` 2.106.1 signed in as `feesh-y-gamez` (in Git Bash maybe not on PATH: `"/c/Program Files/GitHub CLI/gh.exe"`). Git warns about LF → CRLF; harmless.
+- **Mac (used for #45–#53):** project at `/Users/maxine/Development/Hadrian/Hadrian Shipping Crate Designer`, Homebrew Python 3.12 (macOS's own `python3` is 3.9.6, too old). Use `.venv/bin/python`. `Hadrian_work/setup-mac.sh` rebuilds the venv and installs the Claude Code session copy. `Hadrian_work/*.tgz` are temporary transfer files; they can be deleted.
+- Installed in `.venv`: fastapi, uvicorn, pydantic 2, trimesh, numpy, jinja2, pytest, pytest-socket, pytest-cov, ruff.
+- **What does not travel between machines:** `.venv/` (rebuild it), Claude's raw transcripts and memory (in the user profile). The committed `conversation_log/` and the build log are the portable history.

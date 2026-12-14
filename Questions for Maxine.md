@@ -1,6 +1,6 @@
 # Questions for Maxine
 
-Questions Claude raised while building. Each one says where it came from (the [BUILD_LOG.md](BUILD_LOG.md) entry) and the default Claude is using until you answer.
+Questions Claude raised while building. Each one says where it came from (the build log entry: [Planning_Build_LOG.md](Planning_Build_LOG.md) for #1–#28, [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) from #29) and the default Claude is using until you answer.
 
 **Status:** Open · Answered · Withdrawn
 
@@ -9,8 +9,8 @@ Questions Claude raised while building. Each one says where it came from (the [B
 <a id="q-1"></a>
 ## Q-1 — "Adapt to shape, not just a bounding box"
 
-- **Status:** **Answered** (2026-12-12, [Log #5](BUILD_LOG.md#entry-5))
-- **Raised in:** [Log #2](BUILD_LOG.md#entry-2)
+- **Status:** **Answered** (2026-12-12, [Log #5](Planning_Build_LOG.md#entry-5))
+- **Raised in:** [Log #2](Planning_Build_LOG.md#entry-2)
 - **Question:** intent.md (success criteria) says the design "has to adapt to shape and not just to a bounding box". requirements.md (A3) packs each part as its **bounding box**, because the meshes are approximate and may overlap. Which do you want?
   - (a) **Bounding box** packing, where "adapt to shape" means 90° orientation, mixed packing and per-part restraint. intent.md gets reworded to match.
   - (b) **Shape-aware** design, for example cradles or blocking cut to the part's real profile. This needs new requirements and adds work.
@@ -20,7 +20,7 @@ Questions Claude raised while building. Each one says where it came from (the [B
 ## Q-2 — DES-04 clearance vs. support and restraint
 
 - **Status:** Open (change already made, please confirm)
-- **Raised in:** [Log #2](BUILD_LOG.md#entry-2)
+- **Raised in:** [Log #2](Planning_Build_LOG.md#entry-2)
 - **Question:** DES-04 required 25 mm clearance from the *floor structure*, but DES-06 requires every part to *rest on* crate structure. It also required 25 mm from walls, while DES-07 requires a restraint within 25 mm. I reworded DES-04 so that **support and restraint members (bearers, cradles, blocking, hold-downs) are exempt**, and the clearance applies to wall panels, the floor deck, the lid and other parts. OK?
 - **Default:** the reworded DES-04.
 
@@ -28,7 +28,7 @@ Questions Claude raised while building. Each one says where it came from (the [B
 ## Q-3 — Is `material` a required manifest field?
 
 - **Status:** Open (change already made, please confirm)
-- **Raised in:** [Log #2](BUILD_LOG.md#entry-2)
+- **Raised in:** [Log #2](Planning_Build_LOG.md#entry-2)
 - **Question:** The page must show each part's **material** (UI-02), but the manifest validation (ORD-03) didn't require `material`. I added `material` to the required fields in ORD-03. Should it be required, so a manifest without it is rejected, or optional and shown as "unknown"? Also, `density_kg_m3` is in `parts.json` but nothing uses it (mass comes from `mass_kg`, ORD-09). Should it stay optional and display-only?
 - **Default:** `material` required. `density_kg_m3` optional and unused.
 
@@ -36,7 +36,7 @@ Questions Claude raised while building. Each one says where it came from (the [B
 ## Q-4 — Supported developer platforms
 
 - **Status:** Open (change already made, please confirm)
-- **Raised in:** [Log #2](BUILD_LOG.md#entry-2)
+- **Raised in:** [Log #2](Planning_Build_LOG.md#entry-2)
 - **Question:** DEP-01 said "macOS and Linux", but this laptop runs Windows 11. I added **Windows**. Are all three required?
 - **Default:** Windows, macOS and Linux.
 
@@ -44,7 +44,7 @@ Questions Claude raised while building. Each one says where it came from (the [B
 ## Q-5 — How to test "prints cleanly to PDF" (BLP-01)
 
 - **Status:** Open
-- **Raised in:** [Log #2](BUILD_LOG.md#entry-2)
+- **Raised in:** [Log #2](Planning_Build_LOG.md#entry-2)
 - **Question:** Rendering to PDF in an automated test needs either WeasyPrint, which on Windows needs the GTK runtime, or a headless browser, which conflicts with NFR-01 ("no browser"). Is it OK for this test to be **skipped when WeasyPrint isn't installed**, with a manual print check in Chrome as the fallback?
 - **Default:** skip-if-missing plus a manual Demo.
 
@@ -52,7 +52,7 @@ Questions Claude raised while building. Each one says where it came from (the [B
 ## Q-6 — Should the sync also cover the original PDF brief?
 
 - **Status:** Open
-- **Raised in:** [Log #2](BUILD_LOG.md#entry-2)
+- **Raised in:** [Log #2](Planning_Build_LOG.md#entry-2)
 - **Question:** I checked requirements.md against intent.md only. `Shipping Crate Designer.pdf` (presumably the original brief) was **not** read. Should intent.md also be checked against it?
 - **Default:** no; intent.md is treated as the source of truth.
 
@@ -60,7 +60,7 @@ Questions Claude raised while building. Each one says where it came from (the [B
 ## Q-7 — The `maxine_rosa_Builder_part1/` copy
 
 - **Status:** Open
-- **Raised in:** [Log #2](BUILD_LOG.md#entry-2)
+- **Raised in:** [Log #2](Planning_Build_LOG.md#entry-2)
 - **Question:** This folder and its `.zip` hold an older copy of intent.md, requirements.md and requirement_notes. The root requirements.md is newer and has now been edited again. Should the folder stay as a frozen snapshot, be updated, or be removed?
 - **Default:** leave it untouched as a snapshot. Only the root files are live.
 
@@ -68,15 +68,15 @@ Questions Claude raised while building. Each one says where it came from (the [B
 ## Q-8 — Does phase 1 need an "approve" action?
 
 - **Status:** Open
-- **Raised in:** [Log #2](BUILD_LOG.md#entry-2)
+- **Raised in:** [Log #2](Planning_Build_LOG.md#entry-2)
 - **Question:** intent.md says the shipping manager wants to "trust it, approve it", but the phase 1 loop only says "reviews it" and the requirements have no approve button. Is review-only correct for phase 1?
 - **Default:** review only. Approval comes with the build-team loop in a later phase.
 
 <a id="q-9"></a>
 ## Q-9 — What form should each part's "individual packaging" take?
 
-- **Status:** **Answered, pending [Q-10](#q-10).** Maxine's answer (2026-12-12, [Log #10](BUILD_LOG.md#entry-10)): the wood options cost too much, so each part gets **bubble wrap + its own cardboard box**. All options are compared in [cost-considerations.md](cost-considerations.md).
-- **Raised in:** [Log #5](BUILD_LOG.md#entry-5)
+- **Status:** **Answered, pending [Q-10](#q-10).** Maxine's answer (2026-12-12, [Log #10](Planning_Build_LOG.md#entry-10)): the wood options cost too much, so each part gets **bubble wrap + its own cardboard box**. All options are compared in [cost-considerations.md](cost-considerations.md).
+- **Raised in:** [Log #5](Planning_Build_LOG.md#entry-5)
 - **Context:** Each part must be individually packaged so parts cannot damage each other. The current requirements already keep 25 mm between parts (DES-04) and restrain each part in all six directions (DES-07), but nothing physical separates them. Intent also says wood only, no cardboard, and foam/bubble wrap not modeled.
 - **Question:** Which of these?
   - (a) **Wooden compartments.** Plywood dividers, full height, between every part inside the shared crate, so each part sits in its own cell. Cheapest wood-only option, and crates stay compact.
@@ -84,7 +84,7 @@ Questions Claude raised while building. Each one says where it came from (the [B
   - (c) **Wrap or bag per part** (e.g. VCI bag or stretch wrap). The blueprint just lists it as a step; it isn't modeled as structure. Can be combined with (a) or (b).
   - Also: do **identical small parts** (e.g. eight brackets) each need their own cell, or can several share one?
 - **Default until answered:** (a) a compartment per part, plus (c) listed as a blueprint step without cost.
-- **Analysis** ([Log #7](BUILD_LOG.md#entry-7)). The GLBs were measured, and option costs estimated at the placeholder rates:
+- **Analysis** ([Log #7](Planning_Build_LOG.md#entry-7)). The GLBs were measured, and option costs estimated at the placeholder rates:
 
   | Part | What the geometry shows | Main risk |
   |---|---|---|
@@ -109,8 +109,8 @@ Questions Claude raised while building. Each one says where it came from (the [B
 <a id="q-10"></a>
 ## Q-10 — Can cardboard and bubble wrap be used *inside* the wooden crate?
 
-- **Status:** **Answered** (2026-12-13, [Log #24](BUILD_LOG.md#entry-24)). Yes: cardboard wraps each part, with bubble wrap inside around the part, and **foam shaped to fill every gap** in the crate. The blueprint must use each part's real wrapped size and specify the foam. intent.md, requirements.md (DES-17, DES-18, CST-11) and spec.md are updated. The sign-off sub-question wasn't answered; Maxine's decision is taken as final.
-- **Raised in:** [Log #10](BUILD_LOG.md#entry-10)
+- **Status:** **Answered** (2026-12-13, [Log #24](Planning_Build_LOG.md#entry-24)). Yes: cardboard wraps each part, with bubble wrap inside around the part, and **foam shaped to fill every gap** in the crate. The blueprint must use each part's real wrapped size and specify the foam. intent.md, requirements.md (DES-17, DES-18, CST-11) and spec.md are updated. The sign-off sub-question wasn't answered; Maxine's decision is taken as final.
+- **Raised in:** [Log #10](Planning_Build_LOG.md#entry-10)
 - **Context:** Maxine chose bubble wrap + a cardboard box per part ([Q-9](#q-9)). intent.md lists two **hard constraints from the brief** that this breaks: *"Cardboard is not an option"* and *"Disposable packing (foam, bubble wrap) is not modeled"*. See [cost-considerations.md §5](cost-considerations.md#5-conflict-with-intentmd).
 - **Question:** Is it OK to reword them like this?
   1. Cardboard is allowed **only as inner, per-part packaging inside a wooden crate**. Every order still ships in a wooden crate.
@@ -122,8 +122,8 @@ Questions Claude raised while building. Each one says where it came from (the [B
 <a id="q-11"></a>
 ## Q-11 — Is foam alone enough to hold the heavy steel parts?
 
-- **Status:** Answered by data ([Log #25](BUILD_LOG.md#entry-25)): Maxine asked whether any part in parts.json is over 15 kg. Two are: the bracket (21.5 kg) and the shaft (27.0 kg). The housing is 11.8 kg. So blocking stays in phase 1, with the default of 15 kg. Refinements go to [phase-2-intent-considerations.md](phase-2-intent-considerations.md). Full compartments: see [Q-13](#q-13).
-- **Raised in:** [Log #24](BUILD_LOG.md#entry-24)
+- **Status:** Answered by data ([Log #25](Planning_Build_LOG.md#entry-25)): Maxine asked whether any part in parts.json is over 15 kg. Two are: the bracket (21.5 kg) and the shaft (27.0 kg). The housing is 11.8 kg. So blocking stays in phase 1, with the default of 15 kg. Refinements go to [phase-2-intent-considerations.md](phase-2-intent-considerations.md). Full compartments: see [Q-13](#q-13).
+- **Raised in:** [Log #24](Planning_Build_LOG.md#entry-24)
 - **Context:** Foam now fills every gap (DES-18). For heavy parts, foam alone can compress and let the part shift under braking or a drop.
 - **Question:** Should packed parts above a mass limit also get **wooden blocking** on their four sides, and a hold-down over the top foam? With the default limit of 15 kg, the 21.5 kg brackets and 27 kg shafts would get blocking, and the 11.8 kg housings would rely on foam alone.
 - **Default until answered:** yes, with `foam_only_max_kg` = 15 kg (DES-07).
@@ -131,8 +131,8 @@ Questions Claude raised while building. Each one says where it came from (the [B
 <a id="q-12"></a>
 ## Q-12 — Packaging materials and prices
 
-- **Status:** Suggested defaults adopted ([Log #25](BUILD_LOG.md#entry-25)). Maxine wasn't sure and asked for a suggestion from a web search. Real Hadrian supplier prices are still welcome.
-- **Raised in:** [Log #24](BUILD_LOG.md#entry-24)
+- **Status:** Suggested defaults adopted ([Log #25](Planning_Build_LOG.md#entry-25)). Maxine wasn't sure and asked for a suggestion from a web search. Real Hadrian supplier prices are still welcome.
+- **Raised in:** [Log #24](Planning_Build_LOG.md#entry-24)
 - **Question:** Which bubble wrap, box grade and foam does Hadrian actually use or buy, and at what price?
 - **Default until answered:** 2 layers of bubble wrap (10 mm per side, $0.60/m²); double-wall corrugated boxes (7 mm wall, rated 30 kg, $1.50/m² + $2/box); polyethylene foam (30 kg/m³, $250/m³). All are placeholders in config (requirements Appendix A, Packaging).
 
@@ -149,8 +149,101 @@ Questions Claude raised while building. Each one says where it came from (the [B
 <a id="q-13"></a>
 ## Q-13 — Full wooden compartments for the heavy parts?
 
-- **Status:** Answered ([Log #26](BUILD_LOG.md#entry-26)): Maxine chose to keep cardboard + foam + wooden blocking for the heavy parts ("Yes, write the plan"). No full compartments and no shaft saddles in phase 1. Both are kept as ideas in [phase-2-intent-considerations.md](phase-2-intent-considerations.md).
-- **Raised in:** [Log #25](BUILD_LOG.md#entry-25)
+- **Status:** Answered ([Log #26](Planning_Build_LOG.md#entry-26)): Maxine chose to keep cardboard + foam + wooden blocking for the heavy parts ("Yes, write the plan"). No full compartments and no shaft saddles in phase 1. Both are kept as ideas in [phase-2-intent-considerations.md](phase-2-intent-considerations.md).
+- **Raised in:** [Log #25](Planning_Build_LOG.md#entry-25)
 - **Context:** Maxine asked, "so we probably must consider the wood compartments idea yes? given the weight of these things". 20 of the 33 parts are over 15 kg (13 brackets at 21.5 kg, 7 shafts at 27.0 kg). Phase 1 already gives each of them **wooden blocking** on four sides, screwed to the deck, plus a hold-down (DES-07). In effect each heavy box sits in an open wooden cell made of cleats. Full plywood compartments (option A in [cost-considerations.md](cost-considerations.md)) add ≈ $1,010 and ≈ 56 kg, and would duplicate what the boxes and foam already do.
 - **Question:** Is cleat-style blocking enough, or should heavy parts get (a) full plywood compartments, or (b) wooden saddles for the 1.57 m shafts only (option E, ≈ +$220)?
 - **Default until answered:** cleat blocking + hold-down for units over 15 kg, as DES-07 says now. No full compartments.
+
+<a id="q-14"></a>
+## Q-14 — Numbering in the new phase 1 log
+
+- **Status:** Open
+- **Raised in:** [Log #29](Phase_1_BUILD_LOG.md#entry-29)
+- **Context:** The build log was split: `Planning_Build_LOG.md` (#1–#28) and the new `Phase_1_BUILD_LOG.md`.
+- **Question:** Should the phase 1 log continue the numbering (#29, #30, …) or restart at #1?
+- **Default until answered:** continue at #29, so every "Log #n" link stays unique across both files (CLAUDE.md: numbering never restarts).
+
+<a id="q-15"></a>
+## Q-15 — Compactness baseline stands long parts on end
+
+- **Status:** Answered (log #47)
+- **Raised in:** [Log #34](Phase_1_BUILD_LOG.md#entry-34)
+- **Context:** DES-15(a) says each crate's interior must be no larger than a baseline: one row of boxes, each in its **smallest-footprint** orientation. For the shaft that means standing the 1.6 m box on end. The spec also says the packer prefers the **lowest** height (stable, low centre of gravity). For the sample order the two rules disagree: lying-down layouts are 5–10 % larger than the baseline.
+- **Question:** Keep DES-15(a) as written, even if it sometimes stands parts on end? Or define the baseline with each box lying in its lowest-height orientation?
+- **Default until answered:** follow DES-15(a) as written. The packer gets the baseline and all orientations as candidates and never picks one larger than the baseline.
+- **Update (log #36), now that the default is in the code:** the sample crates became long single rows. The bracket crate is 3.6 m × 0.34 m, the housing crate 3.8 m × 0.52 m, and the 7 shafts **stand on end** in a crate 1.6 m tall and 0.32 m wide. That meets every requirement, but it looks top-heavy and awkward to handle. **Recommendation:** change DES-15(a) so the baseline uses each box's **lowest-height** orientation, or replace it with a void-ratio limit only. That needs your approval, because it changes a requirement.
+
+- **Update (log #46):** Maxine: *"we wont ship them on end"*. Standing parts on end is ruled out. Waiting for her choice: a lowest-height baseline, or the void-ratio limit only.
+- **Answer (log #47):** option A. The DES-15(a) baseline lays each box down in its **lowest-height** orientation; the size cap stays. New rule DES-05(b): no box stands with its longest side vertical. Done in intent.md, requirements.md, spec.md and the code; the shafts now lie flat.
+
+<a id="q-16"></a>
+## Q-16 — Blocking for heavy boxes in the middle of a group
+
+- **Status:** Open
+- **Raised in:** [Log #34](Phase_1_BUILD_LOG.md#entry-34)
+- **Context:** DES-07 says every box over 15 kg gets wooden blocking on its four sides. In a tight grid, inner boxes touch other boxes on some sides. The prototype only blocks round the outside of the group.
+- **Question:** Is box-to-box contact inside a blocked group enough, or should every heavy box have its own wooden blocking (which needs room between the boxes)?
+- **Default until answered:** follow DES-07 as written: blocking on all four sides of every heavy box.
+
+<a id="q-17"></a>
+## Q-17 — Does "never on end" apply to every part?
+
+- **Status:** Answered (log #48)
+- **Raised in:** [Log #47](Phase_1_BUILD_LOG.md#entry-47)
+- **Context:** Maxine said the shafts won't ship on end. DES-05(b) now says no packed unit stands with its longest side vertical, for **every** part. For squat parts such as the bracket (360 × 220 × 258 mm) this only rules out one or two orientations.
+- **Question:** Should the rule apply to every part, or only to long ones (for example, longest side over 2 × the shortest)?
+- **Default until answered:** every part.
+- **Answer (log #48):** *"for any rectangluar crate, NEVER ship it on end."* Applies to every packed unit (cubes exempt) and to the crates themselves: a crate is always lower than it is long.
+
+
+<a id="q-18"></a>
+## Q-18 — Small and near-cube parts cannot ship under "never on end"
+
+- **Status:** Answered (log #53)
+- **Raised in:** [Log #51](Phase_1_BUILD_LOG.md#entry-51)
+- **Context:** DES-05(b) (log #48) says every crate is lower than it is long, inside and outside, and that if no layout allows it the part fails under DES-16. Checked with synthetic orders (stage 5, run 4):
+  - **Cubes and near-cubes alone in a crate cannot be packed.** A single 200 × 200 × 200 mm part (or 200 × 200 × 210) fails with `DesignError` rule DES-05, because the crate is always as tall as it is long (the foam room, the bearers and the lid add height). The intent and DES-05(b) exempt cubes from the box rule, but the crate rule still stops them.
+  - **The outside of the crate is not checked by the code** (conflict A13 in the compliance report). The packer only tests the interior. Real examples: one PART-001 alone is 506 × 366 × 544 mm outside, and two PART-003 are 688 × 591 × 721 mm outside. Both stand on end outside.
+  - Making these crates lower than long means making the crate **longer than the parts need**, with extra foam. That would make the interior larger than the DES-15(a) baseline, which DES-15(a) forbids. The two rules cannot both hold for these cases.
+- **Question:** For parts whose crate would otherwise be as tall as it is long (a lone near-cube; one bracket; two housings), which rule gives way?
+  - (a) The part fails under DES-05/DES-16 (as the docs say now). A single bracket then cannot ship alone.
+  - (b) Allow the crate to be longer than the best fit, with extra foam, so it stays lower than long. DES-15(a)'s size cap would then not apply to these crates (needs a change to DES-15(a)).
+  - (c) Another rule you prefer.
+- **Default until answered:** (a), as DES-05(b) is written. The fix for conflict A13 will check the outer height and fail with rule DES-05 where no layout is lower than long outside. (b) is the recommendation, because (a) makes some sample single-part crates unshippable.
+- **Answer (log #53):** option **(b)**. A crate that would be as tall as it is long is lengthened with foam at both ends; the added length is not counted against DES-15(a). DES-05(b), DES-15(a), spec O-9 and the code are updated (A13 fixed).
+
+<a id="q-19"></a>
+## Q-19 — A positive `max_crate_gross_kg` is loaded but not enforced yet
+
+- **Status:** Answered (log #53)
+- **Raised in:** [Log #51](Phase_1_BUILD_LOG.md#entry-51)
+- **Context:** `max_crate_gross_kg = 0` means no cap (A12, fixed in log #46). The setting is loaded and validated, but no design code reads it. A positive value is silently ignored, so a crate over the cap would still be published. DES-16 and spec §4.3 say a part over the cap fails with `DesignError(part_id, rule)`. plan.md assigns DES-16 to M8, but the P0 shortcut table does not list it. The default (no cap) is not affected.
+- **Question:** Until M8, should a positive cap (a) be ignored as now, with a row added to plan.md's P0 table and a note on the blueprint's PROTOTYPE banner, or (b) be refused at start-up with a message that it is not enforced yet?
+- **Default until answered:** (a). Treated as a gap for M8, not a conflict, because the shipped default is 0.
+- **Answer (log #53):** keep the default **(a)**, and document it. Added to plan.md's P0 shortcut table and to the blueprint's PROTOTYPE notes; enforcement comes in M8.
+
+<a id="q-20"></a>
+## Q-20 — Does the void-ratio limit apply to the foam added by lengthening a crate?
+
+- **Status:** Open
+- **Raised in:** [Log #53](Phase_1_BUILD_LOG.md#entry-53)
+- **Context:** Q-18 (b) says a crate that would be as tall as it is long is lengthened with foam at both ends, and that the added length is not counted against DES-15(a)'s size cap. DES-15(b) (void ratio at most `max_void_ratio`, default 0.60) has no such exemption, and the code does not enforce it. Probe in stage 5, run 5: 43 synthetic crates are over 0.60 only because of the lengthening (a single 150 mm cube goes from 0.54 to 0.61; a 100 x 50 x 200 mm pair from 0.57 to 0.63), and 155 more were already over and got worse. The three sample parts at 1 to 8 and the sample order are not affected (void at most 0.33).
+- **Question:** For a lengthened crate, should the void ratio also be measured without the added length?
+  - (a) Yes. The lengthening is exempt from DES-15(b) as well as DES-15(a).
+  - (b) No. The void ratio counts the whole interior, and where it would go over the limit the part is packed another way or fails under DES-16.
+  - (c) Another rule you prefer.
+- **Default until answered:** (b) as DES-15(b) is written. This is reported as conflict A14 in the compliance report. (a) is the recommendation, because (b) would make some small single-part crates impossible to ship, which Q-18 was meant to avoid.
+
+<a id="q-21"></a>
+## Q-21 — Small parts cannot meet the void-ratio limit even without lengthening
+
+- **Status:** Open
+- **Raised in:** [Log #53](Phase_1_BUILD_LOG.md#entry-53)
+- **Context:** The wall foam (25 mm each side), the packaging (34 mm per axis) and the floor bearer are fixed amounts, so for small parts they are most of the crate. Probe in stage 5, run 5: 352 synthetic crates are over `max_void_ratio` 0.60 with no lengthening at all, for parts whose smallest side is 100 mm or less (for example a lone 100 mm cube: 0.64 even before lengthening; 50 mm cubes in groups of 2 to 8: 0.62 to 0.72). Parts with every side over about 150 mm, and the sample parts, are fine. The code publishes these crates; DES-15(b) says each crate shall be at or under the ratio, and the config says the 0.60 is a placeholder to calibrate.
+- **Question:** What should happen when a crate of small parts cannot get under `max_void_ratio`?
+  - (a) Accept it: DES-15(b) applies to the reference scenario and to parts large enough for the overhead not to dominate. Add that to the requirement.
+  - (b) Raise `max_void_ratio` (config only), for example to 0.90, which covers every probe.
+  - (c) Fail the part under DES-16.
+  - (d) Another rule you prefer.
+- **Default until answered:** nothing changes in the code; the crates are published. Reported as part of conflict A14. (a) or (b) is the recommendation, because small parts must still ship (intent: every order ships in a wooden crate, however small the parts).

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crate blueprint {{ order.order_id }}</title>
+<style>
+  @page { margin: 12mm; }
+  body { font: 10.5pt/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: #111;
+         max-width: 186mm; margin: 0 auto; padding: 8mm 0; }
+  h1 { font-size: 18pt; margin: 0 0 2mm; } h2 { font-size: 13pt; margin: 6mm 0 2mm; }
+  h3 { font-size: 11pt; margin: 4mm 0 1mm; }
+  .proto { border: 2px solid #b45309; background: #fef3c7; padding: 2mm 3mm; margin: 3mm 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1mm 0 3mm; break-inside: avoid; }
+  th, td { border: 1px solid #999; padding: 1mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eee; } td.n, th.n { text-align: right; }
+  .crate-page { break-before: page; } .kv td:first-child { width: 40%; color: #444; }
+  svg.view { width: 100%; height: auto; break-inside: avoid; margin: 1mm 0 3mm; }
+  svg .crate { fill: none; stroke: #111; stroke-width: 2; }
+  svg .unit { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1; stroke-dasharray: 4 2; }
+  svg .ulabel { font-size: 11px; text-anchor: middle; fill: #1e3a8a; }
+  svg .dim { stroke: #666; stroke-width: 1; } svg .dimt { font-size: 12px; text-anchor: middle; }
+  ol li { margin: 0.5mm 0; } .small { font-size: 9pt; color: #444; }
+</style>
+</head>
+<body>
+<h1>Crate blueprint</h1>
+<div class="proto"><strong>PROTOTYPE — not for building yet.</strong>
+  <ul>{% for n in design.notes %}<li>{{ n }}</li>{% endfor %}</ul></div>
+
+<table class="kv">
+  <tr><td>Order ID</td><td>{{ order.order_id }}</td></tr>
+  <tr><td>P.O. / customer</td><td>{{ order.po_number }} · {{ order.customer }} <span class="small">(assumed)</span></td></tr>
+  <tr><td>Manifest</td><td>{{ order.manifest_name }}</td></tr>
+  <tr><td>Generated</td><td>{{ generated }}</td></tr>
+  <tr><td>Config hash</td><td>{{ design.config_hash }}</td></tr>
+</table>
+
+<h2>Order summary</h2>
+<table>
+  <tr><th>Line</th><th>Part</th><th>Material</th><th class="n">Qty</th><th class="n">Mass each</th><th>Crate</th></tr>
+  {% for ln in order.lines %}{% set p = order.parts[ln.part_id] %}
+  <tr><td>{{ ln.line_no }}</td><td>{{ p.id }} — {{ p.name }}</td><td>{{ p.material }}</td>
+      <td class="n">{{ ln.quantity }}</td><td class="n">{{ "%.1f"|format(p.mass_kg) }} kg</td>
+      <td>{% for c in design.crates %}{% for pl in c.placements if pl.line_no == ln.line_no %}{% if loop.first %}{{ c.crate_no }}{% endif %}{% endfor %}{% endfor %}</td></tr>
+  {% endfor %}
+  <tr><th colspan="3">Total</th><th class="n">{{ order.total_parts }}</th><th class="n">{{ "%.1f"|format(order.total_mass_kg) }} kg</th><th></th></tr>
+</table>
+
+<h2>Crates and cost</h2>
+<table>
+  <tr><th>Crate</th><th>Contents</th><th>Outer size</th><th class="n">Gross</th><th class="n">Cost</th></tr>
+  {% for x in crates %}<tr><td>{{ x.c.crate_no }}</td><td>{{ x.c.contents }}</td><td>{{ x.outer }}</td>
+    <td class="n">{{ "%.1f"|format(x.c.gross_kg) }} kg</td><td class="n">{{ cur }} {{ x.c.cost.total|money }}</td></tr>{% endfor %}
+  <tr><th colspan="3">Total ({{ crates|length }} crates)</th><th class="n">{{ "%.1f"|format(design.total_gross_kg) }} kg<br>{{ "%.0f"|format(total_gross_lb) }} lb</th><th class="n">{{ cur }} {{ design.total_cost|money }}</th></tr>
+</table>
+
+{% for x in crates %}{% set c = x.c %}
+<section class="crate-page">
+<h2>Crate {{ c.crate_no }} — {{ c.contents }}</h2>
+<table class="kv">
+  <tr><td>Outer size (L × W × H)</td><td>{{ x.outer }}</td></tr>
+  <tr><td>Inside size</td><td>{{ x.interior }}<br><span class="small">Compactness limit (DES-15): {{ "%.3f"|format(c.baseline_volume_m3) }} m³; this crate {{ "%.3f"|format(c.interior[0]*c.interior[1]*c.interior[2]/1e9) }} m³</span></td></tr>
+  <tr><td>Gross weight</td><td>{{ "%.1f"|format(c.gross_kg) }} kg ({{ "%.0f"|format(x.gross_lb) }} lb): parts {{ c.parts_mass_kg }} kg, wood {{ c.lumber_mass_kg }} kg, fasteners {{ c.fastener_mass_kg }} kg, packaging and foam {{ c.packaging_mass_kg }} kg</td></tr>
+  <tr><td>Lifting</td><td>{{ c.lift }}</td></tr>
+</table>
+
+<h3>Plan view (from above, inside)</h3>{{ x.plan }}
+<h3>Side view (inside)</h3>{{ x.side }}
+
+<h3>Packing list</h3>
+<table>
+  <tr><th>Part</th><th class="n">Qty</th><th>Wrap</th><th>Box inside</th><th>Packed size (box outside)</th></tr>
+  <tr><td>{{ x.unit.part_id }}</td><td class="n">{{ c.units|length }}</td>
+      <td>{{ settings.packaging.wrap_layers }} layers bubble wrap, {{ "%.2f"|format(x.unit.wrap_area_m2) }} m² each</td>
+      <td>{{ x.unit_inside }}</td><td>{{ x.unit_outer }}<br><span class="small">double-wall corrugated</span></td></tr>
+</table>
+
+<h3>Foam (estimate)</h3>
+<p>{{ settings.packaging.foam_type }}: about {{ "%.3f"|format(c.foam_volume_m3) }} m³ in about {{ c.foam_blocks_est }} blocks. Leave at least {{ settings.packaging.foam_min_wall_mm|int }} mm of foam between every box and the walls and lid. <span class="small">The labelled foam cut list comes in M5.</span></p>
+
+<h3>Cut list</h3>
+<table>
+  <tr><th>Label</th><th>Role</th><th>Stock</th><th class="n">Length</th><th class="n">Width</th><th class="n">Thick</th><th class="n">Qty</th></tr>
+  {% for p in c.cut_list %}<tr><td>{{ p.label }}</td><td>{{ p.role|replace("_", " ") }}</td><td>{{ p.catalog_item }}</td>
+    <td class="n">{{ p.length_mm|int }}</td><td class="n">{{ p.width_mm|int }}</td><td class="n">{{ p.thickness_mm|int }}</td><td class="n">{{ p.qty }}</td></tr>{% endfor %}
+</table>
+
+<h3>Assembly steps</h3>
+<ol>
+  <li>Wrap each part in {{ settings.packaging.wrap_layers }} layers of bubble wrap and put it alone in its own box. Tape the box shut and label it with the part ID.</li>
+  <li>Lay out the base ({% if c.cut_list[0].role == "skid" %}skids S{% else %}runners R{% endif %}) and fasten the floor deck D1 on top.</li>
+  <li>Fasten the floor bearers B1 across the deck, one pair under each row of boxes.</li>
+  <li>Put {{ settings.packaging.foam_min_wall_mm|int }} mm of foam along the inside edges, then set the boxes on the bearers as the plan view shows.</li>
+  {% if x.heavy %}<li>Screw the blocking (K) to the deck on all four sides of every box. These parts are over {{ settings.packaging.foam_only_max_kg|int }} kg.</li>{% endif %}
+  <li>Fill every gap with foam blocks cut to fit. No box may move.</li>
+  <li>Fasten the side panels, then the end panels, with their cleats outside.</li>
+  <li>Lay foam on top{% if x.heavy %}, fit the hold-downs (K) across it{% endif %}, and fasten the lid.</li>
+</ol>
+
+<h3>Cost</h3>
+<table>
+  <tr><td>Material</td><td class="n">{{ c.cost.material|money }}</td></tr>
+  <tr><td>Fastener allowance</td><td class="n">{{ c.cost.fastener_allowance|money }}</td></tr>
+  <tr><td>Labor</td><td class="n">{{ c.cost.labor|money }}</td></tr>
+  <tr><td>Packaging (boxes, wrap, foam, packing labor)</td><td class="n">{{ c.cost.packaging|money }}</td></tr>
+  <tr><td>Freight</td><td class="n">{{ c.cost.freight|money }}</td></tr>
+  <tr><td>Oversize surcharge</td><td class="n">{{ c.cost.oversize|money }}</td></tr>
+  <tr><td>Overweight surcharge</td><td class="n">{{ c.cost.overweight|money }}</td></tr>
+  <tr><th>Total ({{ cur }})</th><th class="n">{{ c.cost.total|money }}</th></tr>
+</table>
+</section>
+{% endfor %}
+
+<section class="crate-page">
+<h2>Wood specification</h2>
+<p>{{ settings.materials.wood_spec }}. Fasteners: {{ settings.materials.fastener_types|join(", ") }} only.</p>
+<h2>Assumed values</h2>
+<p class="small">Every value below is a placeholder from the config file until Hadrian confirms it.</p>
+<table>{% for k, v in assumed %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+</section>
+</body>
+</html>

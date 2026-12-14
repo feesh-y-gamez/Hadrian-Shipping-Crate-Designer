@@ -1,2 +1,14 @@
 .DS_Store
 __MACOSX/
+
+# Python / build outputs (M0)
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+blueprints/
+logs/
+reports/
+.coverage
+test-reports/*.tmp

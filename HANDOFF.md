@@ -86,12 +86,12 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 **Logging (append only, never delete or rewrite):** one entry per prompt in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) (prompt verbatim, steps matching the task list, files changed, response); questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #65. Next question: Q-24.** (Log numbers #55–#59 were used twice, on the Mac and on this PC; see log #64 and Q-23.)
+**Next log entry: #72. Next question: Q-24.** (Mac logs #55–#63 come first; the PC entries that clashed were renumbered #64–#70 in log #71, Q-23.)
 
 ## 5. What's next, in order
 
-1. ~~Push and open the PR~~ Done: PR #4 merged into `main` (`67dead2`), pulled on Windows (log #55).
-2. **A14 fixed on branch `fix/a14-waste-ratio`** (logs #57–#59, Q-22 (a)): DES-15(b) is now *waste beyond padding* ≤ `max_waste_ratio` 0.15 (replaces `max_void_ratio` 0.60; Q-20, Q-21 superseded). Stages 3–5 passed (197 tests; compliance run 6: 0 conflicts). **Next: commit, push, open the PR (ask Maxine first).**
+1. ~~Push and open the PR~~ Done: PR #4 merged into `main` (`67dead2`), pulled on Windows (log #64).
+2. **A14 fixed on branch `fix/a14-waste-ratio`** (logs #66–#68, Q-22 (a)): DES-15(b) is now *waste beyond padding* ≤ `max_waste_ratio` 0.15 (replaces `max_void_ratio` 0.60; Q-20, Q-21 superseded). Stages 3–5 passed (197 tests; compliance run 6: 0 conflicts). **Next: commit, push, open the PR (ask Maxine first).**
 3. **Ask Maxine about the two test gaps** (stage 4 run 2): add tests where the best-fit height is **exactly** equal to the length (designer and packer). Small and safe; approval needed by the workflow. Optional: drop the unused `part_id` argument of `best_grid`.
 4. **Start M1** (config and data model, the real versions) on a new branch `feat/m1-config-model` from `main` after the PR merges, through the full workflow: per-key config tests (CFG-02…06); the full spec §3 model (`Orientation`, `Member` with positions, `FoamBlock`, `Fastener`, `SplitOption`, restraints, alternatives; add `lengthened_mm` to spec §3); the remaining §4.1 keys.
 5. Then M2 … M12 in plan.md order. Each one replaces a row of the P0 shortcut table.

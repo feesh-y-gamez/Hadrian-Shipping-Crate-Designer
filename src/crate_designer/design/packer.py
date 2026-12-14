@@ -6,7 +6,7 @@ spacing). The baseline is itself a candidate, so a valid layout always exists.
 DES-05(b): no box stands with its longest side vertical (log #47, Q-15). Layouts whose
 interior is lower than it is long are preferred; if none is, the designer lengthens the
 crate with end foam (log #53, Q-18).
-DES-15(b) (Q-22, log #58): the waste beyond padding, the volume of the empty box slots in
+DES-15(b) (Q-22, log #67): the waste beyond padding, the volume of the empty box slots in
 the grid divided by the interior volume, is at most `max_waste_ratio`. Foam room, gaps
 between boxes, the bearer and end foam added for DES-05(b) are required space, not waste.
 The baseline has no empty slots, so it always passes.

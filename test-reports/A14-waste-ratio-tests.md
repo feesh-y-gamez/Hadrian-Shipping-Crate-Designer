@@ -7,7 +7,7 @@
 
 ## Scope
 
-Renamed `max_void_ratio` to `max_waste_ratio` and changed its semantic from "total void" to "waste beyond padding" (DES-15(b), Q-22, log #58). Waste = (empty grid slots × box volume) ÷ interior volume, measured before DES-05(b) lengthening. Required padding (foam room to walls/lid, gaps between boxes for blocking, floor bearer, end foam for DES-05(b)) is not counted as waste.
+Renamed `max_void_ratio` to `max_waste_ratio` and changed its semantic from "total void" to "waste beyond padding" (DES-15(b), Q-22, log #67). Waste = (empty grid slots × box volume) ÷ interior volume, measured before DES-05(b) lengthening. Required padding (foam room to walls/lid, gaps between boxes for blocking, floor bearer, end foam for DES-05(b)) is not counted as waste.
 
 **Files changed:**
 - `src/crate_designer/design/packer.py`: Grid.waste_ratio field; best_grid gets max_waste_ratio param (default 1) and rejects candidates over it; waste computation added to candidate evaluation
@@ -78,7 +78,7 @@ All 16 new tests pass, full test suite passes (196/196), ruff check passes, cove
 
 ---
 
-## Re-run (log #59)
+## Re-run (log #68)
 
 **Date:** 2026-12-13  
 **Reason:** Validator found mutation gaps (3 mutations not killed by tests)  

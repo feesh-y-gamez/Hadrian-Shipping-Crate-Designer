@@ -1,6 +1,6 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-13, run 6 (re-run after Q-22 answered, log #58). Commit `67dead2` + uncommitted changes (Q-20/Q-21 superseded by Q-22; 197 tests). Step checked: A14 waste-ratio fix (stage 5 of the editor workflow). Earlier runs are kept below (run 5 and older sections).
+**Latest run:** 2026-12-13, run 6 (re-run after Q-22 answered, log #67). Commit `67dead2` + uncommitted changes (Q-20/Q-21 superseded by Q-22; 197 tests). Step checked: A14 waste-ratio fix (stage 5 of the editor workflow). Earlier runs are kept below (run 5 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
 **How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 197 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints, independent probe of waste calculation.
 
@@ -14,7 +14,7 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 
 ## Run 6 (2026-12-13)
 
-Re-run after Q-22 answered (Maxine, log #58): DES-15(b) now limits **waste beyond padding** (empty grid slots × box volume ÷ interior volume before lengthening) to `max_waste_ratio` = 0.15, replacing `max_void_ratio` 0.60. Foam room, blocking gaps, bearer and end foam are required padding, not waste. Probe script: `/tmp/probe6.py` (not part of the repo).
+Re-run after Q-22 answered (Maxine, log #67): DES-15(b) now limits **waste beyond padding** (empty grid slots × box volume ÷ interior volume before lengthening) to `max_waste_ratio` = 0.15, replacing `max_void_ratio` 0.60. Foam room, blocking gaps, bearer and end foam are required padding, not waste. Probe script: `/tmp/probe6.py` (not part of the repo).
 
 ### Summary (run 6)
 
@@ -355,4 +355,4 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 3 | 2026-12-13 | After fixing A10–A11, [log #37](Phase_1_BUILD_LOG.md#entry-37) | 1 new (A12); A10–A11 fixed | Awaiting Maxine's approval to fix A12. Q-15 still needs a decision. |
 | 4 | 2026-12-14 | P0 + M0 + fixes, commit `53c3131` + uncommitted ([log #46](Phase_1_BUILD_LOG.md#entry-46) to [#48](Phase_1_BUILD_LOG.md#entry-48), test builder's 138 tests) | 1 new (A13); A12 fixed | CONFLICTS FOUND. Awaiting Maxine's approval to fix A13. Q-18 and Q-19 raised. |
 | 5 | 2026-12-14 | After the A13 fix, commit `53c3131` + uncommitted ([log #53](Phase_1_BUILD_LOG.md#entry-53), 180 tests) | 1 new (A14, DES-15(b)); A13 fixed | CONFLICTS FOUND. Awaiting Maxine's decision on Q-20 and Q-21. Q-19 is now a declared shortcut (B5). |
-| 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #58](Phase_1_BUILD_LOG.md#entry-58)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |
+| 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #67](Phase_1_BUILD_LOG.md#entry-67)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |

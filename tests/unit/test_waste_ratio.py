@@ -1,4 +1,4 @@
-"""Tests for A14 waste ratio changes (DES-15b, Q-22, log #58).
+"""Tests for A14 waste ratio changes (DES-15b, Q-22, log #67).
 
 The waste beyond padding is the volume of empty grid slots divided by the interior volume,
 measured before any DES-05(b) lengthening. Required padding (foam room to walls/lid, gaps

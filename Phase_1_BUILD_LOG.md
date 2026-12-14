@@ -802,3 +802,137 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Still to do:** push to PR #5 and update the PR description (entries #55–#59 become #64–#68), if Maxine says so.
 
 **Response:** done. Mac entries #55–#63 first, PC entries now #64–#70, this is #71; all references updated.
+
+<a id="entry-72"></a>
+## #72 — Update the presentation set with the PC work · 2026-12-14 · ☐
+
+> excellent, look at those presentation files update them accordingly with what we have done i want to review them
+
+**Steps**
+1. **Read the four presentation pages.** `index.html` and pages 1–3, made on the Mac at Mac #57–#61, before the A14 fix.
+2. **Update current state page.** P0/M0 now merged (PR #4): bar 2 of 14 merged. KPIs: 197 tests, 97% coverage (re-measured), 80/94 traced, 14 of 14 conflicts fixed. Step table: merged; P0 packer enforces the 15% limit. Workflow note: the A14 fix was the first change with its own branch and PR. Sample crate table: "Void" replaced by "Waste beyond padding" 0% / 0% / 6% plus "Empty incl. padding" 33% / 33% / 24%. Test-status table split into P0 (PR #4) and the A14 fix (PR #5). New note on what was checked for the page.
+3. **Update what's left page.** A14 removed from the gaps, with a "fixed since" note; gaps renumbered. Q-20 and Q-21 removed from the open questions (9 open plus Q-12), with Q-22 and Q-23 noted as answered. Plan: PR #4 and A14 ticked done; new step 1 "Review and merge PR #5"; M1 waits for PR #5.
+4. **Update how we got here and index.** 71 entries, 6 milestones, Q-1 to Q-23, 197 tests. Milestone 5 extended to #63 (Mac presentation). New milestone 6 "Back on the PC" (#64–#72) with Maxine's quotes. Tests chart: #67 196, #68 197. Compliance run 6 row. Notes: the renumbering exception (#71); the conversation log has nothing for Mac #45–#63. Index summary rewritten. HTML tag balance checked.
+5. **Open pages for review.** Opened `presentation/index.html` in the browser pane; checked that pages 1 and 3 render.
+6. **Log entry #72.** This entry. HANDOFF: next log #73.
+
+**Files changed:** `presentation/index.html`, `presentation/1_current_state.html`, `presentation/2_whats_left.html`, `presentation/3_how_we_got_here.html`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed (Maxine reviewing).
+
+**Still to do:** Maxine's review; then commit, push to PR #5 and update the PR description.
+
+**Response:** listed what changed on each page and opened the set in the browser pane for review.
+
+<a id="entry-73"></a>
+## #73 — Software architecture document with UML; agentic workflow diagram; both linked from the index · 2026-12-14 · ☐
+
+> can you add a software architecture document ?  inclduing UML diagram of the code >
+
+> *(sent while this was in progress)* the other thing we need is a diagram of the Agentic workflow, both the architecture diagram and the Agentic workflow should be links in the index.html, ( on top of the current state, future state and how we got here )
+
+**Steps**
+1. **Survey the code structure.** Listed every module, class, field, function and package import with `ast`; read `pipeline.py`, `web/routes.py`, `web/app.py`, `errors.py`, `structure.Builder`, `storage/base.py`. Found 6 empty placeholder modules (`foam`, `splitter`, `strength`, `checker/rules`, `checker/geometry`, `logging_setup`).
+2. **Write ARCHITECTURE.md with UML diagrams.** New `ARCHITECTURE.md` with Mermaid diagrams: context, layers/packages (actual imports), import-rule table, UML class diagrams (order model, design model, config, interfaces and errors), module function table, UML sequence diagram of one click, activity diagram of `design_order`, deployment, quality measures, built vs planned.
+3. **Check diagrams against the code.** Corrected the error fields (`code, message, part_id, field, rule`), the `Builder.add` signature, the 422 body, the `/api/design` response and the allowed-literals list. Could not render the Mermaid diagrams here: the browser pane has no network, and fetching the Mermaid library from the CDN was blocked by the auto-mode permission check. Simplified the syntax that is risky in Mermaid instead. Not render-verified; GitHub renders them once pushed.
+4. **Build page 4: architecture with UML.** New `presentation/4_architecture.html`: hand-drawn SVG (works offline). It has the layered package diagram, the UML class diagram of the domain model (composition, multiplicities), the UML diagram of interfaces/implementations/errors, the UML sequence diagram of one click, the design-engine steps and built vs planned. Fixed two layout overlaps after viewing it.
+5. **Build page 5: agentic workflow diagram.** New `presentation/5_agentic_workflow.html`. Diagrams: who is involved (Maxine, Opus main session, 3 Sonnet subagents, skill files, reports, logs, Stop hook, PR); one plan step with the failure loop; the real A14 run (#67–#68) as a 10-step timeline. Tables: agent roles (model, defined in, does, never) and the records kept. Note on the log-numbering lesson. Fixed overlaps after viewing.
+6. **Link pages from index and nav bars.** `index.html`: cards for 4 and 5, plus an ARCHITECTURE.md source link. Navigation bar on all 6 pages; page 3 footer now leads to page 4, and its workflow section points to page 5. Checked all pages: tags balanced, no broken local links.
+7. **Review pages in the browser.** Viewed pages 4 and 5 at 1300 px wide; reset the viewport; left the index open in the browser pane.
+8. **Log entry #73 and handoff.** This entry. `HANDOFF.md` §7 lists ARCHITECTURE.md and the presentation; next log #74.
+
+**Files changed:** `ARCHITECTURE.md` (new), `presentation/4_architecture.html` (new), `presentation/5_agentic_workflow.html` (new), `presentation/index.html`, `presentation/1_current_state.html`, `presentation/2_whats_left.html`, `presentation/3_how_we_got_here.html`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`. Not committed (Maxine reviewing). Generator scripts were kept outside the repo, in the temp folder.
+
+**Still to do:** Maxine's review; commit and push to PR #5; check that the Mermaid diagrams render on GitHub.
+
+**Response:** listed the two new pages and ARCHITECTURE.md, said the Mermaid diagrams could not be rendered locally, and opened the set for review.
+
+<a id="entry-74"></a>
+## #74 — Reorder the presentation tabs · 2026-12-14 · ☐
+
+> reorder the tabs at the top, Architecture , Agentic workflow, Current State, What is left ( phase 1 ), How we got here
+
+**Steps**
+1. **Reorder and renumber tabs on all pages.** Navigation bar on all 6 pages: Index, 1 Architecture, 2 Agentic workflow, 3 Current state, 4 What is left (phase 1), 5 How we got here. File names unchanged, so links in earlier log entries still work.
+2. **Update headings, index cards, page footers.** Page headings renumbered ("1. Software architecture" … "5. How we got here"; "4. What is left in phase 1"). Index cards in the new order. Footer previous/next links follow the new order. In-text page references updated (page 2 Agentic workflow, page 4 What is left). Generator script kept in the same order.
+3. **Check links and view in browser.** No broken local links; footers chain Index → 1 → 2 → 3 → 4 → 5 → Index. Viewed the index in the browser pane. Index "updated" line now points to #74.
+4. **Log entry #74.** This entry. HANDOFF: next log #75.
+
+**Files changed:** `presentation/*.html` (all 6), `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed.
+
+**Response:** the tabs are in the new order and renumbered; the file names are unchanged.
+
+<a id="entry-75"></a>
+## #75 — Move the plan-step flowchart to the top of the agentic workflow page · 2026-12-14 · ☐
+
+> Can you put this section above the "who is involved" section ? 
+>
+> "One plan step, start to finish" -> that is a really good looking flowchart, i want that part of 2. The Agentic Workflow.
+>
+> Then you can keep the order the same below that ( just moving that section up )
+
+**Steps**
+1. **Move the flowchart section above who is involved.** In `presentation/5_agentic_workflow.html` (page 2), moved "One plan step, start to finish" (flowchart plus its three notes) above "Who is involved". The order is now: One plan step, Who is involved, A real run, The records it keeps. Same change made in the generator script.
+2. **Check the page in the browser.** The flowchart is now the first section under the headline numbers; the viewport was reset afterwards.
+3. **Log entry #75.** This entry. HANDOFF: next log #76.
+
+**Files changed:** `presentation/5_agentic_workflow.html`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed.
+
+**Response:** moved it; the rest of the page keeps its order.
+
+<a id="entry-76"></a>
+## #76 — Run the app · 2026-12-14 · ☐
+
+> run the app
+
+**Steps**
+1. **Start the app server.** Started the `crate-designer` launch config (`.venv/Scripts/python.exe -m crate_designer`) in the browser pane at http://localhost:8080.
+2. **Run a design in the browser.** Clicked **Design crates**. The order loaded as 9 lines, 33 parts, 621.9 kg and designed to 3 crates, 1,058.9 kg, USD 6,071.22, all forklift. Brackets 3642 × 506 × 544 mm, 401.1 kg, USD 2,110.25; shafts 1676 × 1668 × 458 mm, 355.6 kg, USD 1,993.72; housings 2128 × 1070 × 721 mm, 302.1 kg, USD 1,967.24. The six PROTOTYPE notes are shown. Maxine clicked once more herself, which made a second blueprint.
+3. **Open the blueprint.** Opened the latest blueprint in a second tab. It shows the new line per crate: "Waste beyond padding: 0% / 0% / 6% (limit 15%)". Blueprints are in `blueprints/` (git-ignored).
+4. **Log entry #76.** This entry. HANDOFF: next log #77.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (the run wrote 2 blueprints to the git-ignored `blueprints/`). Not committed. The server is still running.
+
+**Response:** the app is running in the browser pane; summarized the 3 crates and the blueprint's new waste line.
+
+<a id="entry-77"></a>
+## #77 — README: presentation first, then how to run it · 2026-12-14 · ☐
+
+> can you add a readme.md ? In that i want it to FIRST point at the presentation folder and Link index.html, then you can put additional information in there like how to run it, the git repo link and anything else that makes sense, don;t duplicate the presentation content tho.
+
+**Steps**
+1. **Read the current README.** It was the short M0 version (setup and test commands; "the app does nothing yet", now out of date). Checked the repo layout, `pyproject.toml`, `.gitignore` and the runtime paths in `config/crate_config.toml`.
+2. **Write README with presentation first.** Rewrote `README.md`. It opens with "Start here: the presentation", linking `presentation/index.html` and a table of the 5 pages, with a note on why the file numbers differ from the page numbers. Then: GitHub link and clone command; how to run (set up, start, open http://127.0.0.1:8080, where blueprints go); input and settings files; test and check commands; a table of project documents; folder layout. No status, numbers or diagrams copied from the presentation.
+3. **Check commands and links.** No broken links. Ran every command in the README: pytest 197 passed, ruff clean, traceability 80/94, compliance check "all measurements pass" (exit 0).
+4. **Log entry #77.** This entry. HANDOFF: next log #78.
+
+**Files changed:** `README.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed.
+
+**Still to do:** the full README with a Dockerfile is still planned for M12 (NFR-08).
+
+**Response:** described the README layout; all commands and links checked.
+
+<a id="entry-78"></a>
+## #78 — Open the README in the app · 2026-12-14 · ☐
+
+> open readme.me here
+
+**Steps**
+1. Opened `README.md` in the app's file pane (taking "readme.me" to mean `README.md`).
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (next log #79).
+
+**Response:** README.md is open in the file pane.
+
+<a id="entry-79"></a>
+## #79 — Commit and push · 2026-12-14 · ☐
+
+> commit and push
+
+**Steps**
+1. **Log entry #79.** This entry. HANDOFF: next log #80.
+2. **Commit all changes with conversation log.** One commit on `fix/a14-waste-ratio` for logs #72–#79: presentation updates, pages 4 and 5, tab order, ARCHITECTURE.md, README.md, logs, HANDOFF, `conversation_log/`.
+3. **Push to PR #5.** Pushed `fix/a14-waste-ratio`, including the 2 earlier local commits (the Mac merge with log #69, and the renumbering in #71).
+4. **Update the PR #5 description.** New title and body: the A14 fix, plus the Mac presentation set, the rebuilt log numbering, the architecture document, the presentation updates and the README. Log entries are now referred to as #64–#79.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Response:** committed, pushed and updated PR #5; merging is up to Maxine.

@@ -86,7 +86,7 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 **Logging (append only, never delete or rewrite):** one entry per prompt in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) (prompt verbatim, steps matching the task list, files changed, response); questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #72. Next question: Q-24.** (Mac logs #55–#63 come first; the PC entries that clashed were renumbered #64–#70 in log #71, Q-23.)
+**Next log entry: #80. Next question: Q-24.** (Mac logs #55–#63 come first; the PC entries that clashed were renumbered #64–#70 in log #71, Q-23.)
 
 ## 5. What's next, in order
 
@@ -117,6 +117,8 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 |---|---|
 | [intent.md](intent.md) → [requirements.md](requirements.md) → [spec.md](spec.md) | Source documents, each derived from the one before. Keep them in sync. |
 | [plan.md](plan.md) | Build plan: the P0 shortcut table, then M0–M12. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Software architecture of the code as built: layers, import rules, UML class, sequence and activity diagrams (Mermaid), built vs planned. Update it when a milestone changes the structure. |
+| [presentation/index.html](presentation/index.html) | Status presentation: current state, what is left, how we got here, architecture, agentic workflow (HTML, works offline). |
 | [intent-requirements-spec-check-phase1.md](intent-requirements-spec-check-phase1.md) | Compliance report: open conflicts (A14), fixed ones with proof, shortcuts, gaps, measurements, run history (5 runs). |
 | `test-reports/P0-tests.md`, `test-reports/P0-test-validation.md` | Stage 3 and 4 reports (two runs each). |
 | [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) / [Planning_Build_LOG.md](Planning_Build_LOG.md) | Curated history: #29 on / #1–#28. **#45–#53 are the only record of the Mac sessions.** |

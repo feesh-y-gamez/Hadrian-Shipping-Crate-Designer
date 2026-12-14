@@ -662,3 +662,17 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`.
 
 **Response:** pointed to `presentation/` and gave the push command.
+
+<a id="entry-63"></a>
+## #63 — Presentation was asked for in the wrong chat · 2026-12-14 · ☐
+
+> OMG its in the wrong project dood
+
+> it was for this not that
+
+**Steps**
+1. Checked `presentation/`: all four pages are about Shipping Crate Designer and current to logs #53–#57 (180 tests, A14, Q-20/Q-21, lengthening, commit `a304d54`); no crpg-engine content. Only the request (#58) was made from the crpg-engine chat. Files are already in the right project; nothing moved.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`.
+
+**Response:** the pages are in the right project and up to date; push from the Mac.

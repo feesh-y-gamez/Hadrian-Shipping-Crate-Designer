@@ -676,3 +676,98 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`.
 
 **Response:** the pages are in the right project and up to date; push from the Mac.
+
+<a id="entry-64"></a>
+## #64 — Stop; why crpg-engine was mentioned · 2026-12-14 · ☐
+
+> STOp
+
+> ok why did you reference CRPG engine
+
+**Steps**
+1. Stopped. The last step before the stop had already committed #63 (`eff1b85`); nothing else ran.
+2. Explained: the mention came from step 1 of entry #58 (written by another session), which says the presentation was requested from the crpg-engine session. Claude has no access to a crpg-engine project and changed nothing there. #63's wording ("asked for in the wrong chat") was Claude's assumption from that line.
+
+**Files changed:** none at the time.
+
+**Response:** pointed to #58 as the source; offered a correction entry or removing #63 (Maxine chose neither).
+
+<a id="entry-65"></a>
+## #65 — Push the presentation and logs · 2026-12-14 · ☐
+
+> ok so i requested in from the wrong chat but its here in hadrian folder, were they pushed ?
+
+> PUSH
+
+> confirm
+
+**Steps**
+1. Checked GitHub: `feat/m0-skeleton` was at `a304d54`; 4 commits (`bf09c53` PC-handoff.txt, `99381fd` presentation, `cfeb3ee` #62, `eff1b85` #63) were only on the Mac.
+2. Tried to push from the Mac shell: refused by the desktop app (only clone/fetch allowed). Maxine pushed from Terminal.
+3. Confirmed: GitHub `feat/m0-skeleton` = `eff1b85`.
+
+**Files changed:** none.
+
+**Response:** not pushed, then Claude can't push from here, then confirmed the push.
+
+<a id="entry-66"></a>
+## #66 — Status: PR #4 merged · 2026-12-14 · ☐
+
+> status
+
+**Steps**
+1. Checked GitHub: PR #4 merged into `main` (`67dead2`). Mac clean.
+
+**Files changed:** none.
+
+**Response:** PR merged; next steps from HANDOFF.md §5 (A14 / Q-20, Q-21; two edge-case tests; M1).
+
+<a id="entry-67"></a>
+## #67 — Next in the plan; mark the build as "factory build phase" · 2026-12-14 · ☐
+
+> whats next up in our plan ? is there a way in github to mark or label the build where it is ? I want that to be factory build phase.
+
+> why cant you push
+
+> done
+
+**Steps**
+1. Next in plan.md: **M1** (configuration and data model).
+2. Proposed an annotated tag `factory-build-phase` on `main` plus a GitHub release "Factory build phase".
+3. Explained why Claude couldn't push: the desktop app's shell only allows clone/fetch; the cloud workspace had no GitHub access to the repo.
+4. Maxine installed the Claude GitHub App. Branch pushes now work from the cloud workspace; **tag pushes are refused** (HTTP 403 from the session's gateway) and `gh` has no valid login there, so the tag and release stay with Maxine.
+
+**Files changed:** none.
+
+**Response:** M1 is next; gave the tag and release commands; explained the push limits.
+
+<a id="entry-68"></a>
+## #68 — Tag and release checked · 2026-12-14 · ☐
+
+> i think i did it can you check ?
+
+**Steps**
+1. Confirmed on GitHub: tag `factory-build-phase` → `67dead2` (the PR #4 merge, = `main`); release "Factory build phase" with notes "M0 skeleton + P0 prototype, never-on-end rule, 180 tests. Next: M1."
+
+**Files changed:** none.
+
+**Response:** both are on GitHub.
+
+<a id="entry-69"></a>
+## #69 — On hold for the monitoring task; log the messages; logs synced to main · 2026-12-14 · ☐
+
+> ok we are holding for now because I have another task nearly ready for you. We will be integrating a monitoring dashboard and API into our agentic workflows.
+
+> mac is not building anything this agent is ahead of mac. mac is now behind
+
+> ya log those messages.
+
+**Steps**
+1. Holding: no M1 work. Next task (to come): integrate a monitoring dashboard and API into the agentic workflow.
+2. Working copy is now Claude's clone of the GitHub repo in the cloud workspace; the Mac folder is behind and no longer used.
+3. **Found:** PR #4 was merged at `a304d54`, so `bf09c53`, `99381fd`, `cfeb3ee` and `eff1b85` (PC-handoff.txt, `presentation/`, log #55–#63) never reached `main`, and the `factory-build-phase` tag doesn't include them.
+4. New branch `docs/sync-logs-64` from `main`; merged `feat/m0-skeleton` into it to bring those 4 commits; logged #64–#69; HANDOFF.md next log #70. Pushed the branch; PR to `main` for Maxine.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (plus the 4 merged commits).
+
+**Response:** logged #64–#69; flagged the merge gap; branch pushed for a PR.

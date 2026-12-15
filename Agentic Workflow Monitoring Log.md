@@ -291,6 +291,8 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 
 **Response:** half fixed: chat linked to the PC; offered to request the project folder.
 
+3. Maxine then shared the project folder on the PC. Read-only look: the PC's repo is on `fix/a14-waste-ratio` at `843ff97` (PR #5), with uncommitted changes in `conversation_log/2026-12-12_92a707a0.md` and `conversation_log/INDEX.md` (from the PC's Claude Code hook) and an untracked `how_to_read.txt`; `integrate-workflow-monitoring` isn't there yet and `monitor/` doesn't exist. Nothing changed.
+
 # Part 2 — The chat, word for word
 
 ---
@@ -612,3 +614,8 @@ Fair, I can see why that's confusing. Here's what happened, in order. Earlier, I
 
 **Claude:**
 Yes, half of it. This chat is now linked to your PC: the computer it reaches is `rommel`, running Windows, instead of the Mac. That's the "continue this chat on my PC" part, done. And I can see your project there, in `X:\Development\python\Hadrian-Shipping-Crate-Designer`. Not done yet: no folder is shared with this chat, so I can see folder names but not open anything; and the two PRs aren't merged yet (`main` is still at the PR #4 merge). What linking does and doesn't change: with the project folder shared, I can work on your PC's copy of the project directly, for example fetch `integrate-workflow-monitoring` into it so it's ready for you. But my commands still run in the cloud and in a small sandbox on the PC, not in Windows itself, so the agents' timings still won't reach a dashboard running on your PC. For measured builds, Claude Code on the PC (`claude` in PowerShell) is still the way. Shall I ask for access to `X:\Development\python\Hadrian-Shipping-Crate-Designer`? You'll get a prompt to approve.
+
+**What was run (continued):** Maxine shared `X:\Development\python\Hadrian-Shipping-Crate-Designer`; read-only `git status` and `git branch` there through the link.
+
+**Claude:**
+Now you've fixed both parts: this chat is linked to your PC, and the project folder is shared, so I can see your PC's copy of the project. Here's how it stands. It's on `fix/a14-waste-ratio` (PR #5), at `843ff97`. It has uncommitted changes in two `conversation_log/` files, written by your Claude Code sessions on the PC, and one new file, `how_to_read.txt`. It doesn't have `integrate-workflow-monitoring` or the `monitor/` folder yet. I haven't changed anything. Next, if you want it, I can get the PC ready: commit those two log files on `fix/a14-waste-ratio` so they aren't lost (and push them to PR #5), then fetch `integrate-workflow-monitoring` and switch to it, and fetch the private monitor into `monitor/`. Python and starting the monitor are Windows steps, so those you'd run in PowerShell (HANDOFF.md §00). Shall I do those three git steps on your PC? I'd leave `how_to_read.txt` alone.

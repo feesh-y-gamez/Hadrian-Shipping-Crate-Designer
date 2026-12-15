@@ -104,7 +104,7 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 **Logging (append only, never delete or rewrite):** one entry per prompt in the current build log, since #87 [Agentic Workflow Monitoring Log.md](Agentic%20Workflow%20Monitoring%20Log.md) (part 1: prompt verbatim, steps matching the task list, files changed, response; part 2: the chat word for word); [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) ends at #81; questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #96, in `Agentic Workflow Monitoring Log.md` (the current build log since #87; `Phase_1_BUILD_LOG.md` ends at #81). Next question: Q-24.**
+**Next log entry: #97, in `Agentic Workflow Monitoring Log.md` (the current build log since #87; `Phase_1_BUILD_LOG.md` ends at #81). Next question: Q-24.**
 
 ## 5. What's next, in order
 

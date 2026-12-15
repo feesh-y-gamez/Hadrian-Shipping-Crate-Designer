@@ -266,6 +266,18 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 
 **Response:** the chat isn't lost; how to open it on the PC and link the PC's folder; measured builds need Claude Code on the PC.
 
+<a id="entry-96"></a>
+## #96 — Why Claude asked for pushes from the Mac · 2026-12-14 · ☐
+
+> your tripping me out because u asked me to run push commands from here.
+
+**Steps**
+1. Explained the order: before the Claude GitHub App, Maxine pushed from Terminal on the Mac (the desktop app's sandbox can't upload); since the app, Claude pushes branches from the cloud workspace; tags still need her. Nothing has run on the PC.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #97).
+
+**Response:** cleared up the confusion; only the two merges are left for her.
+
 # Part 2 — The chat, word for word
 
 ---
@@ -565,3 +577,13 @@ I'm not asking you anything that needs an answer. Sorry, that came out confusing
 2. To continue this chat on the PC: open the Claude desktop app on the PC and find this chat in your chat list. You can keep talking to me there, exactly as now. To let me work on your PC's files, in this chat in the desktop app on the PC, use the + menu, choose "Add folder" and pick `X:\Development\python\Hadrian-Shipping-Crate-Designer`. Then my file tools reach your PC instead of the Mac. The limit: even linked, my work still runs in the cloud, through a small sandbox on your PC at most. Your PC's dashboard only measures agents that run on the PC itself, so this chat can't feed it. For that, the build has to run in Claude Code on the PC (`claude` in PowerShell in the project folder). That session starts fresh, but nothing is lost: it reads HANDOFF.md and the log, which hold everything from this chat, and carries on at #95.
 
 So my suggestion: keep this chat as the place we talk things through; it stays in your account. Do the building in Claude Code on the PC, so M1 shows up on your dashboard. Either way, merge the two PRs first.
+
+---
+
+## 2026-12-14 · Entry #96 — why Claude asked for pushes
+
+**Maxine:**
+> your tripping me out because u asked me to run push commands from here.
+
+**Claude:**
+Fair, I can see why that's confusing. Here's what happened, in order. Earlier, I asked you to run `git push` (and the tag commands) in Terminal on your Mac, the computer this chat is linked to. My only way onto the Mac was a sandbox that's allowed to download from GitHub but not upload, so you ran those pushes yourself, on the Mac, outside this chat. Then you installed the Claude GitHub App. Since then I push branches myself, from my cloud workspace, which is how `integrate-workflow-monitoring` got to GitHub without you running anything. Tags are still blocked from here, which is why you ran the tag commands. So the commands I gave you always ran on your own machine, typed by you; my own work runs in the cloud. Nothing has run on the PC yet. For now you only have the two merges to do on GitHub; no commands to type.

@@ -79,7 +79,7 @@ def test_design_order():
         + crate1.packaging_mass_kg
         + crate1.lumber_mass_kg
         + crate1.fastener_mass_kg,
-        abs=0.1
+        abs=0.1,
     )
 
     # Case 2: determinism (DES-14)

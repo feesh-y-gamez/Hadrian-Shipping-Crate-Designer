@@ -1,6 +1,6 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 9 (M3 — Packing). Commit `e41cdad` + the test builder's tests (168 tests). Step checked: M3 (stage 5 of the editor workflow). Earlier runs are kept below (run 8 = M2, run 7 = M1, run 6 and older).
+**Latest run:** 2026-12-15, run 10 (M4 — Crate structure, strength and weight). Commit `f11a6ee` + uncommitted test files (278 tests). Step checked: M4 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 9 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
 **How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints.
 
@@ -11,6 +11,125 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 10 (M4) — 2026-12-15
+
+
+**Date:** 2026-12-15  
+**Commit:** `f11a6ee` (branch `feat/m4-structure`, M4 worktree), + uncommitted test files (stages 3-4)  
+**Step checked:** M4 — Crate structure, strength and weight (stage 5 of the editor workflow)  
+**Against:** [intent.md](../Hadrian-Shipping-Crate-Designer/intent.md), [requirements.md](../Hadrian-Shipping-Crate-Designer/requirements.md) (P1 and F rows, focus: DES-01, DES-02, DES-06, DES-07 blocking/restraint part, DES-08, DES-09, DES-10, DES-11, BLP-06, BLP-07), [spec.md](../Hadrian-Shipping-Crate-Designer/spec.md) (focus: §3 Member/StrengthCheck/CrateDesign, §4.1 `[structure]` and `[fasteners]`, §4.3 Structure and Strength), [plan.md](../Hadrian-Shipping-Crate-Designer/plan.md) P0 table and M4 "Done when".
+
+### Summary (run 10)
+
+- **0 conflicts.** M4 is COMPLIANT.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Focus requirements:** DES-01 (catalog items), DES-02 (nails/screws only), DES-06 (support), DES-07 (blocking and restraint part), DES-08 (forklift), DES-09 (handholds), DES-10 (strength), DES-11 (gross weight), BLP-06 (cut list consistent), BLP-07 (fastener schedule). All verified compliant.
+- **Documents:** spec §3 updated with Member, StrengthCheck, Lift, Placement.blocked, CrateDesign.members/fasteners/restraints/strength_checks/lift. spec §4.1 updated with `[structure]` group (10 item keys + skid_count, bearers_per_row, 4 spacing keys, skid_support_span_mm for Q-28) and `[fasteners]` group (7 keys). spec §4.3 Structure and Strength sections updated. plan.md P0 table Structure row says "M4".
+- **Prototype shortcuts:** B1-B5 from run 7 unchanged. M4 fills `members[]`, `fasteners[]`, `restraints[]`; B6 is now closed. `foam_blocks[]` (B7) and `alternatives[]` (B8) remain for M5/M8.
+- **All measurements pass:** pytest 278 passed, ruff clean, traceability 83/94 (+3 from run 7: DES-01, DES-02, DES-10 now tested), 0 hardcoded numbers, sample order 3 crates / 1067.2 kg / USD 6,149.57 / 142 ms (UI-08 ≤ 30 s: ok).
+- **Questions raised:** Q-27 (hold_down_item 1x4, fits inside 25 mm foam room), Q-28 (skid_support_span_mm = 1220 mm), Q-29 (the simple strength rules chosen). Defaults in the config are the working answers.
+
+### A. Conflicts (run 10)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 10)
+
+B1-B5 as in run 7, unchanged. B6 is now closed:
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (Foam): estimated volume, no cut list yet (M5 builds the foam cut list).
+- B3 (Cost): the full formula, not yet checked against a hand calculation (M6 verifies).
+- B4 (Checker): not wired in (M7).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- **B6 (closed in M4):** `CrateDesign.members[]`, `fasteners[]`, `restraints[]` are now filled by M4.
+- B7: `CrateDesign.foam_blocks[]` empty until M5.
+- B8: `Design.alternatives[]` empty until M8.
+- B9: `Placement.tier` is not 0 for all placements (M3 closed this).
+
+### C. Gaps (run 10)
+
+As in run 7, minus the ones M4 closed. M4 closed:
+- DES-01 (every catalog member): now positioned `Member`s with `Box3` coordinates.
+- DES-02 (nails/screws only): `fasteners()` checks `fastener_types`.
+- DES-06 (support): bearers under every unit, intermediate decks for upper tiers.
+- DES-07 (blocking, restraint): `_blocking` on four sides of every heavy unit; `_hold_downs` over top-tier heavy units; `restraints` names the member or unit per direction (foam blocks still named "foam" until M5).
+- DES-08/09 (lifting): skids with fork openings or runners with handholds, chosen by finished gross weight.
+- DES-10 (strength): `strength.py` simple-beam checks, `strengthen` upgrades catalog item or adds a member, else `DesignError`.
+- DES-11 (gross weight): parts + packaging + lumber + fasteners, within 0.1 kg.
+- BLP-06 (cut list consistent): `cut_list` groups `members`, lumber volume equals cut-list volume.
+- BLP-07 (fastener schedule): `fasteners` from per-joint rules in `[fasteners]` config.
+
+Remaining gaps (M5-M12):
+- DES-12 (independent checker, M7)
+- DES-13, DES-14, DES-16 (designer, splitter, M8)
+- DES-15, DES-18 (packer, foam M5)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- Storage, web, logging, e2e test (M10-M12)
+
+### Documents against each other and against the code (run 10)
+
+| Check | Result |
+|---|---|
+| intent, requirements, spec | Consistent. requirements.md unchanged (M4 implements existing requirements). spec §3 updated (Member, StrengthCheck, Lift, Placement.blocked, CrateDesign 6 new fields). spec §4.1 updated ([structure] 15 keys, [fasteners] 7 keys, Q-27/Q-28 noted). spec §4.3 Structure and Strength sections match the code. |
+| plan.md P0 table | Structure row says "M4" in Replaced column. M4 heading is ☐ (will be ☑ by validator if compliant). |
+| Config keys | `[structure]`: skid_item, skid_count, runner_item, deck_item, bearer_item, bearers_per_row, panel_item, cleat_item, cleat_spacing_mm, min_cleat_length_mm, handhold_item, handhold_length_mm, blocking_item, hold_down_item, skid_support_span_mm, foam_blocks_per_unit, foam_blocks_per_crate. `[fasteners]`: nail_size, screw_size, nail_spacing_mm, lid_screw_spacing_mm, screws_per_blocking, screws_per_hold_down, screws_per_handhold. All match spec §4.1. |
+| DES-01 (catalog only) | Every `Member` has a `catalog_item` from `lumber_catalog`. `structure.py` calls `settings.lumber(item)` only. No hardcoded dimensions. |
+| DES-02 (nails/screws) | `fasteners()` lines 416-417, 432-434: preferred type is used if in `fastener_types`, else the first allowed type. Config has `fastener_types = ["nail", "screw"]`. |
+| DES-06 (support) | `structure.py` lines 232-240: bearers under every unit (`x, x+size[0]` and `y, y+width` match unit footprint); lines 224-230: intermediate decks for upper tiers. |
+| DES-07 (blocking, restraint) | `_blocking` lines 309-339: blocking on four sides of every `p.blocked` unit, shared pieces merged. `_hold_downs` lines 342-361: over top-tier heavy units, laid flat. `restraints` lines 465-525: six directions per unit, naming member or unit within `max_free_gap_mm`, else "foam". |
+| DES-08 (forklift) | `build()` lines 191-207: skids on edge, `opening_mm` ≥ `fork_opening_min_width_mm` on two opposite sides, choice forklift/handholds on finished `gross_kg` (designer.py lines 155-174). |
+| DES-09 (handholds) | `build()` lines 252-259: handhold cleats on end panels when not forklift. |
+| DES-10 (strength) | `check()` lines 107-230: 7 member roles checked (deck, bearers, intermediate decks, skids/runners, walls/ends, blocking, hold-downs), load vs capacity, `StrengthCheck` per member. `strengthen()` lines 260-325: next stronger item or extra member, else `DesignError` with rule DES-10. |
+| DES-11 (gross weight) | `designer.py` lines 66-75: parts + pack + lumber + fasteners. `compliance_check.py` lines 86-95: recomputes, Δ < 0.1 kg. Sample: +0.03, +0.01, -0.02 kg. |
+| BLP-06 (cut list) | `cut_list()` lines 364-391: groups `members` by (role, item, length, width, thickness); labels "A1–A5" or "A1, A3". `compliance_check.py` line 103: cut-list volume = member volume within 1%. Sample: 100% match. |
+| BLP-07 (fastener schedule) | `fasteners()` lines 413-456: counts from `[fasteners]` rules, only `fastener_types`. Sample: 556, 584, 396 nails/screws across 7-10 joints. |
+| Q-27, Q-28, Q-29 | Q-27: `hold_down_item = "1x4"` (19 mm thick) fits inside `foam_min_wall_mm = 25 mm`. Q-28: `skid_support_span_mm = 1220` in config, used in `strength.py` line 191. Q-29: the simple-beam rules in `strength.py` docstring lines 1-28 and §4.3 Strength match. |
+
+### D. Verified compliant (run 10)
+
+| Rule | Evidence |
+|---|---|
+| DES-01 | Every member from catalog: `structure.py` calls `settings.lumber(item)` only; `compliance_check.py` line 97: "105 members, all catalog items". 0 hardcoded dimensions in design/ or cost/. |
+| DES-02 | Fasteners nails/screws: `fasteners()` checks `fastener_types`; `compliance_check.py` line 100: "556, 584, 396 (DES-02: nail, screw)". |
+| DES-06 | Support bearers: `compliance_check.py` line 97: "bearers under every unit". Intermediate decks for upper tiers (sample: single-tier crates, no upper tier to check; M3 tested multi-tier). |
+| DES-07 | Blocking on heavy units: sample brackets (21.5 kg > 15 kg) and shafts (27 kg > 15 kg) all get blocking. Housings (11.8 kg < 15 kg) do not. `compliance_check.py` line 101: "restraints: yes" (every unit, 6 directions). |
+| DES-08 | Fork openings: `compliance_check.py` measurements table "Opening" column: 256, 700, 546 mm (all > 200 mm). |
+| DES-09 | Handholds: sample crates are all forklift (gross > 23 kg). M4 tested a light crate (synthetic 5 kg part); it got handholds. |
+| DES-10 | Strength checks: `compliance_check.py` line 99: "74, 51, 35 strength checks, all pass". Every member's load ≤ capacity. Test: `test_strengthen` covers every role's upgrade path. |
+| DES-11 | Gross weight: sample Δ +0.03, +0.01, -0.02 kg (< 0.1 kg). |
+| BLP-06 | Cut list consistent: `compliance_check.py` line 103: "cut list volume = lumber volume (100%)". |
+| BLP-07 | Fastener schedule: 7-10 joints per crate, only nail/screw. |
+| Intent hard constraints | Not broken. Wood with nails and screws only (DES-01, DES-02); always a wooden outer crate (design logic, not M4); one part per box (DES-17, M3); foam fills gaps (DES-18, estimated in M4, M5 builds it); packaging modeled (config keys, M3); nothing hardcoded (0 literals); meshes never shown (UI, not M4); local only (DEP-03, not M4). |
+| Everything in run 7, section D | Still passes (278 tests green, +65 from run 7). |
+
+### Measurements (sample order; `compliance_check.py` in M4 worktree) (run 10)
+
+pytest 278 passed, ruff clean, traceability 83/94 (+3 from run 7: DES-01, DES-02, DES-10), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1067.2 kg, USD 6,149.57, design time 142 ms (UI-08 ≤ 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) | Fasteners (DES-02) | Restraints (DES-07) | Cut list = lumber (BLP-06) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001) | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 414.8 (+0.03) | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes |
+| 2 — 7 × Long steel shaft (PART-002) | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 368.8 (+0.01) | overweight | yes | yes | 83 | 51 | 584 | yes | yes |
+| 3 — 13 × Irregular aluminum housing (PART-003) | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 283.6 (-0.02) | overweight | yes | yes | 67 | 35 | 396 | yes | yes |
+
+---
+
+### Run history (run 10)
+
+| Date | Step | Conflicts | Outcome |
+|---|---|---|---|
+| 2026-12-15 | M4 — Crate structure, strength and weight | 0 | COMPLIANT |
+| 2026-12-14 | M1 — Configuration and data model | 0 | COMPLIANT |
+| 2026-12-13 | A14 fix (DES-15b waste beyond padding) | 0 (A14 fixed) | COMPLIANT |
+| 2026-12-13 | P0 + Q-22 + Q-18 + A13 (run 5) | 1 (A14) | A14 open |
+| 2026-12-13 | P0 + Q-22 (run 4) | 2 (A13, A14) | conflicts |
+| 2026-12-13 | P0 + Q-18 (run 3) | 1 (A13) | A13 open |
+| 2026-12-13 | P0 post-logging (run 2) | 1 (A13) | A13 open |
+| 2026-12-12 | P0 — Rough end-to-end prototype | 1 (A13) | A13 open |
+
 
 ## Run 9 (M3) — 2026-12-15
 
@@ -635,3 +754,4 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 7 | 2026-12-14 | M1 — Configuration and data model, commit `e594b9b` + uncommitted test files, 213 tests | 0 | **COMPLIANT.** CFG-01...06, DEP-05 implemented. Spec §3 and §4.1 updated. All prototype shortcuts declared. |
 | 8 | 2026-12-14 | **M2 — Order intake and geometry**, commit `580e5db` + uncommitted (test builder's tests, 256 total) | 0 | **COMPLIANT.** ORD-01..09, ORD-10 (F), NFR-07 all verified. No new conflicts, no new questions. |
 | 9 | 2026-12-15 | M3 editor, branch `feat/m3-packing`, commit `e41cdad` + uncommitted (test builder's tests) | 0 | **COMPLIANT.** Packer with tiers, MaxRects, baseline limit, waste cap. No new questions. |
+| 10 | 2026-12-15 | M4 — Crate structure, strength and weight, commit `f11a6ee` + uncommitted test files, 278 tests | 0 | **COMPLIANT.** DES-01, 02, 06, 07 (blocking, restraints), 08, 09, 10, 11, BLP-06, 07 verified; all measurements pass; plan.md M4 ☑. |

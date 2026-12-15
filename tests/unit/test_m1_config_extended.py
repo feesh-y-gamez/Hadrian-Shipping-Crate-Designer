@@ -112,7 +112,7 @@ def test_assumed_values_include_new_m1_keys(tmp_path):
 def test_duplicate_lumber_catalog_id_rejected(tmp_path):
     """Two lumber items with the same id fail to load with the duplicate named."""
     # Duplicate the 2x4 entry with a new one also named "2x4"
-    text = CONFIG_TEXT + "\n[[lumber_catalog]]\nid = \"2x4\"\nkind = \"board\"\n"
+    text = CONFIG_TEXT + '\n[[lumber_catalog]]\nid = "2x4"\nkind = "board"\n'
     text += "thickness_mm = 50\nwidth_mm = 100\nmax_length_mm = 5000\ndensity_kg_m3 = 500\n"
     text += "allowable_udl_kg_per_m_at_1m = 200\n"
     path = tmp_path / "dup.toml"
@@ -161,6 +161,5 @@ def test_non_string_runtime_path_does_not_crash():
             load_settings(path)
         # Should mention the field, not crash with AttributeError
         assert (
-            "runtime.manifest_path" in info.value.message
-            or "manifest_path" in info.value.message
+            "runtime.manifest_path" in info.value.message or "manifest_path" in info.value.message
         )

@@ -1,4 +1,9 @@
-"""cost_crate(crate, settings) -> CrateCost, all Decimal (CST-01..11)."""
+"""cost_crate(crate, settings) -> CrateCost, all Decimal (CST-01..11).
+
+The cost component is separate (CST-10): it takes a crate design and returns the itemized
+cost. Values stay exact; `display_lines` rounds to the cent only for showing them (CST-08)
+and keeps the shown lines adding up to the shown total (CST-07).
+"""
 
 from __future__ import annotations
 
@@ -9,6 +14,17 @@ from ..model.design import CrateCost, CrateDesign
 from ..units import IN3_PER_M3, d, kg_to_lb, mm2_to_sqft, mm_to_in
 
 CENT = Decimal("0.01")
+
+# (field, display name) of each cost line, in display order (CST-01, CST-07)
+COST_LINES = (
+    ("material", "Material"),
+    ("fastener_allowance", "Fastener allowance"),
+    ("labor", "Labor"),
+    ("packaging", "Packaging (boxes, wrap, foam, packing labor)"),
+    ("freight", "Freight"),
+    ("oversize", "Oversize surcharge"),
+    ("overweight", "Overweight surcharge"),
+)
 
 
 def money(x: Decimal) -> Decimal:
@@ -56,3 +72,25 @@ def cost_crate(crate: CrateDesign, settings: Settings) -> CrateCost:
         overweight=overweight,
         total=total,
     )
+
+
+def total_of(costs: list[CrateCost]) -> CrateCost:
+    """Exact line-by-line sum of several crates' costs: the order total (CST-07)."""
+    zero = Decimal("0")
+    sums = {f: sum((getattr(k, f) for k in costs), zero) for f, _ in COST_LINES}
+    return CrateCost(**sums, total=sum((k.total for k in costs), zero))
+
+
+def display_lines(cost: CrateCost) -> list[tuple[str, Decimal]]:
+    """(name, amount rounded to the cent) for each line, adjusted by at most one cent per
+    line so that the shown lines add up to the shown total (CST-07, CST-08). The lines
+    whose rounding moved them furthest are adjusted first, ties in line order."""
+    exact = [getattr(cost, f) for f, _ in COST_LINES]
+    shown = [money(x) for x in exact]
+    diff = int((money(cost.total) - sum(shown)) / CENT)
+    step = CENT if diff > 0 else -CENT
+    # residual: how far rounding moved each line against the direction we must correct
+    order = sorted(range(len(exact)), key=lambda i: (-(exact[i] - shown[i]) * step, i))
+    for i in order[: abs(diff)]:
+        shown[i] += step
+    return [(name, shown[i]) for i, (_, name) in enumerate(COST_LINES)]

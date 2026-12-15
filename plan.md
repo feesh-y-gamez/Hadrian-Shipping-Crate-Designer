@@ -33,7 +33,7 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Weight cap | `max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53) | M8 |
 | Structure | ~~fixed member choices, blocking round the group, no strength check~~ M4: positioned catalog members (sheets and boards cut to stock size), bearers under every unit, blocking round every heavy unit, hold-downs, the fastener schedule, the six-direction restraint table (foam named `foam` until M5), simple-beam strength checks with stronger item or extra member, else DES-10 | M4 (done) |
 | Foam | ~~an estimated volume and block count, no cut list~~ M5: grid decomposition, greedy merge, cut sizes, F1…Fn foam cut list on the blueprint, restraint table names the blocks | M5 (done) |
-| Cost | the full formula, not yet checked against a hand calculation | M6 |
+| Cost | ~~the full formula, not yet checked against a hand calculation~~ M6: every line per crate and in total on the blueprint and the page, shown lines add up to the shown total (CST-07); hand calculation in the M6 tests | M6 (done) |
 | Checker | not wired in | M7 |
 | Blueprint | views, packing list, cut list, steps, cost, assumed values; marked PROTOTYPE | M9 |
 | Storage, web | working; no logging file, minimal error tests | M10, M11 |
@@ -83,7 +83,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** every unit face has a gap of ≤ 3 mm to a unit, member or foam block; same input gives the same blocks.
 **Requirements:** DES-07 (gaps), DES-18.
 
-## M6 — Cost ☐
+## M6 — Cost ☑
 
 - `cost/calculator.py`: material, fastener allowance, labor, freight (dimensional weight), packaging, oversize and overweight surcharges, all in `Decimal`.
 

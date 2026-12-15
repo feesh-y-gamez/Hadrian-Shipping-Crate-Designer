@@ -9,6 +9,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from jinja2 import Environment, PackageLoader, select_autoescape
 
 from ..config import Settings
+from ..cost.calculator import display_lines, total_of
 from ..model.design import Design
 from ..model.order import Order
 from ..units import kg_to_lb, mm_to_in
@@ -54,6 +55,7 @@ def render(
                 "unit_inside": _mm_in(unit.box_inside) if unit else "",
                 "lines": sorted(Counter(p.line_no for p in c.placements).items()),
                 "heavy": any(p.blocked for p in c.placements),
+                "cost_lines": display_lines(c.cost) if c.cost else [],
             }
         )
     return _env.get_template("blueprint.html.j2").render(
@@ -65,4 +67,5 @@ def render(
         total_gross_lb=kg_to_lb(design.total_gross_kg),
         assumed=settings.assumed_values(),
         cur=settings.cost.currency,
+        total_lines=display_lines(total_of(design.costs)) if design.costs else [],
     )

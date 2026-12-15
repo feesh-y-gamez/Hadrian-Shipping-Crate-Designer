@@ -312,3 +312,11 @@ Questions Claude raised while building. Each one says where it came from (the bu
   - boards laid flat are scaled by thickness ÷ width.
   The intermediate deck is never upgraded, because its thickness sets the tier height. A tier the deck can't carry makes that layout infeasible (DES-10), and the designer picks another. Are these rules acceptable as the phase 1 "simple, explainable" rules?
 - **Default until answered:** as written in spec §4.3.
+
+<a id="q-30"></a>
+## Q-30 — Shown cost lines must add up to the shown total
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #109](Phase_1_BUILD_LOG.md#entry-109), M6 editor
+- **Question:** Costs are exact decimals, rounded to the cent only for display (CST-08). Each line rounded on its own can leave the shown lines a cent away from the shown total, but CST-07 says the lines sum to the total. The default moves at most one cent on the lines that rounding moved furthest, so every shown column adds up. The exact values in the design data are not changed. Across a row of the order table (crate 1 + crate 2 + … vs. the total column), a cent can still differ. Is that acceptable, or should the total column be the sum of the shown crate amounts?
+- **Default until answered:** adjust within each column (largest remainder); rows may differ by a cent.

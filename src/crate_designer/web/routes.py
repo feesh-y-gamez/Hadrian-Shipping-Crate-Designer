@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from .. import pipeline
 from ..blueprint.renderer import cents
+from ..cost.calculator import display_lines, total_of
 from ..model.design import Design
 from ..model.order import Order
 
@@ -50,6 +51,9 @@ def _crates(design: Design) -> list[dict]:
             "gross_kg": c.gross_kg,
             "lift": c.lift.details,
             "cost": cents(c.cost.total),
+            "cost_lines": [
+                {"name": name, "amount": str(amount)} for name, amount in display_lines(c.cost)
+            ],
         }
         for c in design.crates
     ]
@@ -81,6 +85,10 @@ def build_router() -> APIRouter:
             **_summary(res.order),
             "crates": _crates(res.design),
             "total_cost": cents(res.design.total_cost),
+            "cost_lines": [
+                {"name": name, "amount": str(amount)}
+                for name, amount in display_lines(total_of(res.design.costs))
+            ],
             "total_gross_kg": round(res.design.total_gross_kg, 1),
             "currency": s.cost.currency,
             "notes": res.design.notes,

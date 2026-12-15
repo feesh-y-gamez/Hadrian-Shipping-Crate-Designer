@@ -54,6 +54,14 @@
   <tr><th colspan="3">Total ({{ crates|length }} crates)</th><th class="n">{{ "%.1f"|format(design.total_gross_kg) }} kg<br>{{ "%.0f"|format(total_gross_lb) }} lb</th><th class="n">{{ cur }} {{ design.total_cost|money }}</th></tr>
 </table>
 
+<h3>Cost lines ({{ cur }}, assumed placeholder rates)</h3>
+<table class="cost-lines">
+  <tr><th>Line</th>{% for x in crates %}<th class="n">Crate {{ x.c.crate_no }}</th>{% endfor %}<th class="n">Total</th></tr>
+  {% for name, amount in total_lines %}{% set i = loop.index0 %}<tr><td>{{ name }}</td>{% for x in crates %}<td class="n">{{ x.cost_lines[i][1] }}</td>{% endfor %}<td class="n">{{ amount }}</td></tr>
+  {% endfor %}<tr><th>Total</th>{% for x in crates %}<th class="n">{{ x.c.cost.total|money }}</th>{% endfor %}<th class="n">{{ design.total_cost|money }}</th></tr>
+</table>
+<p class="small">Each column adds up to its total. Amounts are rounded to the cent for display only; the design data keeps exact values (CST-08).</p>
+
 {% for x in crates %}{% set c = x.c %}
 <section class="crate-page">
 <h2>Crate {{ c.crate_no }} — {{ c.contents }}</h2>
@@ -117,13 +125,8 @@
 
 <h3>Cost</h3>
 <table>
-  <tr><td>Material</td><td class="n">{{ c.cost.material|money }}</td></tr>
-  <tr><td>Fastener allowance</td><td class="n">{{ c.cost.fastener_allowance|money }}</td></tr>
-  <tr><td>Labor</td><td class="n">{{ c.cost.labor|money }}</td></tr>
-  <tr><td>Packaging (boxes, wrap, foam, packing labor)</td><td class="n">{{ c.cost.packaging|money }}</td></tr>
-  <tr><td>Freight</td><td class="n">{{ c.cost.freight|money }}</td></tr>
-  <tr><td>Oversize surcharge</td><td class="n">{{ c.cost.oversize|money }}</td></tr>
-  <tr><td>Overweight surcharge</td><td class="n">{{ c.cost.overweight|money }}</td></tr>
+  {% for name, amount in x.cost_lines %}<tr><td>{{ name }}</td><td class="n">{{ amount }}</td></tr>
+  {% endfor %}
   <tr><th>Total ({{ cur }})</th><th class="n">{{ c.cost.total|money }}</th></tr>
 </table>
 </section>

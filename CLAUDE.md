@@ -12,13 +12,13 @@
 - **Cross-session:** each session writes its own file, and `conversation_log/INDEX.md` lists every session in order. Build-log numbering and Q-n numbering continue across sessions and across log files, never restart. **Commit `conversation_log/` with every commit** so the history reaches GitHub and other machines.
 - It runs automatically; don't edit those files by hand. If the hook is missing or broken, fix it, or run `python scripts/export_transcript.py <transcript.jsonl>` by hand.
 
-## Agentic Workflow Monitoring Log (always, log #85, #87)
-- **For the monitor integration and the work after it, the current build log is `Agentic Workflow Monitoring Log.md`, not `Phase_1_BUILD_LOG.md`** (Maxine, #87). Don't add entries to `Phase_1_BUILD_LOG.md` until she says so.
-- Part 1 holds the entries in the build-log format below (numbering continues: #81, #82, …). Part 2 holds the chat word for word: Maxine's message, Claude's final reply in full, and what was run, because the Claude desktop app doesn't write `conversation_log/`. Append only.
-- The logs: `Planning_Build_LOG.md` (#1–#28, closed), `Phase_1_BUILD_LOG.md` (#29–#81), `Agentic Workflow Monitoring Log.md` (#81 on).
+## The build logs (always, #87, #98)
+- **The current build log is `phase1-continued-with-monitoring-log.md`** (#99 on, Maxine #98): the rest of phase 1, measured by the monitor. Don't add entries to the closed logs.
+- Part 1 holds the entries in the build-log format below. Part 2 holds the chat word for word (Maxine's message, Claude's final reply in full, what was run) **only when the session runs where the Stop hook doesn't** (the Claude desktop app, a cloud session); in Claude Code the hook writes `conversation_log/`.
+- Closed logs: `Planning_Build_LOG.md` (#1–#28), `Phase_1_BUILD_LOG.md` (#29–#81), `Agentic Workflow Monitoring Log.md` (#81–#98, the monitor integration). Numbering continues across them. Append only.
 
 ## Build log (always)
-For **every** user prompt, append an entry to the **current build log**. During the phase 1 build that was `Phase_1_BUILD_LOG.md`; since #87 it is `Agentic Workflow Monitoring Log.md` (section above). `Planning_Build_LOG.md` (formerly `BUILD_LOG.md`, entries #1–#28) is the closed planning history; don't add to it.
+For **every** user prompt, append an entry to the **current build log**. Since #99 that is `phase1-continued-with-monitoring-log.md` (section above). `Planning_Build_LOG.md` (formerly `BUILD_LOG.md`, entries #1–#28) is the closed planning history; don't add to it.
 - the heading `## #N — <short title> · <date> · ☐` with an anchor `<a id="entry-N"></a>`;
 - the **prompt verbatim** as a blockquote;
 - the **steps taken**, numbered and concise. Steps, not chat replies. **The steps follow the task list shown on screen**: one numbered step per task-list item, using the same wording, with what was done under it (Maxine's request, log #32);

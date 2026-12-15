@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "model_units": "meters",
+  "parts": [
+    {
+      "id": "HEAVY",
+      "name": "Fixture part HEAVY",
+      "model": "HEAVY.glb",
+      "material": "4140 steel",
+      "mass_kg": 45.0,
+      "dimensions_mm": [
+        400,
+        300,
+        300
+      ],
+      "suggested_quantities": [
+        1,
+        2
+      ]
+    }
+  ]
+}

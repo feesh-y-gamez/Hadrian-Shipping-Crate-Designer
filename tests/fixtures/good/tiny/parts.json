@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "model_units": "meters",
+  "parts": [
+    {
+      "id": "TINY",
+      "name": "Fixture part TINY",
+      "model": "TINY.glb",
+      "material": "4140 steel",
+      "mass_kg": 0.01,
+      "dimensions_mm": [
+        5,
+        5,
+        5
+      ],
+      "suggested_quantities": [
+        1,
+        2
+      ]
+    }
+  ]
+}

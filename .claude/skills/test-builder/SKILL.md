@@ -29,6 +29,7 @@ Add each step to the on-screen task list, and log them in the current build log 
    - each requirement's **Verify** line in `requirements.md`. The test must do what that line says.
 3. **Write the tests** under `tests/unit/` (or `tests/e2e/` for the HTTP flow):
    - one file per module, `test_<module>.py`;
+   - **one test function per code function** (Q-26, log #109): the normal, boundary and failure cases of a function go in that one test, parametrized where it helps. No test bloat;
    - tag every test `@pytest.mark.req("ID", ...)`;
    - each test checks **outcomes** (values, errors, files), not that the code merely ran;
    - work out expected values **by hand or independently** (as `_baseline_m3` does), never by calling the code under test;

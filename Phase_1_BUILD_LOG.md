@@ -557,3 +557,122 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
 
 **Response:** yes; repeated the push and PR commands.
+
+<a id="entry-55"></a>
+## #55 — What to do on the PC · 2026-12-13 · ☐
+
+> ok what do i need to do on the pc ?
+
+**Steps**
+1. Gave the PC steps from HANDOFF.md §0: fetch, check out `feat/m0-skeleton`, discard stale local changes if any, pull, rebuild `.venv`, run pytest and `compliance_check.py`, start Claude Code with "Read HANDOFF.md and continue". Don't re-apply the old Dropbox patch.
+
+**Files changed:** none at the time (logged in #57's commit).
+
+**Response:** the four PC steps.
+
+<a id="entry-56"></a>
+## #56 — Push confirmed · 2026-12-13 · ☐
+
+> just pull that
+
+**Steps**
+1. Checked GitHub: `feat/m0-skeleton` = `a304d54`, same as the Mac. Maxine's push worked.
+
+**Files changed:** none at the time.
+
+**Response:** confirmed the push; on the PC just pull (then rebuild `.venv` and continue from HANDOFF.md).
+
+<a id="entry-57"></a>
+## #57 — Commit PC-handoff.txt · 2026-12-13 · ☐
+
+> i just copy your chat into pc handoff.txt push it
+
+**Steps**
+1. Found `PC-handoff.txt` (Maxine's copy of the PC steps from #55–#56) in the project folder; checked it holds no secrets.
+2. Linked it from HANDOFF.md §0. Logged #55–#57. Committed. Push from the Mac (Claude has no GitHub push access here).
+
+**Files changed:** `PC-handoff.txt` (new), `HANDOFF.md`, `Phase_1_BUILD_LOG.md`.
+
+**Response:** committed; gave the one-line push.
+
+<a id="entry-58"></a>
+## #58 — Two documents: chat timeline page and phase 1 status report · 2026-12-14 · ☐
+
+> we also need to make 2 documents. One HTML page that shows a timeline of our logged chats. for that we can group the chats, major events are key , not so important for details. .... like in the original log file when we finished up the plan. created the plan and checked it against intent / requirememnts /spec . then in file 2 where we started the build, also in file 2 ( phase 1 log ) when we created the skills, and the agentic workflow. and since, the features built out with that agentic workflow.
+>
+> the other document should be a report on status, how much of our plan is done, what is left to do with some kind of intelligent roll up ( current state, key Gaps, key questions and plan to finish phase 1 ).
+>
+> (follow-ups) "we have been logging the chat to files" · "look back in our conbersation" · "this is one Phase_1_BUILD_LOG.md u should be using now" · "and the other one hass planning in the name"
+
+**Steps**
+1. Build Hadrian chat timeline HTML page: sources `Planning_Build_LOG.md` (#1–#28) and `Phase_1_BUILD_LOG.md` (#29 on), grouped into major milestones; output `reports/chat_timeline.html`. Requested from the crpg-engine session, which built it with a Sonnet subagent.
+2. Build Hadrian phase 1 status report: progress against `plan.md`, current state, key gaps, key questions, plan to finish phase 1; output `reports/phase1_status_report.html`.
+3. Check both and send to Maxine.
+
+**Files changed:** `reports/chat_timeline.html` (new), `reports/phase1_status_report.html` (new), `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** in progress; results reported when both pages are checked.
+
+<a id="entry-59"></a>
+## #59 — Make it a presentation set: current state, what's left, how we got here · 2026-12-14 · ☐
+
+> ok u found them , what we want is a nice set of a few documents to show in presentation. 1/ current state 2/ whats left to do 3/ How we got here ( including the workflows we built out )
+
+**Steps**
+1. Changed #58's output from two documents to a presentation set in `reports/`: `index.html`, `1_current_state.html`, `2_whats_left.html`, `3_how_we_got_here.html` (the last includes the editor workflow, the six stages, the agents, skills, compliance check, build and conversation logs, and the Questions file).
+
+**Files changed:** `reports/*.html` (new), `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** in progress; the set is reported when it is checked.
+
+<a id="entry-60"></a>
+## #60 — Presentation set ready · 2026-12-14 · ☐
+
+> let me know when the reports thing is ready
+
+**Steps**
+1. Check both and send to Maxine: the four pages are written in `reports/` (`index.html`, `1_current_state.html`, `2_whats_left.html`, `3_how_we_got_here.html`). All 184 links resolve. Rendered each page over a local server (127.0.0.1:8799) and checked the layout, progress bars, timeline and the stage-pipeline diagram.
+2. Noted for Maxine: `reports/` is git-ignored (log #30), so the pages are not committed unless that changes. Open points the pages flag: whether PR/`bf09c53` is pushed, no log entry recording a separate plan-vs-intent check (only HANDOFF §2), entry #16 missing from the planning log.
+
+**Files changed:** `reports/*.html` (new, git-ignored), `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** the set is ready, with a 14% headline (2 of 14 plan steps built, 0 merged), one open conflict (A14), 11 open questions, and the workflow pages.
+
+<a id="entry-61"></a>
+## #61 — Commit the presentation set · 2026-12-14 · ☐
+
+> Commit them
+
+**Steps**
+1. Moved the four pages from `reports/` to a new folder, `presentation/`. `reports/` is git-ignored because `scripts/compliance_check.py` and `scripts/trace_report.py` write generated output there, so the hand-made pages get a tracked folder of their own. Relative links still resolve (same folder depth).
+2. Committed `presentation/` and `Phase_1_BUILD_LOG.md` on `feat/m0-skeleton`. Not pushed: Claude has no GitHub push access here, so Maxine pushes.
+
+**Files changed:** `presentation/*.html` (new), `Phase_1_BUILD_LOG.md`.
+
+**Response:** committed; the pages are in `presentation/`; push from the Mac.
+
+<a id="entry-62"></a>
+## #62 — Was the presentation made? · 2026-12-14 · ☐
+
+> did you ever make the presentation content ? index.html etc ?
+
+**Steps**
+1. Checked: yes, in another session (logs #58–#61): `presentation/index.html`, `1_current_state.html`, `2_whats_left.html`, `3_how_we_got_here.html`, committed as `99381fd`. Not pushed yet (with `bf09c53`, 2 commits ahead of GitHub). Committed this entry.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`.
+
+**Response:** pointed to `presentation/` and gave the push command.
+
+<a id="entry-63"></a>
+## #63 — Presentation was asked for in the wrong chat · 2026-12-14 · ☐
+
+> OMG its in the wrong project dood
+
+> it was for this not that
+
+**Steps**
+1. Checked `presentation/`: all four pages are about Shipping Crate Designer and current to logs #53–#57 (180 tests, A14, Q-20/Q-21, lengthening, commit `a304d54`); no crpg-engine content. Only the request (#58) was made from the crpg-engine chat. Files are already in the right project; nothing moved.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`.
+
+**Response:** the pages are in the right project and up to date; push from the Mac.

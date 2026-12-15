@@ -1255,3 +1255,54 @@ From Maxine's start prompt (2026-12-14 23:30:44 PT) to M6's last commit (2026-12
 
 **Files changed:** `presentation/phase-1-part-2/`: all 7 pages' nav, the new `3_build_timeline.html`; this log.
 **Response:** Both tabs kept in part 2: "5 How we started", then "6 Build timeline", then "7 Test plan". Checked in the browser; nothing committed yet.
+
+<a id="entry-114"></a>
+## #114 — PRs for M1–M6 opened · 2026-12-15 · ☑
+
+> status ?
+
+> ya do the m1-m6 PRs and we will merge them
+
+**Steps:**
+1. **Check branches are pushed and up to date.** All six match GitHub. Main has PR #5 (A14).
+2. **Open PRs M1 to M6 against main.** Opened stage 6, one PR per step, as the workflow says. All target `main` and are stacked: merge them in order, M1 → M6. Until the earlier PRs are merged, each diff also shows the earlier steps. Each description says what changed, the stage 3–5 results (including every send-back) and the test numbers.
+   - [#6](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/6) M1, `feat/m1-config-model`
+   - [#7](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/7) M2, `feat/m2-order-intake`
+   - [#8](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/8) M3, `feat/m3-packing`
+   - [#9](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/9) M4, `feat/m4-structure`
+   - [#10](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/10) M5, `feat/m5-foam`
+   - [#11](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/11) M6, `feat/m6-cost`, with the presentation
+3. **Check the PRs on GitHub.** All six are open and MERGEABLE. The repository has no CI checks configured. Nothing was merged: Maxine merges them.
+4. **Log it.** This entry is not committed yet. Committing it to `feat/m6-cost` would add a commit to PR #11.
+
+**Response:** Six PRs (#6–#11) are open against main and mergeable, to be merged in order. Nothing was merged.
+
+<a id="entry-115"></a>
+## #115 — PR #11 conflict resolved · 2026-12-15 · ☑
+
+> this one says there are conflicts M6: Cost, plus the Phase 1 part 2 presentation (stacked on M5)- #11 … can you resolve
+
+> ty  the rest of them are merged on git
+
+**Steps:**
+1. **Merge main into feat/m6-cost locally.** Maxine had merged #6–#10. I set aside the uncommitted log changes (#114 and the conversation log) with `git stash`, then merged `origin/main` into `feat/m6-cost`.
+2. **Resolve the conflicts.** Git's merge found no conflicting lines (merge commit `9ed24a4`); GitHub's merge check had flagged them, probably because of the file renames on the branch. The merge changed no file on the branch, since main is fully contained in it. Against main, #11 adds only M6's own work; its one deletion is the intended fold-in of `tests/unit/test_cost.py`.
+3. **Run tests and check nothing was lost.** 279 passed, ruff clean, no conflict markers in any doc.
+4. **Push and confirm #11 is mergeable.** Pushed `9ed24a4`. PR #11 is now MERGEABLE / CLEAN. I restored the set-aside log changes. Nothing was merged by me.
+
+**Response:** Resolved #11 by merging main into the M6 branch (no conflicting lines, no changes lost). #11 is now mergeable.
+
+<a id="entry-116"></a>
+## #116 — M1–M6 on main; local folder on main · 2026-12-15 · ☐
+
+> done
+
+> status ?
+
+**Steps:**
+1. **Check #11.** It was merged at 18:19 UTC. `feat/m6-cost` is fully contained in `origin/main` (`eeaf036`), and main has `presentation/phase-1-part-2/`.
+2. **Local folder on main.** Set aside the uncommitted log changes, switched to `main`, fast-forwarded to `eeaf036`, and put the changes back. 279 tests pass on main.
+
+**Still to do:** commit build log #114–#116 and the conversation log through a small branch and PR, which needs Maxine's OK. The `../hadrian-m2` … `../hadrian-m6` worktrees can be removed now that their branches are merged, also with Maxine's OK.
+**Response:** All of M1–M6 is on main, and the local folder is on main.
+3. **Log PR** (Maxine: *"Yes, log PR"*). Branch `docs/build-log-114-116` from main, with build log #114–#116 and the conversation log. Pushed, and a PR opened against main for Maxine to merge.

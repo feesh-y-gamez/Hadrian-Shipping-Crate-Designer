@@ -65,8 +65,7 @@ def test_config_file_has_all_appendix_a_keys_plus_spec_additions():
     assert s.structure.handhold_length_mm > 0
     assert s.structure.blocking_item
     assert s.structure.hold_down_item
-    assert s.structure.foam_blocks_per_unit >= 0
-    assert s.structure.foam_blocks_per_crate >= 0
+    # M5: foam_blocks_per_unit and foam_blocks_per_crate removed (real blocks, not estimate)
     # Materials (Appendix A)
     assert s.materials.wood_spec
     assert s.materials.fastener_types

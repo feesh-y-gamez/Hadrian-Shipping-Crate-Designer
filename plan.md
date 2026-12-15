@@ -76,7 +76,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** a heavy crate gets fork openings and a light one gets handholds; every member comes from the catalog; the sample brackets and shafts get blocking.
 **Requirements:** DES-01, DES-02, DES-06, DES-07 (blocking part), DES-08, DES-09, DES-10, DES-11.
 
-## M5 — Foam fill ☑
+## M5 — Foam fill ☑ *(validated in run 11, 2026-12-15)*
 
 - `design/foam.py`: grid decomposition of the empty space, greedy merge into blocks, rounding to 5 mm + 3 mm oversize, labels F1…Fn, volume and mass.
 

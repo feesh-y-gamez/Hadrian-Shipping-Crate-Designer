@@ -16,7 +16,8 @@ SMALL = ("T-1", 2.0, (100.0, 80.0, 60.0), 1)
 @pytest.mark.req("DES-11", "DES-09", "DES-17", "DES-15", "DES-05")
 def test_single_light_part_end_to_end_by_hand(settings_default):
     """100 x 80 x 60 mm, 2 kg, qty 1. Box 134 x 114 x 94. M3 chooses cheapest candidate.
-    Check properties: not on end, handholds, gross weight components, clearance."""
+    Check properties: not on end, handholds, gross weight components, clearance.
+    M5: foam blocks are real (F1…Fn), volume equals sum of block cut volumes."""
     (c,) = design_order(order_in_code(SMALL), settings_default).crates
     # DES-05(b): not on end
     assert c.interior[2] < c.interior[0] and c.outer[2] < c.outer[0], "On end"
@@ -39,6 +40,14 @@ def test_single_light_part_end_to_end_by_hand(settings_default):
     assert c.gross_kg <= 23
     assert c.cost is not None and c.cost.total > 0
     assert c.contents == "1 × Part T-1 (T-1)"
+    # M5: foam blocks are real, labelled F1…Fn, volume equals sum of block cut volumes
+    assert len(c.foam_blocks) > 0, "No foam blocks"
+    assert all(f.label.startswith("F") for f in c.foam_blocks), "Foam labels not F1…Fn"
+    expected = [f"F{i + 1}" for i in range(len(c.foam_blocks))]
+    assert [f.label for f in c.foam_blocks] == expected, "Foam labels not sequential"
+    block_volume_sum = sum(f.volume_m3 for f in c.foam_blocks)
+    # foam_volume_m3 is rounded to 4 decimals in designer.py, so allow that tolerance
+    assert c.foam_volume_m3 == pytest.approx(block_volume_sum, abs=1e-4)
 
 
 @pytest.mark.req("DES-09", "DES-08")
@@ -137,9 +146,7 @@ def test_cube_part_is_lengthened_not_rejected(settings_default):
     Interior 184x184x197 becomes 202x184x197, outer 302x246x284 (M4: handholds in outer).
     Height 284 > length initially, needs 18 mm lengthening.
     """
-    (c,) = design_order(
-        order_in_code(("CUBE-1", 2.0, (100.0,) * 3, 1)), settings_default
-    ).crates
+    (c,) = design_order(order_in_code(("CUBE-1", 2.0, (100.0,) * 3, 1)), settings_default).crates
     assert c.lengthened_mm == 18.0
     assert c.interior == (202.0, 184.0, 197.0) and c.outer == (302.0, 246.0, 284.0)
     assert c.interior[2] < c.interior[0] and c.outer[2] < c.outer[0]
@@ -153,15 +160,15 @@ def test_near_cube_is_lengthened_and_foam_includes_the_extra_length(settings_def
     """100x100x90 part lengthened to avoid standing on end.
 
     Interior 192x184x187, outer 292x246x274 (M4: handholds in outer).
-    Needs 8 mm lengthening.
+    Needs 8 mm lengthening. M5: foam volume is cut volumes (grid volumes + oversize).
     """
-    (c,) = design_order(
-        order_in_code(("N", 2.0, (100.0, 100.0, 90.0), 1)), settings_default
-    ).crates
+    (c,) = design_order(order_in_code(("N", 2.0, (100.0, 100.0, 90.0), 1)), settings_default).crates
     assert c.lengthened_mm == 8.0
     assert c.interior == (192.0, 184.0, 187.0) and c.outer == (292.0, 246.0, 274.0)
     assert c.placements[0].x == pytest.approx(29.0)  # 25 + 8 / 2
-    assert c.foam_volume_m3 == pytest.approx(0.0039, abs=1e-4)
+    # M5: foam blocks are real (9 blocks with cut oversize); lengthening adds end foam
+    assert len(c.foam_blocks) == 9
+    assert c.foam_volume_m3 == pytest.approx(0.0048, abs=1e-4)
 
 
 @pytest.mark.req("DES-05", "DES-15")
@@ -177,6 +184,8 @@ def test_crate_that_needs_no_lengthening_has_zero_lengthened_mm(settings_default
     assert c.interior == (332.0, 184.0, 177.0) and c.outer == (432.0, 246.0, 264.0)
     assert [p.x for p in c.placements] == [25.0, 119.0, 213.0]
     assert 332 * 184 * 177 / 1e9 <= c.baseline_volume_m3
+
+
 @pytest.mark.req("DES-05")
 def test_every_crate_is_lower_than_long_inside_and_outside(settings_default):
     """DES-05(b): for parts from tiny to near-cube to long, both heights are below both lengths."""
@@ -208,24 +217,26 @@ def test_lengthened_crate_stays_within_baseline_when_end_foam_is_not_counted(set
 
 
 @pytest.mark.req("DES-07", "DES-11")
-def test_foam_blocks_estimate_scales_with_quantity_and_drives_pack_labour(
-    tmp_path, settings_default
-):
-    """foam_blocks_est = 4 per box x n + 6 per crate: qty 3 -> 18 (qty 1 -> 10). Pack labour =
-    (5 min x boxes + 2 min x blocks) / 60 x $45/h; setting foam_minutes_per_block to 0 removes
-    2 x blocks x 45 / 60: qty 3 -> 2 x 18 x 0.75 = $27.00, qty 1 -> 2 x 10 x 0.75 = $15.00.
-    A constant 'per unit' count (10 blocks) would give $15.00 for qty 3 and fail this."""
+def test_foam_blocks_drive_pack_labour(tmp_path, settings_default):
+    """M5: pack labour scales with the real foam block count. Pack labour = (5 min × units +
+    2 min × blocks) / 60 × $45/h; setting foam_minutes_per_block to 0 removes (2 × blocks ×
+    45 / 60). The cost difference = blocks × $1.50 proves labour is per block, not per unit."""
     no_block_time = settings_with(
         tmp_path, ("foam_minutes_per_block = 2", "foam_minutes_per_block = 0")
     )
-    for qty, blocks, extra_cost in ((1, 10, 15), (3, 18, 27)):
+    # Test with qty 1 and qty 6 (different block counts: 9 and 10)
+    for qty in (1, 6):
         order = order_in_code(("A", 2.0, (100.0, 80.0, 60.0), qty))
         (with_time,) = design_order(order, settings_default).crates
         (without,) = design_order(order, no_block_time).crates
-        assert with_time.foam_blocks_est == blocks == 4 * qty + 6
+        blocks = len(with_time.foam_blocks)
         d_pack = with_time.cost.packaging - without.cost.packaging
-        assert float(d_pack) == pytest.approx(extra_cost)
-        assert with_time.cost.total - without.cost.total == d_pack  # only the packing line moves
+        # Labour cost difference = (2 min/block × blocks) / 60 × $45/h = blocks × 1.5
+        expected = blocks * 1.5
+        assert float(d_pack) == pytest.approx(expected, abs=0.01)
+        assert with_time.cost.total - without.cost.total == d_pack  # only packing changes
+        # A constant per-unit estimate (e.g. 4 blocks/unit) would give 4×qty×1.5, which
+        # would be 6.00 for qty 1 and 36.00 for qty 6. Real blocks give different values.
 
 
 @pytest.mark.req("DES-06", "DES-15")

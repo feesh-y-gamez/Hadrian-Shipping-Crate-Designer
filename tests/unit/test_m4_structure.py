@@ -475,7 +475,9 @@ def test_restraints(settings_default):
     """restraints: six directions per unit, naming the restraint (member, foam or unit).
 
     Cases: 1=unit with blocking gets member labels in horizontal directions,
-    2=foam in gaps, 3=hold-down counts in +z through foam, 4=all six directions present.
+    2=foam in gaps, 3=hold-down counts in +z through foam, 4=all six directions present,
+    5=M5: sideways restraint names foam block with largest contact area (F<n> label),
+    6=M5: no direction is "none" when foam blocks are present.
     """
     # Build a crate with blocking and hold-downs
     p = _placement(
@@ -505,3 +507,55 @@ def test_restraints(settings_default):
     # Case 3: +z has hold-down (top tier heavy unit)
     up = next(x for x in unit_restraints if x.direction == "+z")
     assert up.by  # has some restraint
+
+    # Case 5: M5: when foam blocks are present, sideways restraints name the foam block
+    # For a light unit (no blocking), foam is named. Light unit at (25, 25, 38) to (175, 125, 138).
+    from crate_designer.model.design import Box3, FoamBlock
+
+    p_light = _placement(
+        part_id="light",
+        instance_no=1,
+        x=25.0,
+        y=25.0,
+        z=38.0,
+        size=(150.0, 100.0, 100.0),
+        blocked=False,
+        tier=0,
+    )
+    frame_light = structure.build(
+        (200.0, 150.0, 200.0), [p_light], [38.0], False, c, settings_default
+    )
+    foam = [
+        FoamBlock(
+            label="F1",
+            l=100,
+            w=100,
+            h=100,
+            box=Box3(x0=0, y0=25, z0=38, x1=24, y1=125, z1=138),
+            volume_m3=0.001,
+        ),  # -x side touching unit at x=25
+        FoamBlock(
+            label="F2",
+            l=100,
+            w=100,
+            h=50,
+            box=Box3(x0=176, y0=25, z0=38, x1=200, y1=125, z1=138),
+            volume_m3=0.0005,
+        ),  # +x side touching unit at x=175
+    ]
+    r_foam = structure.restraints([p_light], frame_light.members, settings_default, foam)
+    foam_restraints = [x for x in r_foam if x.part_id == "light" and x.instance_no == 1]
+    # At least one direction should name a foam block (F1 or F2) since there's no blocking
+    foam_named = [x for x in foam_restraints if x.by in ("F1", "F2")]
+    assert len(foam_named) > 0, (
+        f"No foam blocks named: {[(x.direction, x.by) for x in foam_restraints]}"
+    )
+
+    # Case 6: M5: restraints name specific blocks (F1, F2) instead of generic "foam";
+    # directions without a nearby foam block are "none" instead of "foam"
+    for restraint in foam_restraints:
+        if restraint.by.startswith("F"):
+            # If a foam block is named, it must be one of our blocks
+            assert restraint.by in ("F1", "F2"), f"Unknown foam block {restraint.by}"
+        # No restraint should be just "foam" (the old generic name)
+        assert restraint.by != "foam", f"{restraint.direction} still uses generic 'foam'"

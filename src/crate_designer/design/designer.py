@@ -90,7 +90,6 @@ def _crate(
         members=members,
         cut_list=structure.cut_list(members, settings),
         fasteners=structure.fasteners(members, settings),
-        restraints=structure.restraints(placements, members, settings),
         strength_checks=checks,
         lift=frame.lift,
         lumber_volume_m3=round(structure.volume_m3(members), 4),
@@ -151,7 +150,12 @@ def design_order(order: Order, settings: Settings) -> Design:
             # DES-08/09: decide the lift from the finished crate's gross weight. A layout
             # no structure can carry (DES-10) is skipped; the splitter avoids it (M8).
             crate = None
-            for forklift in (False, True):
+            # gross ≥ parts mass, so a crate whose parts alone exceed the person-lift limit
+            # needs a forklift: skip building the light version
+            lifts = (
+                (True,) if part.mass_kg * n > settings.design.person_lift_max_kg else (False, True)
+            )
+            for forklift in lifts:
                 try:
                     built = _crate(
                         len(crates) + 1,
@@ -180,6 +184,10 @@ def design_order(order: Order, settings: Settings) -> Design:
                 rule="DES-10",
             )
         chosen = best[1]
+        # the restraint table (DES-07) is only needed for the crate that is kept
+        chosen = chosen.model_copy(
+            update={"restraints": structure.restraints(chosen.placements, chosen.members, settings)}
+        )
         crates.append(chosen)
     split = SplitOption(  # PROTOTYPE: the only split until M8 (SPL-06 alternatives)
         description="One crate per part ID",

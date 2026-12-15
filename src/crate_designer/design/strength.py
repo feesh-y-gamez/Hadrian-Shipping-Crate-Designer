@@ -81,6 +81,16 @@ def _plane_size(pieces: list[Member]) -> tuple[float, float]:
     return max(sizes), min(sizes)
 
 
+def _near(b, p: Placement) -> bool:
+    """Cheap pre-filter: the member's box touches or overlaps the unit's footprint."""
+    return not (
+        b.x1 < p.x - EPS
+        or b.x0 > p.x + p.size[0] + EPS
+        or b.y1 < p.y - EPS
+        or b.y0 > p.y + p.size[1] + EPS
+    )
+
+
 def _beside(m: Member, p: Placement) -> bool:
     """A blocking piece against one of a unit's four sides."""
     for axis in (0, 1):
@@ -152,9 +162,13 @@ def check(
         ]
         for p in placements
     }
+    bearer_load: dict[int, float] = {}
+    for p in placements:
+        for m in under[id(p)]:
+            bearer_load[id(m)] = bearer_load.get(id(m), 0.0) + mass[id(p)] / len(under[id(p)])
     for m in bearers:
         item = s.lumber(m.catalog_item)
-        load = sum(mass[id(p)] / len(under[id(p)]) for p in placements if m in under[id(p)])
+        load = bearer_load.get(id(m), 0.0)
         span = min(m.length_mm, longest if abs(m.box.z0) < EPS else W)
         add(m.label, "floor_bearer", item, "units on it, shared by the bearers under each",
             span, load, flat(item))  # fmt: skip
@@ -192,27 +206,27 @@ def check(
                 bay, contents * g * bay / long_len, short_len / item.width_mm)  # fmt: skip
 
     # Blocking: the heavier neighbouring unit × lateral g, pushed across its thickness
+    heavy = [p for p in placements if p.blocked]
     for m in by_role.get("blocking", []):
         item = s.lumber(m.catalog_item)
-        near = [mass[id(p)] for p in placements if p.blocked and _beside(m, p)]
+        near = [mass[id(p)] for p in heavy if _near(m.box, p) and _beside(m, p)]
         add(m.label, "blocking", item, "heavier neighbouring unit × lateral g",
             m.length_mm, max(near, default=0.0) * g, flat(item))  # fmt: skip
 
     # Hold-downs, laid flat: each heavy top unit shared by the hold-downs across it
     holds = by_role.get("hold_down", [])
-    crossing = {
-        id(p): [h for h in holds if overlap(*span_of(h.box, 0), *_rng(p, 0)) > EPS]
-        for p in placements
-    }
+    top = max((p.tier for p in placements), default=0)
+    hold_load: dict[int, float] = {}
+    for p in heavy:
+        if p.tier != top:
+            continue  # lower tiers are held down by the intermediate deck above them
+        across = [h for h in holds if overlap(h.box.x0, h.box.x1, p.x, p.x + p.size[0]) > EPS]
+        for h in across:
+            hold_load[id(h)] = hold_load.get(id(h), 0.0) + mass[id(p)] * g / len(across)
     for h in holds:
         item = s.lumber(h.catalog_item)
-        load = sum(
-            mass[id(p)] * g / len(crossing[id(p)])
-            for p in placements
-            if p.blocked and h in crossing[id(p)]
-        )
         add(h.label, "hold_down", item, "heavy top units × lateral g, shared by hold-downs",
-            h.length_mm, load, flat(item))  # fmt: skip
+            h.length_mm, hold_load.get(id(h), 0.0), flat(item))  # fmt: skip
     return out
 
 

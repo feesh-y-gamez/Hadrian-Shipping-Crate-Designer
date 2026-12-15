@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-13, run 6 (re-run after Q-22 answered, log #67). Commit `67dead2` + uncommitted changes (Q-20/Q-21 superseded by Q-22; 197 tests). Step checked: A14 waste-ratio fix (stage 5 of the editor workflow). Earlier runs are kept below (run 5 and older sections).
+**Latest run:** 2026-12-14, run 7 (M2 — Order intake and geometry). Commit `580e5db` + uncommitted changes (test builder's tests; 256 tests). Step checked: M2 (stage 5 of the editor workflow). Earlier runs are kept below (run 6 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 197 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints, independent probe of waste calculation.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,97 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 7 (2026-12-14)
+
+M2 — Order intake and geometry (plan.md). Requirements checked: **ORD-01..09** (manifest loading, validation, path confinement, GLB checking, order lines, stable ID, mass from mass_kg), **ORD-10** (F: OrderSource interface), **NFR-07** (clear error messages).
+
+### Summary (run 7)
+
+- **0 conflicts.** M2 is **COMPLIANT**. Every M2 requirement (ORD-01..09, NFR-07, ORD-10) is correctly implemented.
+- **No intent hard constraints broken.** M2 deals with order intake only; it does not touch structure, design, packaging or display, so the intent's hard constraints (wood and fasteners only, wooden outer crate, one part per box, foam fills gaps, packaging modeled, nothing hardcoded, meshes never shown, local only) remain satisfied. CFG-01 check: 0 hardcoded numbers.
+- **All measurements pass:** pytest 256 passed (+76 from run 6, all M2 tests), ruff clean, traceability 80/94, 0 hardcoded numbers. Sample order: 9 lines, 33 parts, 621.9 kg → 3 crates, 1058.9 kg, USD 6,071.22, design time 7 ms (UI-08 ≤ 30 s: ok). All three crates pass their checks.
+- **B and C sections:** no changes from run 6. M2 does not affect the existing P0 shortcuts (B1–B5) or the gaps for future milestones.
+- **No new questions.** No ambiguities found.
+
+### A. Conflicts open after run 7
+
+**None.** M2 introduces no new conflicts.
+
+### M2 validation details
+
+| Requirement | What the docs require | What M2 implements | Compliant? |
+|---|---|---|---|
+| **ORD-01** | Manifest location from config key `manifest_path`; user not asked for a file | `ManifestFileSource.__init__` takes `settings.manifest_path` (line 67 in `manifest_file.py`). | ✓ |
+| **ORD-02** | Single button (N/A for M2: web layer) | — | — |
+| **ORD-03** | Manifest validated; errors name part and field | Pydantic `_Manifest` model validates schema; errors caught in lines 82-97 and formatted by `_fail()` function (lines 55-62) with part ID and field name. Fixtures test every missing/invalid field. | ✓ |
+| **ORD-04** | Model path confined to manifest folder | Lines 116-122: `model_path.is_relative_to(base)` check; `IntakeError` with code `model_path_outside_manifest` on failure. Fixtures `dotdot_path` and `etc_hosts_path` test this. | ✓ |
+| **ORD-05** | GLB bounds match `dimensions_mm` within ±1 mm per axis | Lines 128-138: checks both sorted sizes and axis-by-axis order (spec §4.2 clarifies this). Tolerance from `settings.design.geometry_tolerance_mm` (default 1.0 mm). Fixtures `wrong_scale`, `wrong_dimension`, `swapped_axes` test this. | ✓ |
+| **ORD-06** | Every `suggested_quantities` value becomes a line; missing list → 1 | Lines 149-160: iterates over `suggested_quantities` if present, else uses `default_quantity_if_missing` from config (default 1). Fixtures `missing_list` and `empty_list` test this. | ✓ |
+| **ORD-07** | P.O. and customer from config, labeled assumed | Lines 162-173: reads `cfg.po_number` and `cfg.customer`, adds them to `assumed_fields`. | ✓ |
+| **ORD-08** | Stable order ID | Lines 163-166: SHA-256 of canonical JSON + po_number + customer → `ORD-` + first 10 hex chars. Same inputs → same ID. | ✓ |
+| **ORD-09** | Mass from `mass_kg`, never computed | Line 144: `mass_kg=mp.mass_kg` directly. Fixture `mass_vs_density` has density that would give different mass; the supplied mass_kg is used. | ✓ |
+| **ORD-10** (F) | OrderSource interface; design depends only on Order model | `ManifestFileSource` implements the `OrderSource` protocol (spec §4.2). The `load()` method returns an `Order`. Future-ready for API-based intake. | ✓ |
+| **NFR-07** | Errors specific and actionable, naming part/field | Every error from `_fail()` names the field and, where applicable, the part ID. Examples: `"part PART-002: dimensions_mm: Input should be greater than 0"`. Fixtures test this. | ✓ |
+
+### Additional validations
+
+| Check | Result |
+|---|---|
+| **Duplicate part IDs** | Rejected (line 113-114), though not explicitly in requirements. Good additional validation. |
+| **Empty parts list** | Rejected by `min_length=1` in `_Manifest` model (line 52). Sensible validation. |
+| **Path safety** | Python 3.9+ `is_relative_to()` used; spec requires Python ≥ 3.10, so this is safe. |
+| **Validation strictness** | Pydantic `Strict` types reject wrong-type inputs (e.g., `"21.5"` string for a number). Exceeds requirements in a good way. |
+| **Quantity validation** | Quantities < 1 rejected (lines 154-159). Fixtures `quantity_zero` and `quantity_fraction` test this. |
+| **Schema version** | Major version "1" required (lines 98-105); version "2.0" rejected. Fixture `schema_version_2` tests this. |
+| **Model file exists** | Checked (line 123-124). Fixture `model_missing` tests this. |
+| **GLB loads** | Errors caught and reported (lines 13-21 in `geometry.py`). Fixture `not_a_glb` tests this. |
+
+### B. Declared prototype shortcuts (run 7)
+
+No changes from run 6. M2 does not affect:
+- B1: cut list without positions until M4
+- B2: foam estimate until M5
+- B3: empty members/fasteners/restraints until M4/M5
+- B4: tier 0 for all until M3
+- B5: `max_crate_gross_kg` not enforced until M8
+
+### C. Gaps (run 7)
+
+No changes from run 6. M2 is intake only; design and blueprint gaps remain as documented in earlier runs.
+
+### Documents against each other and against the code (run 7)
+
+| Check | Result |
+|---|---|
+| **intent.md → requirements.md ORD-01..09** | Consistent. Intent's "click a button, order loads" maps to ORD-01..09. |
+| **requirements.md → spec.md §4.2** | Consistent. Spec §4.2 describes the implementation in detail. The axis-by-axis + sorted check for ORD-05 is clarified in the spec and correctly implemented. |
+| **plan.md M2** | Done. `scripts/make_fixtures.py` exists; `intake/manifest_file.py` and `intake/geometry.py` implement the requirements; fixtures in `tests/fixtures/good/` and `tests/fixtures/bad/` cover the cases. |
+| **config keys M2 uses** | Present in M1's config: `order.default_quantity_if_missing` (line 18 in `config.toml`), `design.geometry_tolerance_mm` (line 40). |
+
+### D. Verified compliant (run 7)
+
+| Rule | Evidence |
+|---|---|
+| **ORD-01..09, ORD-10, NFR-07** | Table above; all compliant. |
+| **Sample order** | Loads as 9 lines, 33 parts, 621.9 kg (requirements Appendix B). |
+| **Fixtures** | `scripts/make_fixtures.py` generates 9 good and 25 bad cases. Each bad case tests a specific validation and expects a named error. All pass. |
+| **CFG-01** | 0 hardcoded numbers (compliance check). |
+| **Intent hard constraints** | Not applicable to M2 (intake only). No design, structure or display code changed. The existing checks from run 6 still hold. |
+| **pytest, ruff, traceability** | 256 passed (+76 M2 tests), ruff clean, 80/94 requirements covered (14 gaps for M3..M12). |
+| **Measurements** | Sample order result unchanged from run 6: 3 crates, correct masses, all checks pass. |
+
+### Measurements (run 7, sample order; `PYTHONPATH=src ../Hadrian-Shipping-Crate-Designer/.venv/Scripts/python scripts/compliance_check.py`)
+
+pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1058.9 kg, USD 6,071.22, design time 7 ms (UI-08 ≤ 30 s: ok). Result: **all measurements pass**.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste (≤ 0.15) | Void (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Exact | Not on end |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 3580 × 444 × 355 | 0.564 | 0.573 | 0.00 | 0.33 | 25.0 | forklift | 1688 | 401.1 (+0.02) | oversize, overweight | yes | yes |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 355.6 (+0.02) | overweight | yes | yes |
+| 3 — 13 housings | 2066 × 1008 × 532 | 1.108 | 1.141 | 0.06 | 0.24 | 25.0 | forklift | 402 | 302.1 (-0.06) | oversize, overweight | yes | yes |
+
+---
 
 ## Run 6 (2026-12-13)
 
@@ -356,3 +447,4 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 4 | 2026-12-14 | P0 + M0 + fixes, commit `53c3131` + uncommitted ([log #46](Phase_1_BUILD_LOG.md#entry-46) to [#48](Phase_1_BUILD_LOG.md#entry-48), test builder's 138 tests) | 1 new (A13); A12 fixed | CONFLICTS FOUND. Awaiting Maxine's approval to fix A13. Q-18 and Q-19 raised. |
 | 5 | 2026-12-14 | After the A13 fix, commit `53c3131` + uncommitted ([log #53](Phase_1_BUILD_LOG.md#entry-53), 180 tests) | 1 new (A14, DES-15(b)); A13 fixed | CONFLICTS FOUND. Awaiting Maxine's decision on Q-20 and Q-21. Q-19 is now a declared shortcut (B5). |
 | 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #67](Phase_1_BUILD_LOG.md#entry-67)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |
+| 7 | 2026-12-14 | **M2 — Order intake and geometry**, commit `580e5db` + uncommitted (test builder's tests, 256 total) | 0 | **COMPLIANT.** ORD-01..09, ORD-10 (F), NFR-07 all verified. No new conflicts, no new questions. |

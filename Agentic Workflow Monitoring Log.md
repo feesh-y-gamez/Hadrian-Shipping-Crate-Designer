@@ -240,6 +240,19 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 5. **Pre-push suite** (`compliance_check.py`): 297 passed, ruff clean, all measurements pass; reported as `pre-push-suite`.
 6. **Committed and pushed** `integrate-workflow-monitoring`: the wrapper, the step-branch script, the monitor config, CLAUDE.md, the agent files, README, HANDOFF.md, the tests and reports, the compliance runs 7–10, the pin at `3e62455`, and this log. The commit message names no `phase1#` step (F-42). The PR is for Maxine to open (no GitHub login for `gh` here).
 
+<a id="entry-94"></a>
+## #94 — Where this session runs · 2026-12-14 · ☐
+
+> this is claude code running here on my PC what are you asking ?
+
+**Steps**
+1. Checked where the tools run: Linux host `vm`, folder `/home/claude/hadrian-shipping-crate-designer` (Claude's cloud workspace); the only linked computer is the Mac.
+2. Answered: nothing needs an answer except the two merges; explained that the session's window is on the PC but its tools run in the cloud; gave a one-line check (`git -C X:\… branch`); local = a new `claude` session in PowerShell, HANDOFF.md §00; or keep working here with timings on the test monitor.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #95).
+
+**Response:** no question pending; explained cloud vs local and how to check.
+
 # Part 2 — The chat, word for word
 
 ---
@@ -513,3 +526,15 @@ Got it, the PC. One thing that explains the confusion: you're typing on your PC,
 
 **Claude:**
 Got it, the PC. You're typing on your PC, but this session doesn't run on it: I run in Anthropic's cloud workspace, linked only to your Mac, and nothing I've run touched your PC. To build on the PC, start Claude Code on the PC itself: PowerShell in the project folder, `claude`. The monitor integration is finished and pushed: all three checks pass (test validator PASS with no gaps, 10 of 10 mutations caught; requirements check compliant; 297 tests and every measurement pass). Branch `integrate-workflow-monitoring` is on GitHub at `f27b9ad`. For you: (1) merge PR #5 (`fix/a14-waste-ratio`) first, because this branch is built on it; (2) open the PR at https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/compare/main...integrate-workflow-monitoring and merge it; (3) on the PC, follow HANDOFF.md §00, then `claude` and "Read HANDOFF.md and continue"; it starts M1 with `new_step_branch.py`.
+
+---
+
+## 2026-12-14 · Entry #94 — where this session runs
+
+**Maxine:**
+> this is claude code running here on my PC what are you asking ?
+
+**What was run:** `uname -a`, `hostname`, `pwd`: Linux, host `vm`, `/home/claude/hadrian-shipping-crate-designer`.
+
+**Claude:**
+I'm not asking you anything that needs an answer. Sorry, that came out confusing. You only need to do two things on GitHub: merge PR #5, then open and merge the PR for `integrate-workflow-monitoring`. The other point is just how things are wired, and it matters for the dashboard. The window you're typing in is on your PC, but the tools I run on are not: my commands run in a Linux machine named `vm`, in the folder `/home/claude/hadrian-shipping-crate-designer`, and the only computer this chat can reach is your Mac (ganymede). That usually means the session was started as a cloud or remote session. Its window can be on your PC while the work happens in the cloud. Quick check, if you like: in PowerShell on the PC, run `git -C X:\Development\python\Hadrian-Shipping-Crate-Designer branch`. If `integrate-workflow-monitoring` isn't listed, nothing from this chat has reached your PC, which confirms it. Why it matters: the dashboard on your PC only sees work done on your PC. To get that, start a new Claude Code session that runs locally, by typing `claude` in PowerShell in the project folder, and follow HANDOFF.md §00. If you're happy to keep working here instead, we can: everything still gets built, tested and pushed, only the stage timings land on my test monitor rather than your dashboard.

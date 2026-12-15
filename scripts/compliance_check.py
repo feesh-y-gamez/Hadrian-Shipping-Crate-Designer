@@ -107,15 +107,22 @@ def main() -> int:
             and all(p.size[2] < max(p.size) or min(p.size) == max(p.size) for p in c.placements)
         )
         void = 1 - sum(math.prod(p.size) for p in c.placements) / (L * W * H)
-        # Q-22: waste beyond padding = empty grid slots / interior before lengthening.
-        slots = len({round(p.x, 3) for p in c.placements}) * len(
-            {round(p.y, 3) for p in c.placements}
-        )
-        waste = (
-            (slots - len(c.placements))
-            * math.prod(c.placements[0].size)
-            / ((L - c.lengthened_mm) * W * H)
-        )
+        # Q-22: waste beyond padding / interior before lengthening, per tier from the
+        # placements: the tier's floor extent (boxes grown by the blocking gap) minus the
+        # grown boxes, in box-area terms, times the tier height, plus the space above boxes
+        # lower than the tier. For a grid of equal boxes: the empty slots x box volume.
+        g = s.lumber(s.structure.blocking_item).thickness_mm if c.placements[0].blocked else 0
+        waste_mm3 = 0.0
+        for tier in sorted({p.tier for p in c.placements}):
+            ps = [p for p in c.placements if p.tier == tier]
+            ex = max(p.x + p.size[0] for p in ps) - min(p.x for p in ps) + g
+            ey = max(p.y + p.size[1] for p in ps) - min(p.y for p in ps) + g
+            th = max(p.size[2] for p in ps)
+            grown = sum((p.size[0] + g) * (p.size[1] + g) for p in ps)
+            area = sum(p.size[0] * p.size[1] for p in ps)
+            waste_mm3 += (ex * ey - grown) * area / grown * th
+            waste_mm3 += sum(p.size[0] * p.size[1] * (th - p.size[2]) for p in ps)
+        waste = waste_mm3 / ((L - c.lengthened_mm) * W * H)
         room = min(
             min(p.x for p in c.placements),
             min(p.y for p in c.placements),

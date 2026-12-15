@@ -1,7 +1,8 @@
 """design_order(order, settings) -> Design.
 
+M3: each crate's layout is the cheapest of the packer's candidates (tiers, MaxRects).
 PROTOTYPE: one crate per part ID (M8 replaces this with the cost-based splitter),
-one tier per crate, foam as an estimated volume (M5 adds the real foam cut list).
+foam as an estimated volume (M5 adds the real foam cut list).
 """
 
 from __future__ import annotations
@@ -16,11 +17,10 @@ from ..model.order import Order
 from . import structure
 from .orient import orientation_of
 from .packaging import pack_part
-from .packer import Grid, best_grid
+from .packer import Item, Layout, candidates
 
 PROTOTYPE_NOTES = [
     "PROTOTYPE: one crate per part ID; the cost-based split comes in M8.",
-    "PROTOTYPE: one tier per crate (no intermediate decks); tiers come in M3.",
     "PROTOTYPE: foam is an estimated volume, not a cut list; the cut list comes in M5.",
     "PROTOTYPE: no strength check and no independent checker yet (M4, M7).",
     "PROTOTYPE: simplified design data: no member positions, fastener schedule or "
@@ -34,7 +34,7 @@ def _crate(
     crate_no: int,
     label: str,
     unit: PackedUnit,
-    grid: Grid,
+    grid: Layout,
     placements: list[Placement],
     heavy: bool,
     forklift: bool,
@@ -57,11 +57,9 @@ def _crate(
         placements = [pl.model_copy(update={"x": pl.x + extra / 2}) for pl in placements]
     lumber_kg = structure.lumber_mass_kg(pieces, settings)
     lumber_m3 = structure.piece_volume_m3(pieces)
-    ux, uy, uz = grid.unit
     inside_m3 = grid.volume_mm3 / 1e9
-    taken_m3 = n * ux * uy * uz / 1e9 + structure.piece_volume_m3(
-        pieces, {"floor_bearer", "blocking"}
-    )
+    boxes_m3 = sum(pl.size[0] * pl.size[1] * pl.size[2] for pl in placements) / 1e9
+    taken_m3 = boxes_m3 + structure.piece_volume_m3(pieces, {"floor_bearer", "blocking", "support"})
     foam_m3 = max(inside_m3 - taken_m3, 0.0)
     ol, ow, oh = (x / 1000 for x in outer)
     fastener_kg = 2 * (ol * ow + ol * oh + ow * oh) * d.fastener_mass_kg_per_crate_m2
@@ -107,47 +105,49 @@ def design_order(order: Order, settings: Settings) -> Design:
         gap = settings.lumber(st.blocking_item).thickness_mm if heavy else 0.0
         wall = p.foam_min_wall_mm
 
-        # DES-08/09: decide the lift from the finished crate's gross weight.
-        chosen = None
-        for forklift in (False, True):
-            base_h = settings.lumber(st.bearer_item).thickness_mm
-            grid = best_grid(
-                n, unit.outer, wall, gap, base_h, settings.design.max_waste_ratio, part_id=part_id
-            )
-            placements, instance = [], 0
-            ux, uy, _ = grid.unit
-            turn = orientation_of(unit.outer, grid.unit)
-            for ln in lines:
-                for _ in range(ln.quantity):
-                    i, j = instance % grid.nx, instance // grid.nx
-                    instance += 1
-                    placements.append(
-                        Placement(
-                            part_id=part_id,
-                            instance_no=instance,
-                            line_no=ln.line_no,
-                            orientation=turn,
-                            size=grid.unit,
-                            x=wall + i * (ux + gap),
-                            y=wall + j * (uy + gap),
-                            z=base_h,
-                            tier=0,  # PROTOTYPE: one tier per crate until M3
-                            blocked=heavy,
-                        )
-                    )
-            crate = _crate(
-                len(crates) + 1,
-                f"{n} × {part.name} ({part_id})",
-                unit,
-                grid,
-                placements,
-                heavy,
-                forklift,
-                settings,
-            )
-            chosen = crate
-            if not forklift and crate.gross_kg <= settings.design.person_lift_max_kg:
-                break
+        base_h = settings.lumber(st.bearer_item).thickness_mm
+        # an upper tier stands on bearers on an intermediate deck (DES-06)
+        tier_step = settings.lumber(st.deck_item).thickness_mm + base_h
+        keys = [(part_id, ln.line_no, k) for ln in lines for k in range(ln.quantity)]
+        items = [Item(outer=unit.outer, mass_kg=unit.mass_kg, key=key) for key in keys]
+        layouts = candidates(items, wall, gap, base_h, tier_step, settings.design.max_waste_ratio)
+        # Spec §4.3 step 5: score each layout by the finished crate's cost. Not-on-end
+        # layouts first (DES-05b), then the lowest cost, the smaller interior, the fixed order.
+        best = None
+        for index, layout in enumerate(layouts):
+            placements = [
+                Placement(
+                    part_id=part_id,
+                    instance_no=no,
+                    line_no=keys[slot.index][1],
+                    orientation=orientation_of(unit.outer, slot.size),
+                    size=slot.size,
+                    x=slot.x,
+                    y=slot.y,
+                    z=slot.z,
+                    tier=slot.tier,
+                    blocked=heavy,
+                )
+                for no, slot in enumerate(layout.slots, 1)
+            ]
+            # DES-08/09: decide the lift from the finished crate's gross weight.
+            for forklift in (False, True):
+                crate = _crate(
+                    len(crates) + 1,
+                    f"{n} × {part.name} ({part_id})",
+                    unit,
+                    layout,
+                    placements,
+                    heavy,
+                    forklift,
+                    settings,
+                )
+                if forklift or crate.gross_kg <= settings.design.person_lift_max_kg:
+                    break
+            score = (layout.on_end, crate.cost.total, layout.volume_mm3, index)
+            if best is None or score < best[0]:
+                best = (score, crate)
+        chosen = best[1]
         crates.append(chosen)
     split = SplitOption(  # PROTOTYPE: the only split until M8 (SPL-06 alternatives)
         description="One crate per part ID",

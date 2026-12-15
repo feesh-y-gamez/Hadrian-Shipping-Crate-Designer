@@ -83,7 +83,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** every unit face has a gap of ≤ 3 mm to a unit, member or foam block; same input gives the same blocks.
 **Requirements:** DES-07 (gaps), DES-18.
 
-## M6 — Cost ☑
+## M6 — Cost ☑ *(validated in run 12, 2026-12-15)*
 
 - `cost/calculator.py`: material, fastener allowance, labor, freight (dimensional weight), packaging, oversize and overweight surcharges, all in `Decimal`.
 

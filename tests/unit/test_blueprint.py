@@ -162,3 +162,23 @@ def test_blocking_step_only_for_heavy_crates(built):
     _, design, html = built
     assert html.count("Screw the blocking (K)") == 1  # only B-2 (22 kg > 15 kg)
     assert "PROTOTYPE" in html
+
+
+@pytest.mark.req("BLP-05")
+def test_blueprint_shows_waste_ratio_line(settings_default):
+    """The blueprint displays 'Waste beyond padding: N% (limit M%)' in the inside-size row."""
+    from crate_designer.blueprint.renderer import render
+    from crate_designer.design.designer import design_order
+    from tests.unit.helpers import order_in_code
+
+    # Create an order with a grid that has some waste (5 boxes)
+    order = order_in_code(("P1", 2.0, (100.0, 80.0, 60.0), 5))
+    design = design_order(order, settings_default)
+    html = render(design, order, settings_default)
+
+    # Check that the waste line is in the blueprint
+    assert "Waste beyond padding:" in html, "Waste ratio line missing from blueprint"
+    # The format is "N% (limit M%)" where M is the config value (15% default)
+    assert "(limit 15%)" in html or "(limit  15%)" in html, "Limit not shown in blueprint"
+    # The actual waste percentage should be shown
+    assert "%" in html

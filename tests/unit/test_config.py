@@ -177,3 +177,32 @@ def test_max_crate_gross_false_is_not_treated_as_zero(tmp_path):
     """A boolean must not slip through the 0 -> None rule."""
     with pytest.raises(ConfigError):
         _cap(tmp_path, "false")
+
+
+@pytest.mark.req("CFG-03")
+def test_max_waste_ratio_validation(tmp_path):
+    """max_waste_ratio validation: accepts 0, rejects negative, rejects 1, rejects >1.
+
+    Cases: 1=accepts 0, 2=rejects negative, 3=rejects 1, 4=rejects >1.
+    """
+    from crate_designer.errors import ConfigError
+    from tests.unit.helpers import settings_with
+
+    # Case 1: accepts 0
+    s = settings_with(tmp_path, ("max_waste_ratio = 0.15", "max_waste_ratio = 0.0"))
+    assert s.design.max_waste_ratio == 0.0
+
+    # Case 2: rejects negative
+    with pytest.raises(ConfigError) as info:
+        settings_with(tmp_path, ("max_waste_ratio = 0.15", "max_waste_ratio = -0.1"))
+    assert "design.max_waste_ratio" in info.value.message or "max_waste_ratio" in info.value.message
+
+    # Case 3: rejects 1 (Field constraint: ge=0, lt=1)
+    with pytest.raises(ConfigError) as info:
+        settings_with(tmp_path, ("max_waste_ratio = 0.15", "max_waste_ratio = 1.0"))
+    assert "design.max_waste_ratio" in info.value.message or "max_waste_ratio" in info.value.message
+
+    # Case 4: rejects >1
+    with pytest.raises(ConfigError) as info:
+        settings_with(tmp_path, ("max_waste_ratio = 0.15", "max_waste_ratio = 1.5"))
+    assert "design.max_waste_ratio" in info.value.message or "max_waste_ratio" in info.value.message

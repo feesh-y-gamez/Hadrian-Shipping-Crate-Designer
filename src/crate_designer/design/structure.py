@@ -1,4 +1,5 @@
-"""Builds the crate around a packed grid: base, floor, bearers, walls, lid, blocking.
+"""Builds the crate around a packed layout: base, floor, bearers, intermediate decks,
+walls, lid, blocking.
 
 Every member choice and layout rule comes from the `[structure]` config section (CFG-01).
 PROTOTYPE: no strength check yet (M4 adds DES-10).
@@ -10,7 +11,7 @@ import math
 
 from ..config import Settings
 from ..model.design import CutPiece
-from .packer import Grid
+from .packer import Layout
 
 
 class Builder:
@@ -73,7 +74,7 @@ def base_height(settings: Settings, forklift: bool) -> float:
 
 
 def build(
-    grid: Grid, heavy: bool, forklift: bool, settings: Settings
+    grid: Layout, heavy: bool, forklift: bool, settings: Settings
 ) -> tuple[list[CutPiece], tuple[float, float, float], str]:
     """Returns (cut list, outer size, lift description)."""
     st = settings.structure
@@ -109,7 +110,14 @@ def build(
 
     # Floor deck + support bearers under every row of boxes (DES-06)
     b.add("D", "floor_deck", st.deck_item, out_l, out_w)
-    b.add("B", "floor_bearer", st.bearer_item, L, qty=st.bearers_per_row * grid.ny)
+    b.add("B", "floor_bearer", st.bearer_item, L, qty=st.bearers_per_row * grid.tiers[0].rows)
+
+    # DES-06: each higher tier stands on bearers on an intermediate deck, laid on the
+    # tallest box of the tier below and carried by cleats on the side walls.
+    for tier in grid.tiers[1:]:
+        b.add("I", "support", st.deck_item, L, W)
+        b.add("B", "floor_bearer", st.bearer_item, L, qty=st.bearers_per_row * tier.rows)
+        b.add("C", "support", st.cleat_item, L, qty=2)
 
     # Walls: 2 sides, 2 ends, with cleats
     b.add("W", "wall_panel", st.panel_item, side_len, H, qty=2)
@@ -124,12 +132,15 @@ def build(
     _cleats(b, "lid_cleat", out_l, out_w, 1)
 
     # DES-07: blocking on all four sides of every heavy box, hold-downs across the top
+    # (per tier; hold-downs across the top tier only, the decks hold the lower tiers)
     if heavy:
-        ux, uy, _ = grid.unit
-        group_l = grid.nx * ux + (grid.nx - 1) * grid.gap
-        b.add("K", "blocking", st.blocking_item, group_l + 2 * grid.gap, qty=grid.ny + 1)
-        b.add("K", "blocking", st.blocking_item, uy, qty=(grid.nx + 1) * grid.ny)
-        b.add("K", "hold_down", st.hold_down_item, W, qty=grid.nx)
+        for k, tier in enumerate(grid.tiers):
+            slots = [s for s in grid.slots if s.tier == k]
+            uy = max(s.size[1] for s in slots)
+            group_l = max(s.x + s.size[0] for s in slots) - min(s.x for s in slots)
+            b.add("K", "blocking", st.blocking_item, group_l + 2 * grid.gap, qty=tier.rows + 1)
+            b.add("K", "blocking", st.blocking_item, uy, qty=(tier.cols + 1) * tier.rows)
+        b.add("K", "hold_down", st.hold_down_item, W, qty=grid.tiers[-1].cols)
 
     out_h = (
         base_height(settings, forklift)

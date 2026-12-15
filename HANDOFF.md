@@ -86,7 +86,7 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 **Logging (append only, never delete or rewrite):** one entry per prompt in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) (prompt verbatim, steps matching the task list, files changed, response); questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #80. Next question: Q-24.** (Mac logs #55–#63 come first; the PC entries that clashed were renumbered #64–#70 in log #71, Q-23.)
+**Next log entry: #82. Next question: Q-24.** (#80 re-logs the desktop-app chat messages first written as #64–#69 on `docs/sync-logs-64`, which is superseded.)
 
 ## 5. What's next, in order
 

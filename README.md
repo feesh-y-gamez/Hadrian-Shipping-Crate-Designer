@@ -25,6 +25,11 @@
   git clone https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer.git
   ```
 - **Branches:** `main` is protected by convention: every change comes in on its own branch and pull request (see [CLAUDE.md](CLAUDE.md), "one plan step = one branch = one PR").
+- **Workflow monitor (private submodule):** `monitor/` is [rockfish-devs/agentic-dev-monitor](https://github.com/rockfish-devs/agentic-dev-monitor), the dashboard and API that the agentic workflow reports to. That repository is **private**: a plain clone of this repository works for everyone and leaves `monitor/` empty, and only people with access to the monitor can fill it in:
+  ```
+  git submodule update --init monitor
+  ```
+  The app and its tests do not need it.
 
 ## Run it
 
@@ -89,6 +94,7 @@ config/               crate_config.toml
 Sample Parts/         the sample order: parts.json + GLB models
 scripts/              compliance check, traceability report, transcript export
 presentation/         the status presentation (start here)
+monitor/              agentic-dev-monitor, a private git submodule (see Repository)
 .claude/              skills and agent definitions for the agentic workflow
 blueprints/, reports/, logs/   generated output (not in git)
 maxine_rosa_Builder_part1/     an old snapshot, kept as is

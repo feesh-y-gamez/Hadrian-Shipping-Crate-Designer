@@ -936,3 +936,65 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
 
 **Response:** committed, pushed and updated PR #5; merging is up to Maxine.
+
+<a id="entry-80"></a>
+## #80 — Messages from the Mac / desktop-app chat after #63 (first logged as #64–#69 on `docs/sync-logs-64`) · 2026-12-14 · ☐
+
+> STOp
+
+> ok why did you reference CRPG engine
+
+> ok so i requested in from the wrong chat but its here in hadrian folder, were they pushed ?
+
+> PUSH
+
+> confirm
+
+> status
+
+> whats next up in our plan ? is there a way in github to mark or label the build where it is ? I want that to be factory build phase.
+
+> why cant you push
+
+> done
+
+> i think i did it can you check ?
+
+> ok we are holding for now because I have another task nearly ready for you. We will be integrating a monitoring dashboard and API into our agentic workflows.
+
+> mac is not building anything this agent is ahead of mac. mac is now behind
+
+> ya log those messages.
+
+**Steps**
+1. **Correction of numbering.** These messages were first logged as #64–#69 on the branch `docs/sync-logs-64` (`34479df`). The PC session had already used #64–#79 on `fix/a14-waste-ratio`, so they are logged again here as one entry with the next free number. `docs/sync-logs-64` is superseded and can be closed without merging (its other content, the Mac commits #55–#63, is already in `fix/a14-waste-ratio`).
+2. Stopped on request; explained that the crpg-engine mention came from step 1 of the presentation request entry.
+3. Push of `bf09c53`…`eff1b85` refused from the desktop app's shell (clone and fetch only); Maxine pushed; confirmed `feat/m0-skeleton` = `eff1b85`.
+4. Status: PR #4 merged into `main` at `a304d54`, so the 4 later commits were not in `main` (they reach it with PR #5).
+5. Next in plan.md: M1. Proposed tag `factory-build-phase` + release. Maxine installed the Claude GitHub App: branch pushes now work from the cloud workspace; tag pushes are refused (403) and `gh` has no login there, so tags and releases are Maxine's. Confirmed on GitHub: tag `factory-build-phase` → `67dead2` and release "Factory build phase".
+6. On hold for the monitoring integration. Work continues from Claude's clone of the GitHub repo; the Mac folder is behind and not used.
+
+**Files changed:** `Phase_1_BUILD_LOG.md` (this branch).
+
+**Response:** as each step above; the full text is in the desktop-app chat, which has no `conversation_log/`.
+
+<a id="entry-81"></a>
+## #81 — Add the agentic-dev-monitor as a private submodule; branch for the integration · 2026-12-14 · ☐
+
+> Ok Claudette, the monitoring app is ready to integrate. you can find it here: https://github.com/rockfish-devs/agentic-dev-monitor.git
+>
+> add it as a submodule to this application. confirm tho since its private that anyone cloning the hadrian application ( since its public ) can't clone the monitor too.
+
+> its done. Create a branch for this work of our Shipping App Repo, call it "integrate workflow monitoring" you will find a document that describes the integration, docs/INTEGRATION.md
+
+**Steps**
+1. **Privacy check.** From a machine with no GitHub login: Hadrian answers (`git ls-remote` works, public); `agentic-dev-monitor` asks for a username and refuses (private). A Hadrian clone gets the app; `monitor/` stays empty, and `git submodule update` / `--recurse-submodules` fails for it with an auth error. Public metadata only: the monitor's URL in `.gitmodules` and the pinned commit id.
+2. **Access.** Maxine installed the Claude GitHub App on `rockfish-devs`; Claude can read the monitor repo.
+3. **Branch.** `integrate-workflow-monitoring` (git names can't hold spaces), from `fix/a14-waste-ratio` (PR #5), the newest work: it has the A14 fix, the Mac commits and logs up to #79.
+4. **Submodule.** `git submodule add https://github.com/rockfish-devs/agentic-dev-monitor.git monitor`, pinned at `033f940`. `pyproject.toml`: ruff excludes `monitor/` (pytest already collects only `tests/`). README: the submodule, its privacy, `git submodule update --init monitor`. Checked: 197 passed, ruff clean, all measurements pass.
+5. **Work item.** This branch's first own commit carries the trailer `Work-Item: dd591d3d2788d7800e44134cf953a364` (INTEGRATION.md §3), the id the monitor uses for this branch.
+6. **Read `monitor/docs/INTEGRATION.md`.** Integration plan proposed to Maxine (not built yet).
+
+**Files changed:** `.gitmodules`, `monitor` (submodule), `pyproject.toml`, `README.md`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`.
+
+**Response:** submodule added and privacy confirmed; proposed the integration plan and asked how to proceed.

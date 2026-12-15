@@ -445,6 +445,33 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 
 **Response:** branch pushed, not merged; the PC is on `main`. `main` has no monitoring scripts, so work started from `main` isn't measured.
 
+> **From the other chat (merged in #108, Q-25):** the two entries below were written at the same time in the other chat (the Windows-support brief), as #101 and #102 in `phase1-continued-with-monitoring-log.md` (commits `915d153`, `8175153`). They are copied here word for word; only their anchors are `entry-chat-101`/`entry-chat-102`, so they don't clash with this log's #101/#102. Their numbers wait for Q-25.
+
+<a id="entry-chat-101"></a>
+## #101 — A separate chat for Windows support in the monitor · 2026-12-14 · ☐
+
+> can you start a separate chat ( to not clog up this work where we can enable windows support for the monitor ? )
+
+**Steps**
+1. Claude can't open a new chat itself; wrote a paste-ready brief for a new chat: the monitor repo and access, how Hadrian uses it (pin `3e62455`, server started directly on Windows), the Windows problems (sampler macOS-only; `os.kill(pid, 0)` in ctl.py), the monitor's rules (no dependencies, doc examples tested), and the ask (propose first, branch `windows-support` in the monitor repo with tests, no merge to main, a note for the author, Hadrian untouched). The brief is in part 2 below.
+2. Hadrian is unchanged by that work; its pin moves only when Maxine says so, in this chat.
+
+**Files changed:** `phase1-continued-with-monitoring-log.md`, `HANDOFF.md` (next entry #102).
+
+**Response:** gave the brief to paste into a new chat; this chat stays on phase 1.
+
+<a id="entry-chat-102"></a>
+## #102 — Which folder to give the Windows-support chat · 2026-12-14 · ☐
+
+> should i add the whole hadrian shippping container folder or just the monitor to that chat ?just to fix the windows sampling
+
+**Steps**
+1. Answered: neither at first. Hadrian's `monitor/` is a submodule whose git data is in Hadrian's `.git`, so sharing it alone breaks commits there and edits would show as changes in Hadrian. The new chat can clone the monitor from GitHub in its own workspace and push a branch. Real Windows testing needs Maxine's PC: a separate clone at `X:\Development\python\agentic-dev-monitor`, shared with that chat only if wanted.
+
+**Files changed:** `phase1-continued-with-monitoring-log.md`, `HANDOFF.md` (next entry #103).
+
+**Response:** no folder at first; for the Windows check, a separate clone of the monitor outside Hadrian.
+
 # Part 2 — The chat, word for word
 
 ---
@@ -885,3 +912,40 @@ Because the sampler is written for macOS, so on Windows it can't take a single r
 **What was run:** commit in `monitor/` on a local branch; commit, merge of `origin/integrate-workflow-monitoring`, push; `git switch main`, `git pull`.
 
 **Claude:** see `conversation_log/` for the full reply.
+
+---
+
+> **From the other chat (merged in #108, Q-25):** its chat records for its #101 and #102, word for word.
+
+## 2026-12-14 · Entry #101 — a separate chat for Windows support
+
+**Maxine:**
+> can you start a separate chat ( to not clog up this work where we can enable windows support for the monitor ? )
+
+**Claude:**
+I can't open a new chat window myself, but I can make it a one-step paste for you. Start a new chat (the + New chat button in the Claude app), make sure it's linked to your PC, and paste this brief:
+
+> Task: add Windows support to the agentic-dev-monitor (github.com/rockfish-devs/agentic-dev-monitor, private; I have access, and the Claude GitHub App is installed on rockfish-devs).
+>
+> Context:
+> - I use the monitor in my app Hadrian Shipping Crate Designer (github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer), as the submodule `monitor/`, pinned at 3e62455. On my Windows PC (project at X:\Development\python\Hadrian-Shipping-Crate-Designer) the server runs fine when started directly: `$env:PYTHONPATH = "monitor\src"; python -m agentic_dev_monitor.server --config config\monitor.json`. The workflow panels work; the machine panels stay empty.
+> - Problems found on Windows:
+>   1. The sampler (src/agentic_dev_monitor/sampler/sampler.py, attribution.py) is macOS-only: `os.getloadavg()` doesn't exist on Windows (first sample fails); `df -k`, `iostat`, `ps -axww` are Unix commands; `memory_pressure` is macOS-only.
+>   2. `bin/start` / ctl.py: the "already running" check `os.kill(pid, 0)` terminates the process on Windows instead of testing it; `start_new_session=True` is POSIX-only.
+> - The monitor's own rules: standard library only (no dependencies), every doc example is run by tests/test_guide_examples.py, the author reviews changes ("send me anything that doesn't work and I'll turn it into a fix").
+>
+> What I want:
+> 1. Read the monitor's README, docs/ARCHITECTURE.md and docs/INTEGRATION.md first, and any CLAUDE.md/AGENTS.md in it.
+> 2. Propose how to make the sampler and bin/start/stop work on Windows (and stay working on macOS/Linux): e.g. Windows equivalents via ctypes/WMI/`wmic`/`typeperf`, or psutil if the author accepts a dependency. Ask me before choosing, since it touches the "no dependencies" rule.
+> 3. Do the work on a branch in the monitor repo (e.g. `windows-support`), with tests, and push the branch; don't merge to main (the author reviews). Write a short note I can send the author.
+> 4. Don't change the Hadrian repo; when it's done, tell me the commit, and I'll move Hadrian's pin in my main chat.
+
+It asks the new chat to propose an approach before changing anything, because the monitor has a "no dependencies" rule and psutil would break it. It also asks it to work on a branch and leave merging to the author. When it's done, tell me here and I'll move Hadrian's pin to that version as a small step of its own. This chat stays on phase 1: next is merging the two PRs, then M1 on the PC.
+
+## 2026-12-14 · Entry #102 — which folder for the new chat
+
+**Maxine:**
+> should i add the whole hadrian shippping container folder or just the monitor to that chat ?just to fix the windows sampling
+
+**Claude:**
+Neither, at first. And not the `monitor` folder inside Hadrian, for two reasons. (1) Inside Hadrian, `monitor` is a submodule, and its git data lives in Hadrian's own `.git` folder. Shared on its own, the new chat couldn't commit or push from it, and any edits there would show up as changes in Hadrian, which is the clutter you want to avoid. (2) The new chat doesn't need your files to write the fix: it can clone the monitor repo from GitHub into its own workspace, change it there and push a branch, just as I did for Hadrian. What it can't do is test on real Windows: like me, its commands run on Linux, even with a folder from your PC shared. So the only Windows-specific part is the final check, which you run on the PC. For that, the clean way is a separate copy of the monitor, outside Hadrian. In PowerShell: `cd X:\Development\python`, `git clone https://github.com/rockfish-devs/agentic-dev-monitor.git`, then switch it to the fix branch when it's ready. If you want the new chat to see that copy, share `X:\Development\python\agentic-dev-monitor` with it, not the Hadrian folder. So: start the new chat with the brief and no folder; it will ask you to run the Windows check when it gets there.

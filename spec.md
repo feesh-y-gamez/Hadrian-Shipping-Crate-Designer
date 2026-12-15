@@ -129,8 +129,8 @@ CrateDesign     crate_no, contents (display text), interior (l,w,h), outer (l,w,
                 lengthened_mm (DES-05b/Q-18: end-foam length added so the crate is not on end; log #53)
                 strength_checks[] (StrengthCheck, M4); cut_list[] (CutPiece: label(s), role, catalog_item, length,
                 width, thickness, qty) = identical members grouped, so it always matches members[] (BLP-06, M4)
-                PROTOTYPE until the milestone that fills them (plan.md P0 table): foam_volume_m3 and
-                foam_blocks_est until foam_blocks[] in M5; a restraint held by foam says "foam" until M5
+                foam_blocks[] (FoamBlock, M5) and foam_volume_m3 = the total cut volume of the blocks (DES-18,
+                BLP-06); a restraint held by foam names the foam block (M5)
 CrateCost       material, fastener_allowance, labor, packaging, freight, oversize, overweight, total   (Decimal)
 SplitOption     description, crate_count, total_cost, total_gross_kg
 Design          order_id, config_hash, crates[], costs[] (one per crate, from CrateDesign.cost), chosen_split,
@@ -162,7 +162,7 @@ Design          order_id, config_hash, crates[], costs[] (one per crate, from Cr
 | `fastener_mass_kg_per_crate_m2` | `0.15` | DES-11 |
 | `exhaustive_split_max_parts` | `8` | SPL-03 |
 | `[packaging]` group (wrap, box, foam keys) | see requirements Appendix A | DES-17, DES-18, CST-11 |
-| `[structure]` group: which catalog item each member uses (`skid_item`, `runner_item`, `deck_item`, `bearer_item`, `panel_item`, `cleat_item`, `handhold_item`, `blocking_item`, `hold_down_item`), `skid_count` (≥ 3), `bearers_per_row` (bearers under each unit), `cleat_spacing_mm`, `min_cleat_length_mm`, `handhold_length_mm`, `skid_support_span_mm` (DES-10, Q-28), and the foam block estimate until M5 (`foam_blocks_per_unit`, `foam_blocks_per_crate`) | see §7 | DES-01, DES-06…10, CFG-01 (added log #36) |
+| `[structure]` group: which catalog item each member uses (`skid_item`, `runner_item`, `deck_item`, `bearer_item`, `panel_item`, `cleat_item`, `handhold_item`, `blocking_item`, `hold_down_item`), `skid_count` (≥ 3), `bearers_per_row` (bearers under each unit), `cleat_spacing_mm`, `min_cleat_length_mm`, `handhold_length_mm`, `skid_support_span_mm` (DES-10, Q-28). (The P0 foam block estimate keys `foam_blocks_per_unit` and `foam_blocks_per_crate` were removed in M5.) | see §7 | DES-01, DES-06…10, CFG-01 (added log #36) |
 | `[fasteners]` group: `nail_size`, `screw_size`, `nail_spacing_mm`, `lid_screw_spacing_mm`, `screws_per_blocking`, `screws_per_hold_down`, `screws_per_handhold` | see §7 | DES-02, BLP-07 (M4) |
 | `lumber_catalog[]` | items below | DES-01, DES-10 |
 
@@ -215,6 +215,8 @@ All iteration is over **sorted** inputs (part ID, then line, then instance), and
 3. Merge the empty cells greedily into maximal rectangular blocks, extending along x, then y, then z, scanning in a fixed order. This gives the fewest reasonable blocks with no randomness.
 4. For each block, round each side up to `foam_cut_increment_mm` and add `foam_oversize_mm`. A block thinner than `foam_min_block_mm` is dropped only if every neighbouring unit face still meets `max_free_gap_mm` (DES-07).
 5. Label the blocks F1…Fn in scan order, and total their volume and mass (`foam_density_kg_m3`).
+
+Details (M5): the scan starts each block at the lowest free cell in (z, y, x) order. A thin block is "droppable" when, for every unit face it touches, its thickness across that face is at most `max_free_gap_mm` (so the face still meets DES-07 once it is gone); a thin block that touches no unit face is droppable. A block's volume is its **cut** volume (sides rounded up plus the oversize): that is the foam bought, so the cost (CST-11), the weight (DES-11) and the foam cut list (BLP-06) all use it. While the structure is still being strengthened (DES-10), the foam mass is taken from the free volume; the blocks are cut once the structure passes, and the strength checks are re-run with the real foam mass. The restraint table names, for a direction held by foam, the touching foam block with the largest contact area. Packing labour counts `foam_minutes_per_block` per block (CST-11).
 
 **Structure (`structure.py`)** turns an interior box and its placements into labeled, positioned `Member`s built from catalog items only (DES-01). Coordinates: the interior's min corner is (0, 0, 0), x along the length, y across, z up; the floor deck is below z = 0, the walls outside 0..L and 0..W, the lid above H. **Sheets** are cut into the fewest pieces no larger than the catalog sheet (`width_mm` × `max_length_mm`, either way round), and **boards** longer than `max_length_mm` into equal pieces (DES-01). The cut list is the members grouped by role, item and size (BLP-06).
 
@@ -487,8 +489,6 @@ handhold_length_mm = 300
 blocking_item = "1x4"
 hold_down_item = "1x4"              # laid flat in the foam room above the top tier (Q-27)
 skid_support_span_mm = 1220         # DES-10 skid span (Q-28)
-foam_blocks_per_unit = 4            # estimate until M5
-foam_blocks_per_crate = 6
 
 [packaging]                         # all placeholders
 wrap_layers = 2

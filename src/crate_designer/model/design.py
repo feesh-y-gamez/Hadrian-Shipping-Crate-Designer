@@ -201,8 +201,7 @@ class CrateDesign(_Frozen):
     lumber_mass_kg: float
     fastener_mass_kg: float
     packaging_mass_kg: float
-    foam_volume_m3: float  # PROTOTYPE estimate until M5
-    foam_blocks_est: int  # PROTOTYPE estimate until M5
+    foam_volume_m3: float  # total cut volume of foam_blocks (DES-18, BLP-06)
     parts_mass_kg: float
     gross_kg: float
     baseline_volume_m3: float  # DES-15(a) limit for this crate (log #37)

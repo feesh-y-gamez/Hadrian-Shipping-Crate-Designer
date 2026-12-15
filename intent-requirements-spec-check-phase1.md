@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 10 (M4 — Crate structure, strength and weight). Commit `f11a6ee` + uncommitted test files (278 tests). Step checked: M4 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 9 and older sections).
+**Latest run:** 2026-12-15, run 11 (M5 — Foam fill). Commit `652ba60` + uncommitted test files (284 tests). Step checked: M5 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 10 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 284 passed, ruff clean, traceability 84/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,122 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 11 (M5) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `652ba60` (branch `feat/m5-foam`, M5 worktree), + uncommitted test files (stages 3-4)  
+**Step checked:** M5 — Foam fill (stage 5 of the editor workflow)  
+**Against:** [intent.md](../Hadrian-Shipping-Crate-Designer/intent.md), [requirements.md](../Hadrian-Shipping-Crate-Designer/requirements.md) (P1 and F rows, focus: DES-07 gaps, DES-18 foam fill, BLP-06 foam volume consistency), [spec.md](../Hadrian-Shipping-Crate-Designer/spec.md) (focus: §3 FoamBlock/CrateDesign.foam_blocks, §4.1 removed foam estimate keys, §4.3 Foam section, §7 packaging foam keys), [plan.md](../Hadrian-Shipping-Crate-Designer/plan.md) P0 table Foam row and M5 "Done when".
+
+### Summary (run 11)
+
+- **0 conflicts.** M5 is COMPLIANT.
+- **Intent:** the eight hard constraints are **not broken**. Foam fills gaps (DES-18, now with real blocks replacing the estimate). No requirement is contradicted.
+- **Focus requirements:** DES-07 (every unit face has gap ≤ 3 mm to structure, foam or unit), DES-18 (foam blocks cut to size, rounded to 5 mm + 3 mm oversize, labeled F1…Fn), BLP-06 (foam volume = sum of block volumes), DES-14 (determinism). All verified compliant.
+- **Documents:** spec §3 already had `FoamBlock` and `CrateDesign.foam_blocks` (from run 10). spec §4.1 had the foam packaging keys; M5 removed the estimate keys `foam_blocks_per_unit` and `foam_blocks_per_crate` from the P0 structure group. spec §4.3 Foam section matches the code (grid decomposition, greedy merge, rounding, dropping thin blocks, labels). plan.md P0 table Foam row says "M5 (done)".
+- **Prototype shortcuts:** B1-B5 unchanged. B6 closed in M4. **B7 closed in M5:** `foam_blocks[]` now filled with labeled blocks F1…Fn. B8 (`alternatives[]`) remains for M8.
+- **All measurements pass:** pytest 284 passed, ruff clean, traceability 84/94 (+1 from run 10: DES-18 now tested), 0 hardcoded numbers, sample order 3 crates / 1069.8 kg / USD 6,210.58 / 183 ms (UI-08 ≤ 30 s: ok). Foam blocks: 105, 57, 10 per crate. Faces closed: yes for all 3 crates (every unit face within 3 mm of structure, foam or unit).
+- **Questions:** No new questions raised. Q-27, Q-28, Q-29 (from M4) remain open with defaults in use.
+
+### A. Conflicts (run 11)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 11)
+
+B1-B5 as in run 10, unchanged. B6 was closed in M4. **B7 is now closed in M5:**
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (Foam): ~~estimated volume, no cut list yet~~ **Closed in M5:** real foam blocks with labels F1…Fn, foam cut list on the blueprint.
+- B3 (Cost): the full formula, not yet checked against a hand calculation (M6 verifies).
+- B4 (Checker): not wired in (M7).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- B6 (closed in M4): `CrateDesign.members[]`, `fasteners[]`, `restraints[]` filled.
+- **B7 (closed in M5):** `CrateDesign.foam_blocks[]` filled with `FoamBlock` objects labeled F1…Fn.
+- B8: `Design.alternatives[]` empty until M8.
+- B9: `Placement.tier` is not 0 for all placements (M3 closed this).
+
+### C. Gaps (run 11)
+
+As in run 10, minus the one M5 closed. M5 closed:
+- DES-18 (foam fill): `design/foam.py` decomposes empty space into a grid, merges cells greedily into maximal blocks, rounds each side to `foam_cut_increment_mm` + `foam_oversize_mm`, drops thin blocks where DES-07 is still met, labels F1…Fn in scan order.
+- DES-07 (foam part): every unit face is within `max_free_gap_mm` of structure, foam block or unit. The compliance check measures this and reports "faces closed: yes".
+- BLP-05 (foam cut list): the blueprint has a foam cut list section with label, size, quantity and position for each block.
+- BLP-06 (foam volume consistency): `CrateDesign.foam_volume_m3` = sum of `block.volume_m3` for all foam blocks (each block's volume is its cut size l × w × h).
+- DES-14 (determinism, foam part): same input gives same blocks (tested by `test_m5_foam.py::test_merge` and `test_fill` determinism cases).
+
+Remaining gaps (M6-M12):
+- DES-12 (independent checker, M7) will re-verify DES-07 and DES-18
+- DES-13, DES-14 (designer, splitter determinism end-to-end), DES-16 (M8)
+- DES-15 (packer, still prototype: gaps checked by M3 tests; checker verification in M7)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- Storage, web, logging, e2e test (M10-M12)
+
+### Documents against each other and against the code (run 11)
+
+| Check | Result |
+|---|---|
+| intent, requirements, spec | Consistent. requirements.md unchanged (M5 implements existing requirements). spec §3 already had `FoamBlock` and `CrateDesign.foam_blocks` (run 10). spec §4.1 removed `foam_blocks_per_unit` and `foam_blocks_per_crate` from `[structure]`; foam packaging keys unchanged. spec §4.3 Foam section matches the code. |
+| plan.md P0 table | Foam row says "M5 (done)" in Replaced column. M5 heading is ☑. |
+| Config keys | `[packaging]`: foam_min_wall_mm, foam_min_block_mm, foam_cut_increment_mm, foam_oversize_mm, max_free_gap_mm, foam_only_max_kg, foam_minutes_per_block (all unchanged from run 10). `[structure]`: `foam_blocks_per_unit` and `foam_blocks_per_crate` removed (were P0 estimate keys). All match spec §4.1. |
+| DES-07 (gaps) | `foam.py` lines 72-86: `_droppable` checks that a thin block may be dropped only if every unit face it touches stays within `max_free_gap_mm` once it is gone. `fill` lines 135-136: a block thinner than `foam_min_block_mm` is dropped only if droppable. `compliance_check.py` `_faces_closed` function checks every unit face against structure, foam blocks and units within the gap; sample: "Faces closed: yes" for all 3 crates. |
+| DES-18 (foam fill) | `foam.py` lines 1-150: (1) `_solids` collects unit and member boxes, (2) `_grid` creates axis boundaries, (3) `_merge` greedily merges empty cells into maximal blocks in (z, y, x) scan order extending along x then y then z, (4) `_cut` rounds each side up to `foam_cut_increment_mm` and adds `foam_oversize_mm`, (5) `fill` returns `FoamBlock` objects labeled F1…Fn in order. `compliance_check.py` measurements table "Foam blocks, faces closed" column: 105, 57, 10 blocks per crate, faces closed yes. |
+| DES-14 (determinism) | `foam.py`: no randomness, sorted inputs (placements, members), fixed scan order (z, y, x), deterministic rounding. Tests: `test_merge` and `test_fill` determinism cases prove same input gives same blocks. |
+| BLP-06 (foam volume) | `designer.py` line 74: `foam_m3 = ... sum(b.volume_m3 for b in blocks)`. Each `FoamBlock.volume_m3 = l * w * h / 1e9` (line 147 in foam.py). `compliance_check.py` line 103: "Cut lists = volumes: yes" (foam volume = sum of block volumes). |
+| Spec §4.3 Foam | Steps 1-5 match the code: (1) collect boundaries → `_solids`, `_grid`; (2) mark empty cells → `_grid` + searchsorted in `fill`; (3) merge greedily → `_merge`; (4) round, oversize, drop thin → `_cut`, `_droppable`, `fill` lines 135-136; (5) label F1…Fn → `fill` line 141. |
+| Restraints name foam blocks | `structure.py` lines 520-528: when a direction is held by foam, loop over `foam_blocks`, compute contact area, set `by = f.label` (the block with largest area). Sample: restraints name F1, F2, etc., not "foam". |
+| Blueprint foam cut list | `blueprint.html.j2` lines 78-84: foam cut list table with label, l×w×h, position (box min/max), quantity. Line 113: assembly step "Cut the foam blocks F1–F{{ c.foam_blocks|length }}". |
+
+### D. Verified compliant (run 11)
+
+| Rule | Evidence |
+|---|---|
+| DES-07 (gaps) | Every unit face has gap ≤ 3 mm to structure, foam block or unit. `compliance_check.py` `_faces_closed` measures this: for each unit face, checks distance to all members, foam blocks and units; reports "yes" if every face is within `max_free_gap_mm`. Sample: "Faces closed: yes" for all 3 crates. `foam.py` `_droppable` ensures thin blocks are dropped only if faces stay within the gap. |
+| DES-18 (foam fill) | Rectangular foam blocks cut to size, rounded to 5 mm + 3 mm oversize, labeled F1…Fn. `foam.py` lines 1-150: grid decomposition, greedy merge, rounding, dropping thin blocks, labels. Sample: 105, 57, 10 blocks per crate. Blueprint has foam cut list. |
+| DES-14 (determinism, foam) | Same input gives same blocks. `foam.py`: sorted inputs, fixed scan order, no randomness. Tests: `test_merge` and `test_fill` determinism cases prove it. |
+| BLP-06 (foam volume) | Foam volume = sum of block volumes. `designer.py` line 74: `foam_m3 = sum(b.volume_m3 for b in blocks)`. `compliance_check.py` line 103: "Cut lists = volumes: yes". Sample: foam_volume_m3 matches sum of block volumes. |
+| Spec §3 FoamBlock | `model/design.py` lines 114-123: `FoamBlock` with label, l/w/h, box, volume_m3. `CrateDesign` line 195: `foam_blocks: list[FoamBlock]`. |
+| Spec §4.1 config keys | Foam packaging keys present in config (foam_min_wall_mm, foam_min_block_mm, foam_cut_increment_mm, foam_oversize_mm, max_free_gap_mm, foam_only_max_kg, foam_minutes_per_block). Estimate keys `foam_blocks_per_unit` and `foam_blocks_per_crate` removed from `[structure]`. |
+| Spec §4.3 Foam section | Steps 1-5 match code. (1) Collect boundaries: `_solids`, `_grid`. (2) Mark empty: grid + searchsorted. (3) Merge: `_merge`. (4) Round/drop: `_cut`, `_droppable`. (5) Label: F1…Fn in `fill`. |
+| Plan M5 "Done when" | "every unit face has a gap of ≤ 3 mm to a unit, member or foam block" ✓ (compliance check "faces closed: yes"). "same input gives the same blocks" ✓ (tests prove determinism). |
+| Intent hard constraints | Not broken. Wood with nails and screws only (DES-01, DES-02); always a wooden outer crate (design logic); one part per box (DES-17); **foam fills gaps (DES-18, now with real blocks)**; packaging modeled (config keys, mass/volume in design); nothing hardcoded (0 literals); meshes never shown (UI, not M5); local only (DEP-03, not M5). |
+| Everything in run 10, section D | Still passes (284 tests green, +6 from run 10). |
+
+### Measurements (sample order; `compliance_check.py` in M5 worktree) (run 11)
+
+pytest 284 passed, ruff clean, traceability 84/94 (+1 from run 10: DES-18), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1069.8 kg, USD 6,210.58, design time 183 ms (UI-08 ≤ 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) | Fasteners (DES-02) | Restraints (DES-07) | Cut lists = volumes (BLP-06) | Foam blocks, faces closed (DES-07/18) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001) | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 415.6 (-0.02) | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes | 105 |
+| 2 — 7 × Long steel shaft (PART-002) | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 369.7 (+0.00) | overweight | yes | yes | 83 | 51 | 584 | yes | yes | 57 |
+| 3 — 13 × Irregular aluminum housing (PART-003) | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.4 (-0.02) | overweight | yes | yes | 67 | 35 | 396 | yes | yes | 10 |
+
+**Notable changes from run 10:**
+- Foam blocks column added: 105, 57, 10 blocks per crate (was absent in run 10, estimated in P0).
+- Faces closed: yes for all 3 crates (DES-07/18 measured).
+- Gross weight: 415.6, 369.7, 284.4 kg (was 414.8, 368.8, 283.6 in run 10; +0.8, +0.9, +0.8 kg due to real foam mass replacing the estimate).
+- Cost: $6,210.58 total (was $6,149.57 in run 10; +$61.01 due to foam packing labor: `foam_minutes_per_block` × blocks × labor rate).
+- Design time: 183 ms (was 142 ms in run 10; +41 ms for foam grid decomposition and merge).
+
+All measurements pass. The increase in gross weight and cost is expected from replacing the volume estimate with real blocks (cut volumes with oversize are larger than grid volumes, and each block adds packing labor).
+
+---
+
+### Run history (updated)
+
+| Run | Date | Step | Conflicts | Outcome |
+|---|---|---|---|---|
+| 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
+| 10 | 2026-12-15 | M4 — Crate structure, strength and weight | 0 | COMPLIANT |
+| 9 | 2026-12-15 | M3 — Packaging and packing | 0 | COMPLIANT |
+| 8 | 2026-12-14 | M2 — Order intake and geometry | 0 | COMPLIANT |
+| 7 | 2026-12-14 | M1 — Configuration and data model | 0 | COMPLIANT |
+| 6 | 2026-12-13 | A14 fix (DES-15b waste beyond padding) | 0 (A14 fixed) | COMPLIANT |
+
+---
 
 ## Run 10 (M4) — 2026-12-15
 

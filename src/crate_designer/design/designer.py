@@ -3,8 +3,8 @@
 M3: each crate's layout is the cheapest of the packer's candidates (tiers, MaxRects).
 M4: each crate is built from positioned catalog members and strengthened until every
 member carries its load (DES-10); a layout no structure can carry is skipped.
-PROTOTYPE: one crate per part ID (M8 replaces this with the cost-based splitter),
-foam as an estimated volume (M5 adds the real foam cut list).
+M5: the empty space is filled with labelled foam blocks (DES-18).
+PROTOTYPE: one crate per part ID (M8 replaces this with the cost-based splitter).
 """
 
 from __future__ import annotations
@@ -17,15 +17,13 @@ from ..cost.calculator import cost_crate
 from ..errors import DesignError
 from ..model.design import CrateDesign, Design, PackedUnit, Placement, SplitOption
 from ..model.order import Order
-from . import strength, structure
+from . import foam, strength, structure
 from .orient import orientation_of
 from .packaging import pack_part
 from .packer import Item, Layout, candidates
 
 PROTOTYPE_NOTES = [
     "PROTOTYPE: one crate per part ID; the cost-based split comes in M8.",
-    "PROTOTYPE: foam is an estimated volume, not a cut list; the cut list comes in M5. "
-    'Until then the securing table says "foam" where a foam block holds a box.',
     "PROTOTYPE: no independent checker yet (M7).",
     "PROTOTYPE: a positive max_crate_gross_kg is loaded but not enforced yet; "
     "the per-crate weight cap comes in M8 (Q-19).",
@@ -64,19 +62,25 @@ def _crate(
             continue
         members = frame.members
         lumber_kg = structure.lumber_mass_kg(members, settings)
-        inside_m3 = grid.volume_mm3 / 1e9
-        boxes_m3 = sum(pl.size[0] * pl.size[1] * pl.size[2] for pl in placements) / 1e9
-        taken_m3 = boxes_m3 + structure.volume_m3(members, grid.interior)
-        foam_m3 = max(inside_m3 - taken_m3, 0.0)
         ol, ow, oh = (x / 1000 for x in outer)
         fastener_kg = 2 * (ol * ow + ol * oh + ow * oh) * d.fastener_mass_kg_per_crate_m2
         parts_kg = unit.part_mass_kg * n
-        pack_kg = unit.packaging_mass_kg * n + foam_m3 * p.foam_density_kg_m3
-        gross = parts_kg + pack_kg + lumber_kg + fastener_kg  # DES-11
-        checks = strength.check(
-            frame, placements, [unit.mass_kg] * n, grid.interior, gross, settings
-        )
-        failed = [c for c in checks if not c.ok]
+        # While the structure is still changing, the foam mass is taken from the free volume
+        # (foam is light); the foam blocks are cut once the structure passes (DES-18).
+        boxes_m3 = sum(pl.size[0] * pl.size[1] * pl.size[2] for pl in placements) / 1e9
+        free_m3 = grid.volume_mm3 / 1e9 - boxes_m3 - structure.volume_m3(members, grid.interior)
+        blocks = None
+        while True:
+            foam_m3 = free_m3 if blocks is None else sum(b.volume_m3 for b in blocks)
+            pack_kg = unit.packaging_mass_kg * n + foam_m3 * p.foam_density_kg_m3
+            gross = parts_kg + pack_kg + lumber_kg + fastener_kg  # DES-11
+            checks = strength.check(
+                frame, placements, [unit.mass_kg] * n, grid.interior, gross, settings
+            )
+            failed = [c for c in checks if not c.ok]
+            if failed or blocks is not None:
+                break
+            blocks = foam.fill(grid.interior, placements, members, settings)
         if not failed:
             break
         choice = strength.strengthen(frame, failed[0], placements, grid.interior, settings)
@@ -96,9 +100,8 @@ def _crate(
         lumber_mass_kg=round(lumber_kg, 1),
         fastener_mass_kg=round(fastener_kg, 2),
         packaging_mass_kg=round(pack_kg, 1),
+        foam_blocks=blocks,
         foam_volume_m3=round(foam_m3, 4),
-        foam_blocks_est=settings.structure.foam_blocks_per_unit * n
-        + settings.structure.foam_blocks_per_crate,
         parts_mass_kg=round(parts_kg, 1),
         gross_kg=round(gross, 2),
         baseline_volume_m3=grid.baseline_volume_mm3 / 1e9,
@@ -186,7 +189,11 @@ def design_order(order: Order, settings: Settings) -> Design:
         chosen = best[1]
         # the restraint table (DES-07) is only needed for the crate that is kept
         chosen = chosen.model_copy(
-            update={"restraints": structure.restraints(chosen.placements, chosen.members, settings)}
+            update={
+                "restraints": structure.restraints(
+                    chosen.placements, chosen.members, settings, chosen.foam_blocks
+                )
+            }
         )
         crates.append(chosen)
     split = SplitOption(  # PROTOTYPE: the only split until M8 (SPL-06 alternatives)

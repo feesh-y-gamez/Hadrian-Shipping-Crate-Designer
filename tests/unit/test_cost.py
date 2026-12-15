@@ -23,11 +23,22 @@ def _crate(gross_kg=100.0, outer=(1000.0, 500.0, 400.0), pieces=None, foam=0.01,
         part_id="P", envelope=(1, 1, 1), box_inside=(1, 1, 1), outer=(1, 1, 1),
         wrap_area_m2=0.4, box_area_m2=0.5, part_mass_kg=1.0, packaging_mass_kg=0.1,
     )  # fmt: skip
+    from crate_designer.model.design import Box3, FoamBlock
+
+    # Create foam blocks with total volume = foam; each block gets equal volume
+    foam_blocks = [
+        FoamBlock(
+            label=f"F{i+1}", l=100, w=100, h=100,
+            box=Box3(x0=0, y0=0, z0=0, x1=100, y1=100, z1=100),
+            volume_m3=foam / blocks
+        )
+        for i in range(blocks)
+    ]  # fmt: skip
     return CrateDesign(
         crate_no=1, contents="c", interior=(1, 1, 1), outer=outer, placements=[],
         units=[unit] * units, cut_list=pieces, lift=Lift(kind="handholds", details=""),
         lumber_volume_m3=0, lumber_mass_kg=0, fastener_mass_kg=0,
-        packaging_mass_kg=0, foam_volume_m3=foam, foam_blocks_est=blocks, parts_mass_kg=0,
+        packaging_mass_kg=0, foam_volume_m3=foam, foam_blocks=foam_blocks, parts_mass_kg=0,
         gross_kg=gross_kg, baseline_volume_m3=1,
     )  # fmt: skip
 

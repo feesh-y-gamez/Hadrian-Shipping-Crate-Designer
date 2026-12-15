@@ -109,8 +109,6 @@ class StructureCfg(_Section):
     blocking_item: str
     hold_down_item: str  # laid flat in the foam room above the top tier (Q-27)
     skid_support_span_mm: PositiveFloat  # DES-10 skid span (Q-28)
-    foam_blocks_per_unit: int = Field(ge=0)
-    foam_blocks_per_crate: int = Field(ge=0)
 
 
 class FastenerCfg(_Section):

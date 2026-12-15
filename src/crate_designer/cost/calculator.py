@@ -30,7 +30,7 @@ def cost_crate(crate: CrateDesign, settings: Settings) -> CrateCost:
     pack_labor = (
         (
             p.pack_minutes_per_part * len(crate.units)
-            + p.foam_minutes_per_block * crate.foam_blocks_est
+            + p.foam_minutes_per_block * len(crate.foam_blocks)
         )
         / 60
         * c.labor_rate_per_hour

@@ -273,6 +273,17 @@ Questions Claude raised while building. Each one says where it came from (the bu
   - Prevention: only one machine works on the project at a time, and pull before the first prompt.
 - **Default until answered:** (a).
 
+> Q-24 and Q-25 are on branch `integrate-workflow-monitoring` (not merged); numbering continues at Q-26.
+
+<a id="q-26"></a>
+## Q-26 — "1 test per function": what exactly?
+
+- **Status:** Answered (log #109): **(a)**. Maxine answered "yes" to "one test function per code function, with the cases inside it (parametrized)". Applied from M3 on.
+- **Raised in:** [Log #109](Phase_1_BUILD_LOG.md#entry-109)
+- **Context:** Maxine, during the M1–M3 run: *"please keep it to 1 test per function in our unit tests."* M1 and M2 were already tested with several test functions per code function (normal case, boundaries, failures each in its own test).
+- **Question:** Does it mean (a) one test function per code function, with all its cases inside it (parametrized), or (b) each test exercises only one function (no test calls several functions at once), or (c) fewer cases per function?
+- **Default until answered:** (a), from M3 on, including the old tests M3 ports. M1's and M2's tests (written before the rule) are left as they are; consolidating them is a follow-up if (a) is right.
+
 <a id="q-27"></a>
 ## Q-27 — Hold-downs must fit inside the 25 mm top foam room
 

@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 
 from crate_designer.cost.calculator import cost_crate, money
-from crate_designer.model.design import CrateDesign, CutPiece, PackedUnit
+from crate_designer.model.design import CrateDesign, CutPiece, Lift, PackedUnit
 
 LB = Decimal("2.2046226218")
 SQFT = Decimal("10.7639104167")
@@ -25,7 +25,8 @@ def _crate(gross_kg=100.0, outer=(1000.0, 500.0, 400.0), pieces=None, foam=0.01,
     )  # fmt: skip
     return CrateDesign(
         crate_no=1, contents="c", interior=(1, 1, 1), outer=outer, placements=[],
-        units=[unit] * units, cut_list=pieces, lift="", lumber_mass_kg=0, fastener_mass_kg=0,
+        units=[unit] * units, cut_list=pieces, lift=Lift(kind="handholds", details=""),
+        lumber_volume_m3=0, lumber_mass_kg=0, fastener_mass_kg=0,
         packaging_mass_kg=0, foam_volume_m3=foam, foam_blocks_est=blocks, parts_mass_kg=0,
         gross_kg=gross_kg, baseline_volume_m3=1,
     )  # fmt: skip

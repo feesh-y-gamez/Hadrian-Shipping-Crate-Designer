@@ -42,7 +42,8 @@ def test_single_light_part_end_to_end_by_hand(settings_default):
     assert c.gross_kg == pytest.approx(gross, abs=0.02)
     assert c.fastener_mass_kg == pytest.approx(fasteners, abs=0.005)
     assert c.parts_mass_kg == 2.0
-    assert c.lift.startswith("Two-person") and c.gross_kg <= 23
+    assert c.lift.kind == "handholds" and c.lift.details.startswith("Two-person")
+    assert c.gross_kg <= 23
     assert c.cost is not None and c.cost.total > 0
     assert c.contents == "1 × Part T-1 (T-1)"
 

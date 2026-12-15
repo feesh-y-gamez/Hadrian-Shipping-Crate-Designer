@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "model_units": "meters",
+  "parts": [
+    {
+      "id": "CUBE",
+      "name": "Fixture part CUBE",
+      "model": "CUBE.glb",
+      "material": "4140 steel",
+      "mass_kg": 20.0,
+      "dimensions_mm": [
+        300,
+        300,
+        300
+      ],
+      "suggested_quantities": [
+        1,
+        2
+      ]
+    }
+  ]
+}

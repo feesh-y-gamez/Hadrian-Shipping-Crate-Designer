@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "model_units": "meters",
+  "parts": [
+    {
+      "id": "P",
+      "name": "Fixture part P",
+      "model": "P.glb",
+      "material": "4140 steel",
+      "mass_kg": -1.5,
+      "dimensions_mm": [
+        200,
+        100,
+        50
+      ],
+      "suggested_quantities": [
+        1,
+        2
+      ]
+    }
+  ]
+}

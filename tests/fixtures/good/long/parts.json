@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "model_units": "meters",
+  "parts": [
+    {
+      "id": "LONG",
+      "name": "Fixture part LONG",
+      "model": "LONG.glb",
+      "material": "4140 steel",
+      "mass_kg": 28.0,
+      "dimensions_mm": [
+        2400,
+        150,
+        150
+      ],
+      "suggested_quantities": [
+        1,
+        2
+      ]
+    }
+  ]
+}

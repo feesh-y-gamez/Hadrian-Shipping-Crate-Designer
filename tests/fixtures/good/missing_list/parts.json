@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "model_units": "meters",
+  "parts": [
+    {
+      "id": "NOLIST",
+      "name": "Fixture part NOLIST",
+      "model": "NOLIST.glb",
+      "material": "4140 steel",
+      "mass_kg": 2.0,
+      "dimensions_mm": [
+        200,
+        100,
+        50
+      ]
+    }
+  ]
+}

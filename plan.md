@@ -28,7 +28,7 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 |---|---|---|
 | Config | all Appendix A keys load and validate; no tests per key yet | M1 |
 | Data model | M1 adds every spec §3 type. Still prototype until the milestone that fills it: the cut list is `CutPiece` (no positions) and `members[]`, `fasteners[]`, `restraints[]` are empty (M4); `foam_blocks[]` is empty, foam is an estimate (M5); `alternatives[]` is empty (M8). Every placement is tier 0 (M3). | M1 (types), M3, M4, M5, M8 |
-| Intake | real parts.json + GLB check; no bad-input fixtures yet | M2 |
+| Intake | ~~real parts.json + GLB check; no bad-input fixtures yet~~ M2: schema version, strict types, messages naming part and field, sorted + axis GLB check; fixtures in `tests/fixtures/` from `scripts/make_fixtures.py` | M2 (done) |
 | Packing | one crate per part ID, one tier, a regular grid with the smallest crate surface **among layouts no larger than the DES-15(a) baseline** (log #36) and with at most `max_waste_ratio` (15%) waste beyond padding (DES-15b, log #67); crates that would be on end are lengthened with end foam (log #53, Q-18) | M3, M8 |
 | Weight cap | `max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53) | M8 |
 | Structure | fixed member choices, blocking round the group, no strength check | M4 |

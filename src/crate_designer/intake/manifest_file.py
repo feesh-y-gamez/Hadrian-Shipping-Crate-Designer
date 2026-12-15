@@ -1,34 +1,65 @@
-"""parts.json -> Order (ORD-01..09)."""
+"""parts.json -> Order (ORD-01..09, NFR-07).
+
+Every rejection is an `IntakeError` whose message names the part (when there is one)
+and the field, e.g. `part PART-002: dimensions_mm: Input should be greater than 0`.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import json
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictFloat,
+    StrictInt,
+    StrictStr,
+    ValidationError,
+)
 
 from ..config import Settings
 from ..errors import IntakeError
 from ..model.order import Order, OrderLine, Part
 from .geometry import envelope
 
+# JSON numbers only: "21.5" (a string) or true is a bad field, not a number (ORD-03).
+_Positive = Annotated[StrictFloat | StrictInt, Field(gt=0)]
+_Text = Annotated[StrictStr, Field(min_length=1)]
+
+# The parts.json format this reader understands: schema_version "1" or "1.<minor>".
+SCHEMA_MAJOR = "1"
+
 
 class _ManifestPart(BaseModel):
     model_config = ConfigDict(extra="allow")
-    id: str = Field(min_length=1)
-    name: str = Field(min_length=1)
-    model: str = Field(min_length=1)
-    material: str = Field(min_length=1)
-    density_kg_m3: float | None = Field(default=None, gt=0)
-    mass_kg: float = Field(gt=0)
-    dimensions_mm: tuple[float, float, float]
-    suggested_quantities: list[int] | None = None
+    id: _Text
+    name: _Text
+    model: _Text
+    material: _Text
+    density_kg_m3: _Positive | None = None
+    mass_kg: _Positive
+    dimensions_mm: tuple[_Positive, _Positive, _Positive]
+    suggested_quantities: list[StrictInt] | None = None
 
 
 class _Manifest(BaseModel):
     model_config = ConfigDict(extra="allow")
+    schema_version: _Text
     parts: list[_ManifestPart] = Field(min_length=1)
+
+
+def _where(part_id: str | None, field: str) -> str:
+    return f"part {part_id}: {field}" if part_id else f"manifest: {field}"
+
+
+def _fail(reason: str, *, part_id: str | None, field: str, code: str | None = None):
+    return IntakeError(
+        f"{_where(part_id, field)}: {reason}", part_id=part_id, field=field, code=code
+    )
 
 
 class ManifestFileSource:
@@ -41,24 +72,37 @@ class ManifestFileSource:
             raw = self.path.read_bytes()
             data = json.loads(raw)
         except OSError as exc:
-            raise IntakeError(f"cannot read manifest {self.path.name}: {exc}") from exc
-        except json.JSONDecodeError as exc:
-            raise IntakeError(f"manifest is not valid JSON: {exc}") from exc
+            raise IntakeError(
+                f"manifest: cannot read manifest {self.path.name}: {exc}", field="manifest_path"
+            ) from exc
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise IntakeError(f"manifest: not valid JSON: {exc}", field="manifest") from exc
         try:
             manifest = _Manifest.model_validate(data)
         except ValidationError as exc:
             err = exc.errors()[0]
             loc = err["loc"]
-            part_id = None
+            part_id, field = None, "manifest"  # top level is not an object
             if len(loc) > 1 and loc[0] == "parts" and isinstance(loc[1], int):
                 try:
-                    part_id = data["parts"][loc[1]].get("id")
+                    pid = data["parts"][loc[1]].get("id")
+                    part_id = str(pid) if pid not in (None, "") else f"#{loc[1] + 1}"
                 except (KeyError, IndexError, AttributeError, TypeError):
-                    part_id = None
-            field = str(loc[-1]) if loc else "manifest"  # top level is not an object
-            raise IntakeError(
-                f"manifest field '{field}': {err['msg']}", part_id=part_id, field=field
-            ) from exc
+                    part_id = f"#{loc[1] + 1}"
+                # the field is the first name after the part index, not a tuple index
+                names = [str(x) for x in loc[2:] if isinstance(x, str)]
+                field = names[0] if names else "parts"
+            elif loc:
+                field = str(loc[0])
+            raise _fail(err["msg"], part_id=part_id, field=field) from exc
+        major = manifest.schema_version.split(".")[0]
+        if major != SCHEMA_MAJOR:
+            raise _fail(
+                f"version '{manifest.schema_version}' is not supported "
+                f"(this reader understands {SCHEMA_MAJOR}.x)",
+                part_id=None,
+                field="schema_version",
+            )
 
         base = self.path.parent.resolve()
         tol = self.settings.design.geometry_tolerance_mm
@@ -67,33 +111,38 @@ class ManifestFileSource:
         assumed: list[str] = []
         for mp in manifest.parts:
             if mp.id in parts:
-                raise IntakeError("duplicate part id", part_id=mp.id, field="id")
+                raise _fail("duplicate part id", part_id=mp.id, field="id")
             model_path = (base / mp.model).resolve()
             if not model_path.is_relative_to(base):  # ORD-04 path confinement
-                raise IntakeError(
-                    "model path points outside the manifest folder",
+                raise _fail(
+                    "the model path points outside the manifest folder",
                     part_id=mp.id,
                     field="model",
                     code="model_path_outside_manifest",
                 )
             if not model_path.is_file():
-                raise IntakeError(f"3D model not found: {mp.model}", part_id=mp.id, field="model")
+                raise _fail(f"3D model not found: {mp.model}", part_id=mp.id, field="model")
             env = envelope(model_path, mp.id)
-            for axis, (a, b) in enumerate(zip(env.dims(), mp.dimensions_mm, strict=True)):
-                if abs(a - b) > tol:
-                    raise IntakeError(
-                        f"model size {env.dims()} mm does not match dimensions_mm "
-                        f"{mp.dimensions_mm} on axis {'xyz'[axis]} (tolerance {tol} mm)",
-                        part_id=mp.id,
-                        field="dimensions_mm",
-                    )
+            dims = tuple(float(x) for x in mp.dimensions_mm)
+            # ORD-05 (spec §4.2): sorted sizes and the axis-by-axis order must both match.
+            pairs = [("axis", env.dims(), dims), ("sorted", sorted(env.dims()), sorted(dims))]
+            for how, got, want in pairs:
+                for axis, (a, b) in enumerate(zip(got, want, strict=True)):
+                    if abs(a - b) > tol:
+                        where = f"axis {'xyz'[axis]}" if how == "axis" else "sorted sizes"
+                        raise _fail(
+                            f"the 3D model measures {env.dims()} mm, which does not match "
+                            f"dimensions_mm {dims} ({where}, tolerance +/-{tol} mm)",
+                            part_id=mp.id,
+                            field="dimensions_mm",
+                        )
             parts[mp.id] = Part(
                 id=mp.id,
                 name=mp.name,
                 material=mp.material,
                 density_kg_m3=mp.density_kg_m3,
                 mass_kg=mp.mass_kg,
-                dimensions_mm=mp.dimensions_mm,
+                dimensions_mm=dims,
                 model_path=mp.model,
                 envelope=env,
             )
@@ -103,8 +152,10 @@ class ManifestFileSource:
                 assumed.append(f"{mp.id}.quantity")
             for q in quantities:
                 if q < 1:
-                    raise IntakeError(
-                        "quantity must be at least 1", part_id=mp.id, field="suggested_quantities"
+                    raise _fail(
+                        f"quantity {q} must be at least 1",
+                        part_id=mp.id,
+                        field="suggested_quantities",
                     )
                 lines.append(OrderLine(line_no=len(lines) + 1, part_id=mp.id, quantity=q))
 

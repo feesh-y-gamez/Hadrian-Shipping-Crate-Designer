@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "model_units": "meters",
+  "parts": [
+    {
+      "id": "DENSE",
+      "name": "Fixture part DENSE",
+      "model": "DENSE.glb",
+      "material": "4140 steel",
+      "mass_kg": 2.0,
+      "dimensions_mm": [
+        100,
+        100,
+        100
+      ],
+      "suggested_quantities": [
+        1,
+        2
+      ],
+      "density_kg_m3": 7850
+    }
+  ]
+}

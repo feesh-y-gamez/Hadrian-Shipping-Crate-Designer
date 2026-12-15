@@ -10,6 +10,7 @@ manifest_path = "../Sample Parts/parts.json"
 blueprint_dir = "../blueprints"
 log_dir = "../logs"
 orders_dir = "../orders"           # phase 2 (MUL-01); not used in phase 1
+ui_time_limit_s = 30                # UI-08: one click to a blueprint within this time
 
 [order]
 po_number = "PO-ASSUMED-001"
@@ -30,13 +31,16 @@ overweight_lb = "200"
 overweight_surcharge = "200.00"
 
 [design]
+checker_grid_mm = 5                 # the independent checker's voxel size (DES-18, M7)
 person_lift_max_kg = 23
 fork_opening_min_height_mm = 100
 fork_opening_min_width_mm = 200
 max_waste_ratio = 0.15             # DES-15(b): empty space beyond the required padding, share of the interior (Q-22)
 max_crate_gross_kg = 0              # hard per-crate limit in kg; 0 = no cap ("none" also accepted) (DES-16)
-geometry_tolerance_mm = 1.0
+geometry_tolerance_mm = 1.0         # GLB size vs dimensions_mm, per axis (ORD-05)
+lateral_load_factor_g = 0.5         # sideways load on restraints and walls, in g (DES-10)
 fastener_mass_kg_per_crate_m2 = 0.15  # nails/screws, per m2 of crate outer surface (DES-11)
+exhaustive_split_max_parts = 8      # try every split up to this many parts (SPL-03)
 
 [structure]
 # Which catalog item each member uses, and the simple layout rules (CFG-01).
@@ -83,7 +87,9 @@ foam_only_max_kg = 15
 pack_minutes_per_part = 5
 foam_minutes_per_block = 2
 
-# Lumber catalog: ACTUAL (not nominal) dimensions. Strength values are placeholders (Q-3).
+# Lumber catalog: ACTUAL (not nominal) dimensions. Strength values are placeholders (Q-3):
+# allowable_udl_kg_per_m_at_1m = the spread load a 1 m simple span carries, from an allowable
+# bending stress of 4.4 MPa (conservative SPF): boards on edge, sheets flat over their full width.
 [[lumber_catalog]]
 id = "1x4"
 kind = "board"
@@ -91,6 +97,16 @@ thickness_mm = 19
 width_mm = 89
 max_length_mm = 4880
 density_kg_m3 = 450
+allowable_udl_kg_per_m_at_1m = 90
+
+[[lumber_catalog]]
+id = "1x6"
+kind = "board"
+thickness_mm = 19
+width_mm = 140
+max_length_mm = 4880
+density_kg_m3 = 450
+allowable_udl_kg_per_m_at_1m = 223
 
 [[lumber_catalog]]
 id = "2x4"
@@ -99,6 +115,16 @@ thickness_mm = 38
 width_mm = 89
 max_length_mm = 4880
 density_kg_m3 = 450
+allowable_udl_kg_per_m_at_1m = 180
+
+[[lumber_catalog]]
+id = "2x6"
+kind = "board"
+thickness_mm = 38
+width_mm = 140
+max_length_mm = 4880
+density_kg_m3 = 450
+allowable_udl_kg_per_m_at_1m = 445
 
 [[lumber_catalog]]
 id = "4x4"
@@ -107,6 +133,7 @@ thickness_mm = 89
 width_mm = 89
 max_length_mm = 4880
 density_kg_m3 = 450
+allowable_udl_kg_per_m_at_1m = 422
 
 [[lumber_catalog]]
 id = "4x6"
@@ -115,6 +142,7 @@ thickness_mm = 89
 width_mm = 140
 max_length_mm = 4880
 density_kg_m3 = 450
+allowable_udl_kg_per_m_at_1m = 1043
 
 [[lumber_catalog]]
 id = "ply12"
@@ -123,6 +151,7 @@ thickness_mm = 12
 width_mm = 1220
 max_length_mm = 2440
 density_kg_m3 = 550
+allowable_udl_kg_per_m_at_1m = 105
 
 [[lumber_catalog]]
 id = "ply18"
@@ -131,3 +160,4 @@ thickness_mm = 18
 width_mm = 1220
 max_length_mm = 2440
 density_kg_m3 = 550
+allowable_udl_kg_per_m_at_1m = 236

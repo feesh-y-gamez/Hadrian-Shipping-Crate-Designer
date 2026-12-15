@@ -82,13 +82,15 @@ def test_views_label_every_box_with_part_id_and_dimensions(built):
 @pytest.mark.req("BLP-04")
 def test_side_view_draws_only_the_front_row():
     """Placements in the same x-column are shown once in the side view."""
-    from crate_designer.model.design import CrateDesign, Placement
+    from crate_designer.model.design import CrateDesign, Orientation, Placement
 
     def pl(i, x, y):
         return Placement(
             part_id="Z",
             instance_no=i,
             line_no=1,
+            orientation=Orientation(perm=(0, 1, 2), label="R0"),
+            tier=0,
             size=(200.0, 100.0, 80.0),
             x=x,
             y=y,
@@ -106,11 +108,12 @@ def test_side_view_draws_only_the_front_row():
 
 @pytest.mark.req("BLP-04")
 def test_tiny_boxes_get_no_label_but_are_drawn():
-    from crate_designer.model.design import CrateDesign, Placement
+    from crate_designer.model.design import CrateDesign, Orientation, Placement
 
     p = Placement(
-        part_id="Z", instance_no=1, line_no=1, size=(5.0, 5.0, 5.0), x=0, y=0, z=0, blocked=False
-    )
+        part_id="Z", instance_no=1, line_no=1, size=(5.0, 5.0, 5.0), x=0, y=0, z=0, blocked=False,
+        orientation=Orientation(perm=(0, 1, 2), label="R0"), tier=0,
+    )  # fmt: skip
     crate = CrateDesign.model_construct(
         crate_no=1, interior=(1000.0, 1000.0, 500.0), placements=[p]
     )
@@ -120,10 +123,11 @@ def test_tiny_boxes_get_no_label_but_are_drawn():
 
 @pytest.mark.req("BLP-04")
 def test_part_ids_are_escaped_in_svg():
-    from crate_designer.model.design import CrateDesign, Placement
+    from crate_designer.model.design import CrateDesign, Orientation, Placement
 
     p = Placement(part_id="<script>x</script>", instance_no=1, line_no=1,
-                  size=(400.0, 400.0, 100.0), x=0, y=0, z=0, blocked=False)  # fmt: skip
+                  size=(400.0, 400.0, 100.0), x=0, y=0, z=0, blocked=False,
+                  orientation=Orientation(perm=(0, 1, 2), label="R0"), tier=0)  # fmt: skip
     crate = CrateDesign.model_construct(crate_no=1, interior=(500.0, 500.0, 200.0), placements=[p])
     svg = str(plan_view(crate))
     assert "<script>" not in svg and "&lt;script&gt;" in svg

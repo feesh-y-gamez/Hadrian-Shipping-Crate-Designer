@@ -1,7 +1,7 @@
-"""Settings: load, validate, hash, assumed values (CFG-01..06).
+"""Settings: load, validate, hash, assumed values (CFG-01..06, DEP-05).
 
-Prototype note: the whole Appendix A key set is loaded and validated; M1 adds the
-remaining spec §4.1 keys (strength ratings, split limits) and their tests.
+Every key is required: the code holds no default business values (CFG-01), so a
+missing key stops start-up with `config error: <dotted.key>: <reason>` (CFG-03).
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import os
 import sys
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from pydantic import (
     BaseModel,
@@ -40,22 +40,23 @@ class _Section(BaseModel):
 
 
 class Runtime(_Section):
-    host: str = "127.0.0.1"
-    port: int = Field(8080, ge=1, le=65535)
+    host: str = Field(min_length=1)
+    port: int = Field(ge=1, le=65535)
     manifest_path: Path
     blueprint_dir: Path
     log_dir: Path
     orders_dir: Path  # phase 2 (MUL-01)
+    ui_time_limit_s: PositiveFloat  # UI-08
 
 
 class OrderCfg(_Section):
     po_number: str
     customer: str
-    default_quantity_if_missing: PositiveInt = 1
+    default_quantity_if_missing: PositiveInt
 
 
 class CostCfg(_Section):
-    currency: str = "USD"
+    currency: str = Field(min_length=1)
     material_cost_per_sqft: Money = Field(ge=0)
     fastener_allowance_pct: Money = Field(ge=0)
     labor_rate_per_hour: Money = Field(ge=0)
@@ -69,11 +70,14 @@ class CostCfg(_Section):
 
 
 class DesignCfg(_Section):
+    checker_grid_mm: PositiveFloat  # the checker's own voxel size (DES-18, M7)
     person_lift_max_kg: PositiveFloat
     fork_opening_min_height_mm: PositiveFloat
     fork_opening_min_width_mm: PositiveFloat
     max_waste_ratio: float = Field(ge=0, lt=1)  # DES-15(b), Q-22
-    geometry_tolerance_mm: PositiveFloat = 1.0
+    geometry_tolerance_mm: PositiveFloat  # ORD-05
+    lateral_load_factor_g: PositiveFloat  # DES-10 restraint and wall loads (M4)
+    exhaustive_split_max_parts: PositiveInt  # SPL-03 (M8)
     max_crate_gross_kg: PositiveFloat | None  # 0 (or "none") in the file = no cap
 
     @field_validator("max_crate_gross_kg", mode="before")
@@ -143,6 +147,50 @@ class LumberItem(_Section):
     width_mm: PositiveFloat
     max_length_mm: PositiveFloat
     density_kg_m3: PositiveFloat
+    allowable_udl_kg_per_m_at_1m: PositiveFloat  # placeholder strength rating (DES-10)
+
+
+# Unit of a key, read from its name (requirements Appendix A: "units are part of the
+# key name"). Longest suffix first; "{cur}" is the configured currency.
+_UNIT_SUFFIXES = [
+    ("_kg_per_m_at_1m", "kg/m at 1 m span"),
+    ("_kg_per_crate_m2", "kg per m² of crate surface"),
+    ("_cost_per_m2", "{cur}/m²"),
+    ("_cost_per_m3", "{cur}/m³"),
+    ("_cost_per_box", "{cur} per box"),
+    ("_cost_per_sqft", "{cur}/ft²"),
+    ("_rate_per_hour", "{cur}/h"),
+    ("_rate_per_lb", "{cur}/lb"),
+    ("_kg_per_m2", "kg/m²"),
+    ("_kg_m3", "kg/m³"),
+    ("_minutes_per_part", "min per part"),
+    ("_minutes_per_block", "min per block"),
+    ("_minutes_per_piece", "min per piece"),
+    ("_surcharge", "{cur}"),
+    ("_divisor", "in³/lb"),
+    ("_ratio", "share"),
+    ("_pct", "%"),
+    ("_mm", "mm"),
+    ("_kg", "kg"),
+    ("_ft", "ft"),
+    ("_lb", "lb"),
+    ("_g", "g"),
+    ("_s", "s"),
+]
+
+
+def unit_of(key: str, currency: str) -> str:
+    """The unit in a key's name, or "" if it has none."""
+    for suffix, unit in _UNIT_SUFFIXES:
+        if key.endswith(suffix):
+            return unit.format(cur=currency)
+    return ""
+
+
+class AssumedValue(NamedTuple):
+    key: str  # dotted, e.g. "cost.material_cost_per_sqft" or "lumber_catalog.2x4.width_mm"
+    value: str
+    unit: str
 
 
 class Settings(_Section):
@@ -163,12 +211,26 @@ class Settings(_Section):
                 return item
         raise ConfigError(f"lumber_catalog: no item '{item_id}'", field="lumber_catalog")
 
-    def assumed_values(self) -> list[tuple[str, str]]:
-        """Flat (key, value) list that the blueprint prints (CFG-05, CST-09)."""
-        rows: list[tuple[str, str]] = []
+    def assumed_values(self) -> list[AssumedValue]:
+        """Flat list of key, value and unit that the blueprint prints as assumed (CFG-05,
+        CST-09): every business value in the file. Runtime keys (host, port, paths) are
+        deployment settings, not assumptions about the crate, and are left out."""
+        cur = self.cost.currency
+        rows: list[AssumedValue] = []
+
+        def add(key: str, value) -> None:
+            text = ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+            if value is None:
+                text = "none"
+            rows.append(AssumedValue(key, text, unit_of(key, cur)))
+
         for section in ("order", "cost", "design", "structure", "materials", "packaging"):
             for key, value in getattr(self, section).model_dump().items():
-                rows.append((f"{section}.{key}", str(value)))
+                add(f"{section}.{key}", value)
+        for item in self.lumber_catalog:
+            for key, value in item.model_dump().items():
+                if key != "id":
+                    add(f"lumber_catalog.{item.id}.{key}", value)
         return rows
 
 
@@ -178,15 +240,18 @@ def load_settings(path: str | os.PathLike | None = None) -> Settings:
     try:
         raw = cfg_path.read_bytes()
     except OSError as exc:
-        raise ConfigError(f"cannot read config file {cfg_path}: {exc}") from exc
+        raise ConfigError(
+            f"config error: CRATE_CONFIG: cannot read config file {cfg_path}: {exc}",
+            field="CRATE_CONFIG",
+        ) from exc
     try:
         data = tomllib.loads(raw.decode("utf-8"))
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
-        raise ConfigError(f"config file is not valid TOML: {exc}") from exc
+        raise ConfigError(f"config error: {cfg_path.name}: not valid TOML: {exc}") from exc
 
     runtime = data.get("runtime", {})
     for key in ("manifest_path", "blueprint_dir", "log_dir", "orders_dir"):  # DEP-05
-        if key in runtime:
+        if isinstance(runtime, dict) and isinstance(runtime.get(key), str):
             runtime[key] = (cfg_path.parent / runtime[key]).resolve()
     data["config_path"] = cfg_path
     data["config_hash"] = hashlib.sha256(raw).hexdigest()[:12]  # CFG-05
@@ -196,7 +261,13 @@ def load_settings(path: str | os.PathLike | None = None) -> Settings:
         err = exc.errors()[0]
         key = ".".join(str(p) for p in err["loc"])
         raise ConfigError(f"config error: {key}: {err['msg']}", field=key) from exc
-    ids = {item.id for item in settings.lumber_catalog}
+    ids = [item.id for item in settings.lumber_catalog]
+    for i, item_id in enumerate(ids):
+        if item_id in ids[:i]:
+            raise ConfigError(
+                f"config error: lumber_catalog.{i}.id: duplicate id '{item_id}'",
+                field=f"lumber_catalog.{i}.id",
+            )
     for key, value in settings.structure.model_dump().items():
         if key.endswith("_item") and value not in ids:
             raise ConfigError(

@@ -7,12 +7,14 @@ one tier per crate, foam as an estimated volume (M5 adds the real foam cut list)
 from __future__ import annotations
 
 from dataclasses import replace
+from decimal import Decimal
 
 from ..config import Settings
 from ..cost.calculator import cost_crate
-from ..model.design import CrateDesign, Design, PackedUnit, Placement
+from ..model.design import CrateDesign, Design, Lift, PackedUnit, Placement, SplitOption
 from ..model.order import Order
 from . import structure
+from .orient import orientation_of
 from .packaging import pack_part
 from .packer import Grid, best_grid
 
@@ -22,7 +24,7 @@ PROTOTYPE_NOTES = [
     "PROTOTYPE: foam is an estimated volume, not a cut list; the cut list comes in M5.",
     "PROTOTYPE: no strength check and no independent checker yet (M4, M7).",
     "PROTOTYPE: simplified design data: no member positions, fastener schedule or "
-    "six-direction securing table yet (M1, M9).",
+    "six-direction securing table yet (M4, M9).",
     "PROTOTYPE: a positive max_crate_gross_kg is loaded but not enforced yet; "
     "the per-crate weight cap comes in M8 (Q-19).",
 ]
@@ -54,6 +56,7 @@ def _crate(
     if extra:
         placements = [pl.model_copy(update={"x": pl.x + extra / 2}) for pl in placements]
     lumber_kg = structure.lumber_mass_kg(pieces, settings)
+    lumber_m3 = structure.piece_volume_m3(pieces)
     ux, uy, uz = grid.unit
     inside_m3 = grid.volume_mm3 / 1e9
     taken_m3 = n * ux * uy * uz / 1e9 + structure.piece_volume_m3(
@@ -73,7 +76,8 @@ def _crate(
         placements=placements,
         units=[unit] * n,
         cut_list=pieces,
-        lift=lift,
+        lift=Lift(kind="forklift" if forklift else "handholds", details=lift),
+        lumber_volume_m3=round(lumber_m3, 4),
         lumber_mass_kg=round(lumber_kg, 1),
         fastener_mass_kg=round(fastener_kg, 2),
         packaging_mass_kg=round(pack_kg, 1),
@@ -112,6 +116,7 @@ def design_order(order: Order, settings: Settings) -> Design:
             )
             placements, instance = [], 0
             ux, uy, _ = grid.unit
+            turn = orientation_of(unit.outer, grid.unit)
             for ln in lines:
                 for _ in range(ln.quantity):
                     i, j = instance % grid.nx, instance // grid.nx
@@ -121,10 +126,12 @@ def design_order(order: Order, settings: Settings) -> Design:
                             part_id=part_id,
                             instance_no=instance,
                             line_no=ln.line_no,
+                            orientation=turn,
                             size=grid.unit,
                             x=wall + i * (ux + gap),
                             y=wall + j * (uy + gap),
                             z=base_h,
+                            tier=0,  # PROTOTYPE: one tier per crate until M3
                             blocked=heavy,
                         )
                     )
@@ -142,9 +149,16 @@ def design_order(order: Order, settings: Settings) -> Design:
             if not forklift and crate.gross_kg <= settings.design.person_lift_max_kg:
                 break
         crates.append(chosen)
+    split = SplitOption(  # PROTOTYPE: the only split until M8 (SPL-06 alternatives)
+        description="One crate per part ID",
+        crate_count=len(crates),
+        total_cost=sum((c.cost.total for c in crates if c.cost), Decimal("0")),
+        total_gross_kg=round(sum(c.gross_kg for c in crates), 2),
+    )
     return Design(
         order_id=order.order_id,
         config_hash=settings.config_hash,
         crates=crates,
+        chosen_split=split,
         notes=PROTOTYPE_NOTES,
     )

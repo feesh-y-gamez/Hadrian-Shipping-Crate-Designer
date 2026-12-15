@@ -101,26 +101,36 @@ All types are pydantic models with `frozen=True`. Lengths are in **mm (float)**,
 
 ```text
 Envelope        l, w, h  (mm)        # axis-aligned box from GLB bounds
-PackedUnit      part_id, envelope, box_inside (l,w,h), outer (l,w,h), wrap_area_m2, box_area_m2, mass_kg   DES-17
+PackedUnit      part_id, envelope, box_inside (l,w,h), outer (l,w,h), wrap_area_m2, box_area_m2,
+                part_mass_kg, packaging_mass_kg, mass_kg (= part + packaging)   DES-17
 Part            id, name, material, density_kg_m3?, mass_kg, dimensions_mm, model_path, envelope
 OrderLine       line_no, part_id, quantity
 Order           order_id, po_number, customer, manifest_name, parts{id→Part}, lines[], assumed_fields[]
   .total_parts / .total_mass_kg
 
-Orientation     permutation of (l,w,h) → (x,y,z); rotation label e.g. "Z90"        DES-05
-Placement       part_id, instance_no, line_no, orientation, x, y, z (min corner of the PACKED UNIT, mm, crate-interior coords), tier
+Orientation     perm: index into (l,w,h) for each of (x,y,z); rotation label R0|Z90|X90|Y90|Y90Z90|X90Z90   DES-05
+Placement       part_id, instance_no, line_no, orientation, size (oriented x,y,z), x, y, z (min corner of the PACKED UNIT,
+                mm, crate-interior coords), tier (0 = bottom), blocked (wooden blocking, DES-07)
 FoamBlock       label ("F1"…), l, w, h (cut size incl. oversize), box (x0,y0,z0,x1,y1,z1), volume_m3   DES-18
 Member          label (e.g. "S1", "F3", "W2", "B7"), role (skid|floor_deck|floor_bearer|wall_panel|wall_cleat|lid|
                 support|blocking|hold_down|handhold), catalog_item, length_mm, box (x0,y0,z0,x1,y1,z1 in crate coords)
 Fastener        type (nail|screw), size, count, where
-CrateDesign     crate_no, interior (l,w,h), outer (l,w,h), placements[], members[], foam_blocks[], fasteners[],
-                restraints{(part instance, direction)→member/foam/unit label}, lift (forklift|handholds, details),
-                lumber_volume_m3, lumber_mass_kg, fastener_mass_kg, packaging_mass_kg, gross_kg,
+Restraint       part_id, instance_no, direction (+x|-x|+y|-y|+z|-z), by (member, foam or unit label)   DES-07
+Lift            kind (forklift|handholds), details   DES-08, DES-09
+CrateDesign     crate_no, contents (display text), interior (l,w,h), outer (l,w,h), placements[], units[] (one per
+                placement), members[], foam_blocks[], fasteners[], restraints[] (Restraint rows: a list, so the
+                design JSON has plain keys), lift (Lift), lumber_volume_m3, lumber_mass_kg, fastener_mass_kg,
+                packaging_mass_kg, parts_mass_kg, gross_kg, cost (CrateCost),
                 baseline_volume_m3 (DES-15a limit, for the check and the blueprint; log #37)
                 waste_ratio (DES-15b, waste beyond padding before lengthening; log #67)
+                lengthened_mm (DES-05b/Q-18: end-foam length added so the crate is not on end; log #53)
+                PROTOTYPE until the milestone that fills them (plan.md P0 table): cut_list[] (CutPiece: label, role,
+                catalog_item, length, width, thickness, qty; no position) until members[] in M4; foam_volume_m3 and
+                foam_blocks_est until foam_blocks[] in M5; members[], fasteners[], restraints[] empty until M4/M5
 CrateCost       material, fastener_allowance, labor, packaging, freight, oversize, overweight, total   (Decimal)
 SplitOption     description, crate_count, total_cost, total_gross_kg
-Design          order_id, config_hash, crates[], costs[], chosen_split, alternatives[] (≥ single-crate)  SPL-06
+Design          order_id, config_hash, crates[], costs[] (one per crate, from CrateDesign.cost), chosen_split,
+                alternatives[] (≥ single-crate; empty until M8), notes[] (the PROTOTYPE notes)  SPL-06
 ```
 
 `Design` is the blueprint renderer's only input and is written beside the blueprint as JSON (BLP-16).
@@ -135,7 +145,8 @@ Design          order_id, config_hash, crates[], costs[], chosen_split, alternat
 - A pydantic `Settings` model with positive and range constraints. On error, startup prints `config error: <dotted.key>: <reason>` and exits non-zero (CFG-03).
 - Relative paths in config resolve against the **config file's folder**, not the current working directory (DEP-05).
 - `config_hash` = first 12 hex characters of SHA-256 of the raw file bytes (CFG-05).
-- `Settings.assumed_values()` returns the flat list of key, value and unit that the blueprint prints (CFG-05, CST-09).
+- `Settings.assumed_values()` returns the flat list of key, value and unit that the blueprint prints (CFG-05, CST-09): every section but `runtime` (deployment settings), plus every `lumber_catalog` value. The unit is read from the key's name.
+- Every key is required; the code has no default values (CFG-01). A missing key fails like a wrong one (CFG-03).
 - Keys: everything in requirements Appendix A, plus:
 
 | Key | Default | Used by |

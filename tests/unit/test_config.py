@@ -104,13 +104,16 @@ def test_assumed_values_lists_every_value_flat(tmp_path):
     s = settings_with(
         tmp_path, ('material_cost_per_sqft = "6.00"', 'material_cost_per_sqft = "7.5"')
     )
-    rows = dict(s.assumed_values())
+    rows = {a.key: a.value for a in s.assumed_values()}
     assert rows["cost.material_cost_per_sqft"] == "7.5"
     assert rows["order.po_number"] == "PO-ASSUMED-001"
     assert rows["design.person_lift_max_kg"] == "23.0"
     assert rows["packaging.foam_oversize_mm"] == "3.0"
     # sections that hold only runtime or catalog data are not "assumed values"
-    assert not any(k.startswith(("runtime.", "lumber_catalog")) for k in rows)
+    # runtime keys (host, port, paths) are deployment settings, not assumed values
+    assert not any(k.startswith("runtime.") for k in rows)
+    # the catalog's placeholder dimensions and strength ratings are (CFG-05, spec O-4; M1)
+    assert rows["lumber_catalog.2x4.allowable_udl_kg_per_m_at_1m"] == "180.0"
 
 
 @pytest.mark.req("CFG-04")

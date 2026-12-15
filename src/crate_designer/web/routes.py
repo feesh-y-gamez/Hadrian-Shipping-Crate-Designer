@@ -48,7 +48,7 @@ def _crates(design: Design) -> list[dict]:
             "contents": c.contents,
             "outer_mm": list(c.outer),
             "gross_kg": c.gross_kg,
-            "lift": c.lift,
+            "lift": c.lift.details,
             "cost": cents(c.cost.total),
         }
         for c in design.crates

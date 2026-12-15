@@ -54,6 +54,18 @@ The **current build log** of the Shipping Crate Designer from **#99** on (Maxine
 
 **Response:** gave the brief to paste into a new chat; this chat stays on phase 1.
 
+<a id="entry-102"></a>
+## #102 — Which folder to give the Windows-support chat · 2026-12-14 · ☐
+
+> should i add the whole hadrian shippping container folder or just the monitor to that chat ?just to fix the windows sampling
+
+**Steps**
+1. Answered: neither at first. Hadrian's `monitor/` is a submodule whose git data is in Hadrian's `.git`, so sharing it alone breaks commits there and edits would show as changes in Hadrian. The new chat can clone the monitor from GitHub in its own workspace and push a branch. Real Windows testing needs Maxine's PC: a separate clone at `X:\Development\python\agentic-dev-monitor`, shared with that chat only if wanted.
+
+**Files changed:** `phase1-continued-with-monitoring-log.md`, `HANDOFF.md` (next entry #103).
+
+**Response:** no folder at first; for the Windows check, a separate clone of the monitor outside Hadrian.
+
 # Part 2 — The chat, word for word
 
 ## 2026-12-14 · Entry #99 — waiting for data
@@ -100,3 +112,11 @@ I can't open a new chat window myself, but I can make it a one-step paste for yo
 > 4. Don't change the Hadrian repo; when it's done, tell me the commit, and I'll move Hadrian's pin in my main chat.
 
 It asks the new chat to propose an approach before changing anything, because the monitor has a "no dependencies" rule and psutil would break it. It also asks it to work on a branch and leave merging to the author. When it's done, tell me here and I'll move Hadrian's pin to that version as a small step of its own. This chat stays on phase 1: next is merging the two PRs, then M1 on the PC.
+
+## 2026-12-14 · Entry #102 — which folder for the new chat
+
+**Maxine:**
+> should i add the whole hadrian shippping container folder or just the monitor to that chat ?just to fix the windows sampling
+
+**Claude:**
+Neither, at first. And not the `monitor` folder inside Hadrian, for two reasons. (1) Inside Hadrian, `monitor` is a submodule, and its git data lives in Hadrian's own `.git` folder. Shared on its own, the new chat couldn't commit or push from it, and any edits there would show up as changes in Hadrian, which is the clutter you want to avoid. (2) The new chat doesn't need your files to write the fix: it can clone the monitor repo from GitHub into its own workspace, change it there and push a branch, just as I did for Hadrian. What it can't do is test on real Windows: like me, its commands run on Linux, even with a folder from your PC shared. So the only Windows-specific part is the final check, which you run on the PC. For that, the clean way is a separate copy of the monitor, outside Hadrian. In PowerShell: `cd X:\Development\python`, `git clone https://github.com/rockfish-devs/agentic-dev-monitor.git`, then switch it to the fix branch when it's ready. If you want the new chat to see that copy, share `X:\Development\python\agentic-dev-monitor` with it, not the Hadrian folder. So: start the new chat with the brief and no folder; it will ask you to run the Windows check when it gets there.

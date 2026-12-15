@@ -42,7 +42,8 @@ Add each step to the on-screen task list, and log them in the current build log 
    - **One row per test:** test name · code under test (`file:function`) · requirement ID · **what it proves and why** (what input, which expected value and how it was worked out, and why a wrong implementation would fail it).
    - **Not covered:** every changed item with no test or only a partial one, and why (for example, needs a later milestone).
    - **Bugs found:** what, where, and whether it was fixed.
-6. **Update traceability.** Run `.venv/Scripts/python scripts/trace_report.py`.
+6. **Update traceability.** Run `.venv/Scripts/python scripts/trace_report.py`. Write down the count before and after. **It must not drop** (log #109): if a requirement loses its only test, find it and restore the test before handing on.
+6b. **Old → new mapping (log #109).** For every existing test you delete, rename or reword, put a table in the report: each old assertion, and the new test and case that now proves it, or "dropped because …". Translate assertions written for removed code to the new code; don't drop them. Don't leave dead tests behind as `pytest.skip`. Delete them and map them. Run the **full** suite, not only your own files: old tests that break are part of your work.
 7. **Hand on.** Go straight to the test validator stage (the skill `test-validator`). Don't wait for Maxine. **Stop and notify Maxine** only if a test fails because of the code and it can't be fixed within the step (CLAUDE.md, "When a stage fails").
 
 ## Rules

@@ -34,6 +34,10 @@ Follow the steps in order. Add each one to the on-screen task list and log them 
    - sections A (conflicts, each with rule, what the docs say, what the code does, and the fix), B, C, D, and the measurement table;
    - **Run history** at the end: **append** one row per run (date, step, number of conflicts, outcome). Never delete earlier rows.
 6. **Raise questions.** Where a doc is ambiguous or two docs disagree, add a `Q-n` to `Questions for Maxine.md` with a default (CLAUDE.md rule). Don't guess silently.
+6b. **Mark the step done in `plan.md`** (Maxine, log #109). The requirements validator owns the done marks; the editor doesn't tick them.
+   - **0 conflicts (COMPLIANT):** set the step's heading to ☑ with *(validated in run N, <date>)*, and mark the step's row in the P0 shortcut table "(done)" if it has one. If the editor already ticked it before this rule, keep the ☑ and add the run note.
+   - **Conflicts found:** the heading stays or goes back to ☐, with *(run N: conflicts, see check file)*.
+   - Change nothing else in `plan.md`. Say in the hand-back what you marked.
 7. **Report and ask for approval.** Tell Maxine, briefly:
    - the number of conflicts, and each one in a line;
    - whether any intent hard constraint is broken;

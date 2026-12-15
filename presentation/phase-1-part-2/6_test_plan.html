@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phase 1 part 2 (½-way point analysis): test plan</title><style>
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#14181f;--mute:#4a5565;--line:#d5dae2;--accent:#1f5fbf;--ok:#17803d;--warn:#b45309;--bad:#b42318;--grey:#8a94a4;--okbg:#e3f5ea;--warnbg:#fdf0dc;--badbg:#fde8e6;--greybg:#eceff3;--accbg:#e6eefb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--card:#171d27;--ink:#eef1f6;--mute:#aab3c2;--line:#2c3544;--accent:#6aa3ff;--ok:#4cd07f;--warn:#f0a24a;--bad:#ff7b6e;--grey:#8590a3;--okbg:#12301f;--warnbg:#3a2a10;--badbg:#3d1815;--greybg:#222a37;--accbg:#16263f}}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:1.2rem 1.4rem 4rem}
+nav.top{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+nav.top a{padding:.35rem .8rem;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.8rem;font-weight:600}
+nav.top a.here{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-size:2.4rem;line-height:1.15;margin:.2rem 0 .4rem}
+h2{font-size:1.7rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:3px solid var(--accent)}
+h3{font-size:1.2rem;margin:1.2rem 0 .3rem}
+p.lead{font-size:1.15rem;color:var(--mute);margin:.2rem 0 1rem}
+a{color:var(--accent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.kpi .n{font-size:2.3rem;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--mute);font-size:.8rem}
+ul{padding-left:1.2rem;margin:.4rem 0}li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.78rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--greybg)}
+.pill{display:inline-block;padding:.05rem .6rem;border-radius:999px;font-weight:700;font-size:.72rem;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-grey{background:var(--greybg);color:var(--mute)}.p-acc{background:var(--accbg);color:var(--accent)}
+.bar{height:2.2rem;background:var(--greybg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;padding-left:.8rem;white-space:nowrap}
+.barlabel{display:flex;justify-content:space-between;font-weight:700;margin:.8rem 0 .2rem}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin:.8rem 0}
+.tile{border-radius:10px;padding:.5rem .2rem;text-align:center;font-weight:800;font-size:.9rem;border:2px solid var(--line)}
+.t-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.t-grey{background:var(--greybg);color:var(--mute)}
+.src{color:var(--mute);font-size:.68rem;margin:.3rem 0 0}
+.src a{color:var(--mute)}
+.quote{border-left:5px solid var(--accent);padding:.1rem .8rem;margin:.4rem 0;color:var(--ink);font-style:italic;font-size:.85rem}
+.timeline{position:relative;margin:1rem 0 1rem 1rem;padding-left:1.6rem;border-left:5px solid var(--accent)}
+.ms{position:relative;margin-bottom:1.4rem}
+.ms::before{content:attr(data-n);position:absolute;left:-2.95rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg)}
+.ms .meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.75rem;color:var(--mute)}
+.ms h3{font-size:1.4rem;margin:.1rem 0 .3rem}
+.chip{display:inline-block;padding:.05rem .55rem;border-radius:8px;background:var(--accbg);font-size:.72rem}
+.foot{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1rem;border-top:2px solid var(--line);font-weight:700}
+.note{background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:.6rem 1rem;margin:1rem 0;font-size:.8rem}
+.hbar{display:flex;align-items:center;gap:.6rem;margin:.25rem 0;font-size:.8rem}
+.hbar .lab{width:6.5rem;flex:none;color:var(--mute)}
+.hbar .b{height:1.2rem;background:var(--accent);border-radius:6px;min-width:3px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media print{body{background:#fff}.wrap{padding:0}}
+td.pf{white-space:nowrap;width:5.5rem}
+td.pf label{display:block;font-size:.72rem}
+td.no{width:2rem;font-weight:700}
+td.req{width:8rem;font-size:.72rem}
+</style></head><body><div class="wrap"><nav class="top"><a href="index.html">Index</a><a href="4_architecture.html">1 Architecture</a><a href="5_agentic_workflow.html">2 Agentic workflow</a><a href="1_current_state.html">3 Current state</a><a href="2_whats_left.html">4 What is left (phase 1)</a><a href="3_how_we_got_here.html">5 How we got here</a><a href="6_test_plan.html" class="here">6 Test plan</a><a href="../index.html">Earlier set (phase 1 part 1)</a></nav>
+<h1>6. Test plan: check M1 to M6 by hand</h1>
+<p class="lead">Phase 1 part 2 (½-way point analysis). A click-through test plan for the M1 to M6 changes. Work down the page, tick Pass or Fail for each step, or print it and tick on paper.</p>
+<div class="card">
+<ul>
+<li><b>Branch:</b> <code>feat/m6-cost</code>, which holds M1 to M6 (commit <code>49fb901</code>).</li>
+<li><b>Expected results:</b> every one was seen in the real app on this branch at 01:21 PT on 2026-12-15 (log <a href="../../Phase_1_BUILD_LOG.md#entry-109">#109</a>, step 44). Prices are placeholders, so the dollar amounts check the arithmetic, not real costs.</li>
+<li><b>Requirement IDs</b> are from <a href="../../requirements.md">requirements.md</a>. Q-n refers to <a href="../../Questions%20for%20Maxine.md">Questions for Maxine.md</a>.</li>
+<li>Steps that start the app with a test config (M1 step 3, M2 step 3) need the server stopped first: press Ctrl+C in its window.</li>
+</ul>
+</div>
+
+<h2>Before you start</h2>
+<table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Requirement IDs</th><th>Pass/Fail</th></tr>
+<tr><td class="no">0.1</td><td>Open PowerShell in the repo folder, on branch <code>feat/m6-cost</code>. If there is no <code>.venv</code> folder yet, first run <code>python -m venv .venv</code> (README, "Run it").</td><td>The prompt is in the repo folder.</td><td class="req">—</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">0.2</td><td>Run <code>.venv\Scripts\python -m pip install -e .[dev]</code></td><td>The install finishes with no errors.</td><td class="req">DEP-01</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">0.3</td><td>Run <code>.venv\Scripts\python -m crate_designer</code> and leave it running.</td><td>The server starts.</td><td class="req">DEP-01</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">0.4</td><td>Open <a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a> in a browser.</td><td>The page reads "Click the button to load the order and design its crates." and the "Design crates" button is there. After the click (2.1), the order line reads "Order ORD-deaadbe16b · PO-ASSUMED-001 · Assumed customer · manifest parts.json".</td><td class="req">UI-01, ORD-02, ORD-07, UI-03</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+</table>
+
+<h2>M1: Configuration and data model</h2>
+<table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Requirement IDs</th><th>Pass/Fail</th></tr>
+<tr><td class="no">1.1</td><td>Click "Design crates", then "Open blueprint". Scroll to the end of the blueprint.</td><td>The Assumed values table lists every config placeholder with its unit.</td><td class="req">CFG-05, CST-09</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">1.2</td><td>Look at the blueprint header.</td><td>It shows a config hash.</td><td class="req">CFG-05, BLP-02</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">1.3</td><td>Error case, in the terminal. Stop the server. Copy <code>config/crate_config.toml</code> to <code>config/test.toml</code>. In <code>test.toml</code> set <code>max_waste_ratio = 2</code>. Start with <code>$env:CRATE_CONFIG="config/test.toml"; .venv\Scripts\python -m crate_designer</code></td><td>The app does not start, and prints <code>config error: design.max_waste_ratio: Input should be less than 1</code></td><td class="req">CFG-02, CFG-03, NFR-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">1.4</td><td>Clean up: <code>Remove-Item Env:CRATE_CONFIG</code>, then delete <code>config/test.toml</code>. Start the app again as in 0.3.</td><td>The page loads as in 0.4.</td><td class="req">—</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+</table>
+
+<h2>M2: Order intake and geometry</h2>
+<table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Requirement IDs</th><th>Pass/Fail</th></tr>
+<tr><td class="no">2.1</td><td>Click "Design crates". Read the Order manifest table.</td><td>9 lines: PART-001 Machined steel bracket, 4140 steel, 21.5 kg, 360 × 220 × 258, qty 1, 4 and 8; PART-002 Long steel shaft, 27.0 kg, 1530 × 172 × 172, qty 1, 2 and 4; PART-003 Irregular aluminum housing, 6061-T6 aluminum, 11.8 kg, 435 × 445 × 254, qty 1, 4 and 8.</td><td class="req">ORD-03, ORD-06, ORD-09, UI-02</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">2.2</td><td>Read the totals line.</td><td>"9 lines · 33 parts · 621.9 kg"</td><td class="req">UI-03, ORD-06</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">2.3</td><td>Error cases, in the terminal. Stop the server. Copy <code>config/crate_config.toml</code> to <code>config/test.toml</code> and set <code>manifest_path</code> to one bad fixture below (paths are relative to the config folder). Start with <code>$env:CRATE_CONFIG="config/test.toml"; .venv\Scripts\python -m crate_designer</code>, open the page and click "Design crates". Repeat for each fixture.</td><td>See 2.3a to 2.3d.</td><td class="req">UI-07, NFR-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">2.3a</td><td><code>../tests/fixtures/bad/mass_negative/parts.json</code></td><td>The error panel shows a message naming the part and field, such as <code>part P: mass_kg: Input should be greater than 0</code></td><td class="req">ORD-03, UI-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">2.3b</td><td><code>../tests/fixtures/bad/dotdot_path/parts.json</code></td><td>The error panel shows a message naming the part and field, such as <code>part P: model: the model path points outside the manifest folder</code></td><td class="req">ORD-04, NFR-06, UI-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">2.3c</td><td><code>../tests/fixtures/bad/wrong_scale/parts.json</code></td><td>The error panel shows a message naming the part and field, such as <code>part P: dimensions_mm: the 3D model measures (200000.0, 100000.0, 50000.0) mm, which does not match dimensions_mm (200.0, 100.0, 50.0) (axis x, tolerance +/-1.0 mm)</code></td><td class="req">ORD-05, UI-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">2.3d</td><td><code>../tests/fixtures/bad/schema_version_2/parts.json</code></td><td>The error panel shows a message naming the part and field, such as <code>manifest: schema_version: version '2.0' is not supported (this reader understands 1.x)</code></td><td class="req">ORD-03, UI-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">2.4</td><td>Clean up: <code>Remove-Item Env:CRATE_CONFIG</code>, then delete <code>config/test.toml</code>. Start the app again as in 0.3 and click "Design crates".</td><td>The manifest shows the 9 lines of 2.1 again.</td><td class="req">—</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+</table>
+
+<h2>M3: Packaging and packing one crate</h2>
+<table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Requirement IDs</th><th>Pass/Fail</th></tr>
+<tr><td class="no">3.1</td><td>Read the Crates table.</td><td>Crate 1: 13 × bracket, outer 2277 × 779 × 544, 415.6 kg, USD 2279.07. Crate 2: 7 × shaft, 1676 × 1668 × 458, 369.7 kg, USD 2198.31. Crate 3: 13 × housing, 1552 × 1358 × 721, 284.4 kg, USD 1733.20.</td><td class="req">UI-05, DES-13</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">3.2</td><td>Add up the crate contents: 13 + 7 + 13.</td><td>33, the same as the 33 parts in the totals line (2.2).</td><td class="req">SPL-01</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">3.3</td><td>Read the notes below the tables.</td><td>3 PROTOTYPE notes: one crate per part ID until M8; no independent checker until M7; weight cap not enforced until M8.</td><td class="req">DES-12, DES-16, SPL-03 (not met yet; the notes say so)</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">3.4</td><td>Click "Open blueprint".</td><td>The link opens the saved blueprint. For each crate it has: Plan view, Side view, Packing list, Foam cut list, Cut list, Fastener schedule, Strength checks (DES-10), Assembly steps, Cost. At the end come Wood specification and Assumed values.</td><td class="req">UI-06, BLP-05, BLP-07, BLP-08, BLP-10, BLP-12</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">3.5</td><td>In the blueprint, read crate 1's info table.</td><td>Compactness limit (DES-15) "0.573 m³; this crate 0.564 m³", and "Waste beyond padding: 1% (limit 15%)".</td><td class="req">DES-15</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">3.6</td><td>Read crate 1's Packing list.</td><td>PART-001 ×13, 2 layers of bubble wrap, box inside 380 × 240 × 278 mm, packed size 394 × 254 × 292 mm, double-wall corrugated.</td><td class="req">DES-17, BLP-05, BLP-11</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+</table>
+
+<h2>M4: Crate structure, strength and weight</h2>
+<table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Requirement IDs</th><th>Pass/Fail</th></tr>
+<tr><td class="no">4.1</td><td>On the page, read the Lifting column of the Crates table.</td><td>Crate 1 reads "Forklift: 3 skids (4x6 on edge, 140 mm high), fork openings 256 mm wide, entry from both ends." Crates 2 and 3 read the same with openings of 700 mm and 546 mm.</td><td class="req">DES-08, BLP-09</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">4.2</td><td>In the blueprint, read crate 1's gross weight line.</td><td>"415.6 kg (916 lb): parts 279.5 kg, wood 123.4 kg, fasteners 1.03 kg, packaging and foam 11.7 kg"</td><td class="req">DES-11, BLP-03</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">4.3</td><td>Read crate 1's Cut list.</td><td>It starts with S1–S3 skid 4x6, D1 floor deck ply18, and B1–B26 floor bearers 2x4.</td><td class="req">DES-01, BLP-05</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">4.4</td><td>Read crate 1's Fastener schedule.</td><td>It lists 8d common nails, for example 51 for the floor deck to the skids. Only nails and screws appear.</td><td class="req">DES-02, BLP-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">4.5</td><td>Read the Strength checks table of each crate.</td><td>74, 51 and 35 rows for crates 1 to 3. Every Load kg is below its Rated kg.</td><td class="req">DES-10</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">4.6</td><td>Read the Assembly steps.</td><td>They say to screw blocking (K) on all four sides of every box over 15 kg.</td><td class="req">DES-07, BLP-08</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+</table>
+
+<h2>M5: Foam fill</h2>
+<table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Requirement IDs</th><th>Pass/Fail</th></tr>
+<tr><td class="no">5.1</td><td>Read the Foam cut list heading of each crate.</td><td>Crate 1: "polyethylene 2.2 lb/ft3: 105 blocks, 0.152 m³ in total". Crate 2: 57 blocks (0.118 m³). Crate 3: 10 blocks (0.180 m³).</td><td class="req">DES-18, BLP-05</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">5.2</td><td>Look at a few block sizes.</td><td>They are cut sizes: rounded up to 5 mm, plus 3 mm, so every size ends in 3 or 8.</td><td class="req">DES-18</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">5.3</td><td>Look at the block labels, then crate 1's Assembly steps.</td><td>The labels run F1… in order. The assembly steps say "Cut the foam blocks F1–F105".</td><td class="req">DES-18, BLP-08</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+</table>
+
+<h2>M6: Cost</h2>
+<table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Requirement IDs</th><th>Pass/Fail</th></tr>
+<tr><td class="no">6.1</td><td>On the page, read the Cost lines table (columns Crate 1, Crate 2, Crate 3, Total).</td><td>
+<table><tr><th>Line</th><th>Crate 1</th><th>Crate 2</th><th>Crate 3</th><th>Total</th></tr>
+<tr><td>Material</td><td>697.58</td><td>1007.94</td><td>699.19</td><td>2404.71</td></tr>
+<tr><td>Fastener allowance</td><td>34.88</td><td>50.40</td><td>34.96</td><td>120.24</td></tr>
+<tr><td>Labor</td><td>472.50</td><td>373.50</td><td>301.50</td><td>1147.50</td></tr>
+<tr><td>Packaging</td><td>311.79</td><td>199.70</td><td>197.34</td><td>708.83</td></tr>
+<tr><td>Freight</td><td>412.32</td><td>366.77</td><td>300.21</td><td>1079.30</td></tr>
+<tr><td>Oversize</td><td>150.00</td><td>0.00</td><td>0.00</td><td>150.00</td></tr>
+<tr><td>Overweight</td><td>200.00</td><td>200.00</td><td>200.00</td><td>600.00</td></tr>
+<tr><td><b>Total</b></td><td><b>2279.07</b></td><td><b>2198.31</b></td><td><b>1733.20</b></td><td><b>6210.58</b></td></tr></table>
+</td><td class="req">CST-01, CST-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">6.2</td><td>Add up a column by hand.</td><td>It equals its total. For crate 1: 697.58 + 34.88 + 472.50 + 311.79 + 412.32 + 150.00 + 200.00 = 2279.07.</td><td class="req">CST-01, CST-07, Q-30</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">6.3</td><td>Compare Fastener allowance with Material in each column.</td><td>It is 5% of Material (config <code>fastener_allowance_pct = "5"</code>): 34.88, 50.40, 34.96.</td><td class="req">CST-03</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">6.4</td><td>Read the Oversize and Overweight rows.</td><td>Oversize 150.00 for crate 1 only, the only crate longer than 6 ft (2277 mm). Overweight 200.00 for every crate.</td><td class="req">CST-06</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">6.5</td><td>Read the total line under the Crates table.</td><td>"Total: 3 crates · 1069.8 kg · USD 6210.58", the same as the Total column.</td><td class="req">UI-05, CST-07</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+<tr><td class="no">6.6</td><td>In the blueprint, look at each crate's Cost section and the Assumed values table.</td><td>Each crate has a Cost section. The cost parameters are in the Assumed values table.</td><td class="req">CST-07, CST-09, BLP-10</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+</table>
+
+<h2>Automated checks</h2>
+<table><tr><th>#</th><th>Action</th><th>Expected result</th><th>Requirement IDs</th><th>Pass/Fail</th></tr>
+<tr><td class="no">7.1</td><td>Stop the server. Run <code>.venv\Scripts\python scripts/compliance_check.py</code></td><td>pytest 279 passed, ruff clean, traceability 85/94, 0 hardcoded numbers, all measurements pass.</td><td class="req">NFR-01, NFR-03, CFG-01</td><td class="pf"><label><input type="checkbox"> Pass</label><label><input type="checkbox"> Fail</label></td></tr>
+</table>
+<p class="src">Source: log <a href="../../Phase_1_BUILD_LOG.md#entry-109">#109</a>, steps 39 and 44; <a href="../../intent-requirements-spec-check-phase1.md">compliance report run 12</a>; <a href="../../config/crate_config.toml">config/crate_config.toml</a>; bad fixtures in <code>tests/fixtures/bad/</code>; <a href="../../scripts/compliance_check.py">scripts/compliance_check.py</a></p>
+<div class="foot"><a href="3_how_we_got_here.html">← 5 How we got here</a><a href="index.html">Index</a><a href="index.html">Index →</a></div></div></body></html>

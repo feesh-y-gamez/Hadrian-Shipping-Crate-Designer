@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shipping Crate Designer: Phase 1 part 2 (½-way point analysis)</title><style>
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#14181f;--mute:#4a5565;--line:#d5dae2;--accent:#1f5fbf;--ok:#17803d;--warn:#b45309;--bad:#b42318;--grey:#8a94a4;--okbg:#e3f5ea;--warnbg:#fdf0dc;--badbg:#fde8e6;--greybg:#eceff3;--accbg:#e6eefb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--card:#171d27;--ink:#eef1f6;--mute:#aab3c2;--line:#2c3544;--accent:#6aa3ff;--ok:#4cd07f;--warn:#f0a24a;--bad:#ff7b6e;--grey:#8590a3;--okbg:#12301f;--warnbg:#3a2a10;--badbg:#3d1815;--greybg:#222a37;--accbg:#16263f}}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:1.2rem 1.4rem 4rem}
+nav.top{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+nav.top a{padding:.35rem .8rem;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.8rem;font-weight:600}
+nav.top a.here{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-size:2.4rem;line-height:1.15;margin:.2rem 0 .4rem}
+h2{font-size:1.7rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:3px solid var(--accent)}
+h3{font-size:1.2rem;margin:1.2rem 0 .3rem}
+p.lead{font-size:1.15rem;color:var(--mute);margin:.2rem 0 1rem}
+a{color:var(--accent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.kpi .n{font-size:2.3rem;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--mute);font-size:.8rem}
+ul{padding-left:1.2rem;margin:.4rem 0}li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.78rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--greybg)}
+.pill{display:inline-block;padding:.05rem .6rem;border-radius:999px;font-weight:700;font-size:.72rem;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-grey{background:var(--greybg);color:var(--mute)}.p-acc{background:var(--accbg);color:var(--accent)}
+.bar{height:2.2rem;background:var(--greybg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;padding-left:.8rem;white-space:nowrap}
+.barlabel{display:flex;justify-content:space-between;font-weight:700;margin:.8rem 0 .2rem}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin:.8rem 0}
+.tile{border-radius:10px;padding:.5rem .2rem;text-align:center;font-weight:800;font-size:.9rem;border:2px solid var(--line)}
+.t-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.t-grey{background:var(--greybg);color:var(--mute)}
+.src{color:var(--mute);font-size:.68rem;margin:.3rem 0 0}
+.src a{color:var(--mute)}
+.quote{border-left:5px solid var(--accent);padding:.1rem .8rem;margin:.4rem 0;color:var(--ink);font-style:italic;font-size:.85rem}
+.timeline{position:relative;margin:1rem 0 1rem 1rem;padding-left:1.6rem;border-left:5px solid var(--accent)}
+.ms{position:relative;margin-bottom:1.4rem}
+.ms::before{content:attr(data-n);position:absolute;left:-2.95rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg)}
+.ms .meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.75rem;color:var(--mute)}
+.ms h3{font-size:1.4rem;margin:.1rem 0 .3rem}
+.chip{display:inline-block;padding:.05rem .55rem;border-radius:8px;background:var(--accbg);font-size:.72rem}
+.foot{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1rem;border-top:2px solid var(--line);font-weight:700}
+.note{background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:.6rem 1rem;margin:1rem 0;font-size:.8rem}
+.hbar{display:flex;align-items:center;gap:.6rem;margin:.25rem 0;font-size:.8rem}
+.hbar .lab{width:6.5rem;flex:none;color:var(--mute)}
+.hbar .b{height:1.2rem;background:var(--accent);border-radius:6px;min-width:3px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media print{body{background:#fff}.wrap{padding:0}}
+</style></head><body><div class="wrap"><nav class="top"><a href="index.html" class="here">Index</a><a href="4_architecture.html">1 Architecture</a><a href="5_agentic_workflow.html">2 Agentic workflow</a><a href="1_current_state.html">3 Current state</a><a href="2_whats_left.html">4 What is left (phase 1)</a><a href="3_how_we_got_here.html">5 How we got here</a><a href="6_test_plan.html">6 Test plan</a><a href="../index.html">Earlier set (phase 1 part 1)</a></nav>
+<h1>Shipping Crate Designer</h1>
+<p class="lead">Phase 1 part 2 (½-way point analysis), updated 2026-12-15 (logs <a href="../../Phase_1_BUILD_LOG.md#entry-109">#109</a> and <a href="../../Phase_1_BUILD_LOG.md#entry-110">#110</a>). Measured on branch <code>feat/m6-cost</code>, commit <code>49fb901</code>.</p>
+<div class="card">
+<p style="font-size:1.1rem">Phase 1 is a local Python web server that designs wooden shipping crates for one order and writes a printable blueprint. M1 to M6 ran through the factory workflow on the night of 2026-12-14/15. The sample order of 33 parts now designs to 3 crates, 1,069.8 kg, USD 6,210.58 at placeholder prices, with positioned members, strength checks, labelled foam blocks and every cost line shown.</p>
+<ul>
+<li><b>On plan.</b> 8 of 14 plan items are built (P0, M0, M1–M6), all validated (runs 7–12). Nothing is merged into <code>main</code> yet: six stacked branches, pushed to GitHub on 2026-12-15 for review.</li>
+<li><b>Coverage on M6:</b> 98% of code lines run under the tests (1,725 lines, 43 not run); <code>strength.py</code> is the low one at 93%.</li>
+<li><b>Tests:</b> 279 tests passing in 215 test functions.</li>
+<li><b>Traceability:</b> 85 of 94 phase 1 requirements have at least one test (80 at the start of the run). The 9 without one: DEP-02, NFR-02, NFR-05, NFR-06, NFR-09, SPL-03, SPL-04, SPL-05, SPL-07. The SPL ones belong to M8, the splitter.</li>
+<li><b>Build time M1–M6:</b> 1 h 58 min, from 23:30 PT on 2026-12-14 to 01:28 PT on 2026-12-15.</li>
+<li><b>Phase 2:</b> no requirements moved; 5 candidates are in <a href="../../Questions%20for%20Maxine.md#q-31">Q-31</a>.</li>
+</ul>
+<p class="src">Source: <a href="../../Phase_1_BUILD_LOG.md#entry-110">log #110, halfway analysis</a>; <a href="../../plan.md">plan.md</a>; <a href="../../HANDOFF.md">HANDOFF.md</a>; <a href="../../BLOCKERS.md">BLOCKERS.md</a>; <a href="../../Questions%20for%20Maxine.md">Questions for Maxine.md</a>; <a href="../../intent-requirements-spec-check-phase1.md">intent-requirements-spec-check-phase1.md</a> (runs 7–12)</p>
+</div>
+<div class="grid">
+<a class="card" href="4_architecture.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">1. Architecture</h2><p>Layers, UML class and sequence diagrams of the code after M6, built vs planned.</p></a>
+<a class="card" href="5_agentic_workflow.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">2. Agentic workflow</h2><p>The Opus editor, the three Sonnet checkers, the new rules, the M6 kick-back.</p></a>
+<a class="card" href="1_current_state.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">3. Current state</h2><p>Percent done, each step with its validation run, what works, test status.</p></a>
+<a class="card" href="2_whats_left.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">4. What is left (phase 1)</h2><p>Ranked gaps, open questions, M7 to M12 and the speed risk for M8.</p></a>
+<a class="card" href="3_how_we_got_here.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">5. How we got here</h2><p>Timeline, the M1–M6 build-time table, and the workflows we built.</p></a>
+<a class="card" href="6_test_plan.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">6. Test plan</h2><p>A click-through check of M1 to M6 in the real app, with the expected results and a pass/fail box per step.</p></a>
+</div>
+<div class="foot"><span></span><a href="index.html">Index</a><a href="4_architecture.html">1 Architecture →</a></div></div></body></html>

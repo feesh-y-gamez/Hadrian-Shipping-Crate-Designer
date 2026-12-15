@@ -320,3 +320,18 @@ Questions Claude raised while building. Each one says where it came from (the bu
 - **Raised in:** [log #109](Phase_1_BUILD_LOG.md#entry-109), M6 editor
 - **Question:** Costs are exact decimals, rounded to the cent only for display (CST-08). Each line rounded on its own can leave the shown lines a cent away from the shown total, but CST-07 says the lines sum to the total. The default moves at most one cent on the lines that rounding moved furthest, so every shown column adds up. The exact values in the design data are not changed. Across a row of the order table (crate 1 + crate 2 + … vs. the total column), a cent can still differ. Is that acceptable, or should the total column be the sum of the shown crate amounts?
 - **Default until answered:** adjust within each column (largest remainder); rows may differ by a cent.
+
+<a id="q-31"></a>
+## Q-31 — Which halfway-analysis candidates move to phase 2?
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #110](Phase_1_BUILD_LOG.md#entry-110), the phase 1 halfway analysis
+- **Question:** Building M1–M6 brought up several items that phase 1's requirements don't cover. Each one has a phase 1 default in use:
+  1. real strength values instead of the placeholder ratings (Q-3, Q-29);
+  2. real skid and fork spacing (Q-28);
+  3. hold-downs that need more than the 25 mm foam room (Q-27);
+  4. foam blocks limited to the stock plank sizes (today a block can be any size);
+  5. speed for big orders: a 60-unit crate takes 4–7 s, and M8's splitter will try many layouts (UI-08 allows 30 s).
+
+  Should these be added to `phase-2-intent-considerations.md`?
+- **Default until answered:** they stay as phase 2 candidates in the build log only. `phase-2-intent-considerations.md` is not changed until Maxine says so. Item 5 is watched in M8 (BLOCKERS.md).

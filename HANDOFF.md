@@ -1,4 +1,34 @@
-# Handoff — where we are and what's next (2026-12-13, after log #53)
+# Handoff — where we are and what's next (2026-12-15, after log #110)
+
+**Read this first.** Then read [CLAUDE.md](CLAUDE.md). The section below is the current state. The older sections further down (from log #53) are kept for history.
+
+## Now: M1–M6 built and validated, nothing merged (logs #109–#110, Windows PC)
+
+| Area | State |
+|---|---|
+| Plan | **8 of 14 plan items built:** P0, M0, M1–M6. M1–M6 are ☑ in plan.md, each validated by the requirements validator (runs 7–12, 0 conflicts). Next is **M7**, the independent checker. |
+| Branches | Six stacked local branches, one per step, each merged forward: `feat/m1-config-model` (main tree), then `feat/m2-order-intake` … `feat/m6-cost` (worktrees `../hadrian-m2` … `../hadrian-m6`). **`feat/m6-cost` holds all of M1–M6.** Nothing is pushed (BLOCKERS B-3, B-9). PR #5 (M0/A14) is still open. |
+| Tests on `feat/m6-cost` | **279 passed**, 0 skipped, ruff clean, **98 %** line coverage (strength.py 93 %), traceability **85/94**, 0 hardcoded numbers. |
+| Sample order | 9 lines, 33 parts, 621.9 kg → **3 crates, 1,069.8 kg, USD 6,210.58**, about 150 ms. All three crates are forklift crates with positioned members, foam blocks (105, 57, 10), strength checks and a fastener schedule; every cost line is shown per crate and in total. |
+| Build time | M1–M6 took **1 h 58 min** (23:30–01:28 PT). Table in [log #110](Phase_1_BUILD_LOG.md#entry-110). |
+| Halfway analysis | [Log #110](Phase_1_BUILD_LOG.md#entry-110): on plan; no requirements moved to phase 2; 5 candidates in [Q-31](Questions%20for%20Maxine.md#q-31). It is also in the monitor event timeline (item `phase1-halfway-analysis`). |
+| Presentation | `presentation/phase-1-part-2/`, "Phase 1 part 2 (½-way point analysis)": the same pages as `presentation/` updated, plus `6_test_plan.html`, a click-through test plan for M1–M6. |
+| Open questions | Q-24, Q-25, Q-27 (hold-down room), Q-28 (skid span), Q-29 (strength rules), Q-30 (cent rounding of shown lines), Q-31 (phase 2 candidates). Defaults in use. |
+| Blockers | [BLOCKERS.md](BLOCKERS.md) B-1 … B-9. Needs Maxine: push and PRs (B-3, B-9), PR #5 first (B-1); B-7 (speed risk for M8); B-8 (folding the old blueprint tests). |
+
+**Workflow rules added in this run** (CLAUDE.md, agents and skills):
+- one test function per code function (Q-26);
+- mutation checks only in a scratch copy, within one run of the step's tests (small overruns accepted), and never adding tests;
+- never change production code to make a test fail;
+- the requirements validator marks the plan.md step ☑;
+- test builders give an old → new mapping table for every deleted or reworded test, and traceability must not drop;
+- validators write only inside the worktree named in their brief.
+
+**Resume:** in `../hadrian-m6`, run `PYTHONPATH=src ../Hadrian-Shipping-Crate-Designer/.venv/Scripts/python -m pytest -q` (expect 279 passed). Then ask Maxine about pushing (B-9) and start M7 on a new branch from `feat/m6-cost`.
+
+---
+
+# Earlier handoff (2026-12-13, after log #53)
 
 **Read this first** if you are picking up the Shipping Crate Designer project: a new agent, a new session or a new machine. Then read [CLAUDE.md](CLAUDE.md) for the working rules. Everything needed to continue is in this file and the files it links to.
 

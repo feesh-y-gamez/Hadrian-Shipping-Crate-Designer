@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phase 1 part 2 (½-way point analysis): current state</title><style>
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#14181f;--mute:#4a5565;--line:#d5dae2;--accent:#1f5fbf;--ok:#17803d;--warn:#b45309;--bad:#b42318;--grey:#8a94a4;--okbg:#e3f5ea;--warnbg:#fdf0dc;--badbg:#fde8e6;--greybg:#eceff3;--accbg:#e6eefb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--card:#171d27;--ink:#eef1f6;--mute:#aab3c2;--line:#2c3544;--accent:#6aa3ff;--ok:#4cd07f;--warn:#f0a24a;--bad:#ff7b6e;--grey:#8590a3;--okbg:#12301f;--warnbg:#3a2a10;--badbg:#3d1815;--greybg:#222a37;--accbg:#16263f}}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:1.2rem 1.4rem 4rem}
+nav.top{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+nav.top a{padding:.35rem .8rem;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.8rem;font-weight:600}
+nav.top a.here{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-size:2.4rem;line-height:1.15;margin:.2rem 0 .4rem}
+h2{font-size:1.7rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:3px solid var(--accent)}
+h3{font-size:1.2rem;margin:1.2rem 0 .3rem}
+p.lead{font-size:1.15rem;color:var(--mute);margin:.2rem 0 1rem}
+a{color:var(--accent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.kpi .n{font-size:2.3rem;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--mute);font-size:.8rem}
+ul{padding-left:1.2rem;margin:.4rem 0}li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.78rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--greybg)}
+.pill{display:inline-block;padding:.05rem .6rem;border-radius:999px;font-weight:700;font-size:.72rem;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-grey{background:var(--greybg);color:var(--mute)}.p-acc{background:var(--accbg);color:var(--accent)}
+.bar{height:2.2rem;background:var(--greybg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;padding-left:.8rem;white-space:nowrap}
+.barlabel{display:flex;justify-content:space-between;font-weight:700;margin:.8rem 0 .2rem}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin:.8rem 0}
+.tile{border-radius:10px;padding:.5rem .2rem;text-align:center;font-weight:800;font-size:.9rem;border:2px solid var(--line)}
+.t-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.t-grey{background:var(--greybg);color:var(--mute)}
+.src{color:var(--mute);font-size:.68rem;margin:.3rem 0 0}
+.src a{color:var(--mute)}
+.quote{border-left:5px solid var(--accent);padding:.1rem .8rem;margin:.4rem 0;color:var(--ink);font-style:italic;font-size:.85rem}
+.timeline{position:relative;margin:1rem 0 1rem 1rem;padding-left:1.6rem;border-left:5px solid var(--accent)}
+.ms{position:relative;margin-bottom:1.4rem}
+.ms::before{content:attr(data-n);position:absolute;left:-2.95rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg)}
+.ms .meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.75rem;color:var(--mute)}
+.ms h3{font-size:1.4rem;margin:.1rem 0 .3rem}
+.chip{display:inline-block;padding:.05rem .55rem;border-radius:8px;background:var(--accbg);font-size:.72rem}
+.foot{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1rem;border-top:2px solid var(--line);font-weight:700}
+.note{background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:.6rem 1rem;margin:1rem 0;font-size:.8rem}
+.hbar{display:flex;align-items:center;gap:.6rem;margin:.25rem 0;font-size:.8rem}
+.hbar .lab{width:6.5rem;flex:none;color:var(--mute)}
+.hbar .b{height:1.2rem;background:var(--accent);border-radius:6px;min-width:3px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media print{body{background:#fff}.wrap{padding:0}}
+</style></head><body><div class="wrap"><nav class="top"><a href="index.html">Index</a><a href="4_architecture.html">1 Architecture</a><a href="5_agentic_workflow.html">2 Agentic workflow</a><a href="1_current_state.html" class="here">3 Current state</a><a href="2_whats_left.html">4 What is left (phase 1)</a><a href="3_how_we_got_here.html">5 How we got here</a><a href="6_test_plan.html">6 Test plan</a><a href="../index.html">Earlier set (phase 1 part 1)</a></nav>
+<h1>3. Where phase 1 stands now</h1>
+<p class="lead">Phase 1 part 2 (½-way point analysis). M1 to M6 are built and validated, on six stacked branches, pushed to GitHub on 2026-12-15. Nothing new is merged into <code>main</code>. Every validation run since the earlier set found 0 conflicts. Status as of log <a href="../../Phase_1_BUILD_LOG.md#entry-110">#110</a> (2026-12-15), measured on <code>feat/m6-cost</code>, commit <code>49fb901</code>.</p>
+
+<div class="card">
+<div class="barlabel"><span>Plan steps built</span><span>8 of 14 = 57%</span></div>
+<div class="bar"><div style="width:57.1%;min-width:4rem">57%</div></div>
+<div class="barlabel"><span>Plan steps merged to main</span><span>2 of 14 = 14%</span></div>
+<div class="bar"><div style="width:14.3%;min-width:4rem">14%</div></div>
+<div class="tiles"><div class="tile t-ok">P0</div><div class="tile t-ok">M0</div><div class="tile t-ok">M1</div><div class="tile t-ok">M2</div><div class="tile t-ok">M3</div><div class="tile t-ok">M4</div><div class="tile t-ok">M5</div><div class="tile t-ok">M6</div><div class="tile t-grey">M7</div><div class="tile t-grey">M8</div><div class="tile t-grey">M9</div><div class="tile t-grey">M10</div><div class="tile t-grey">M11</div><div class="tile t-grey">M12</div></div>
+<p class="src">Green = built (ticked in plan.md). Grey = not started.</p>
+<h3>How the 57% is computed</h3>
+<ul>
+<li>The same method as the earlier set. The plan has 14 steps: P0, M0, M1 to M12 (<a href="../../plan.md">plan.md</a>). Each counts equally.</li>
+<li>A step counts as built if plan.md ticks it: P0, M0 and M1 to M6, so 8 of 14 = 57%. M4, M5 and M6 carry "(validated in run 10/11/12, 2026-12-15)". M1 to M3 were ticked in commit <code>432bd0c</code>, after runs 7 to 9.</li>
+<li>Steps are not equal in size, so this is a count, not effort. Milestones only (M0 to M12): 7 of 13 = 54%. The two big steps left are M7 (an independent checker that re-implements every rule) and M8 (the splitter) (log #110).</li>
+<li>Merged to <code>main</code>: still only P0 and M0 (PR #4, commit <code>67dead2</code>). plan.md still says "tick the box when a milestone is merged", but since log <a href="../../Phase_1_BUILD_LOG.md#entry-109">#109</a> (step 18) the requirements validator ticks a step when it finds it COMPLIANT. So built and merged now differ.</li>
+</ul>
+<p class="src">Source: <a href="../../plan.md">plan.md</a>; <a href="../../HANDOFF.md">HANDOFF.md, "Now"</a>; log <a href="../../Phase_1_BUILD_LOG.md#entry-110">#110</a>, "Are we on plan?"</p>
+</div>
+
+<div class="grid">
+<div class="kpi"><div class="n">279</div><div class="l">tests passed in 215 test functions, 0 skipped, ruff clean (compliance run 12)</div></div>
+<div class="kpi"><div class="n">98%</div><div class="l">line coverage of the package: 1,725 lines, 43 not run. Lowest: <code>strength.py</code> 93%.</div></div>
+<div class="kpi"><div class="n">85 / 94</div><div class="l">requirement IDs with a test = 90% (80 at the start of the run). This is test coverage, not progress.</div></div>
+<div class="kpi"><div class="n">0</div><div class="l">conflicts in runs 7 to 12 (M1 to M6), all COMPLIANT. A1 to A14 stay fixed.</div></div>
+</div>
+<p class="src">Source: log <a href="../../Phase_1_BUILD_LOG.md#entry-110">#110</a>, "How is our test coverage?"; <a href="../../test-reports/M6-test-validation.md">test-reports/M6-test-validation.md</a>; <a href="../../intent-requirements-spec-check-phase1.md">compliance report, run 12</a></p>
+
+<h2>Each plan step</h2>
+<table><tr><th>Step</th><th>What</th><th>State</th><th>Evidence</th></tr>
+<tr><td><b>P0</b></td><td>Rough end-to-end prototype</td><td><span class="pill p-ok">Merged (PR #4)</span></td><td>Log <a href="../../Phase_1_BUILD_LOG.md#entry-32">#32</a>; merged into <code>main</code> by PR #4. M2 to M6 replaced its intake, packing, structure, foam and cost shortcuts (plan.md P0 table). Still prototype: one crate per part ID (M8), weight cap not enforced (M8), no checker (M7).</td></tr>
+<tr><td><b>M0</b></td><td>Project skeleton</td><td><span class="pill p-ok">Merged (PR #4)</span></td><td>Log <a href="../../Phase_1_BUILD_LOG.md#entry-30">#30</a>; merged by PR #4. The A14 fix (15% waste rule) is in PR #5, still open.</td></tr>
+<tr><td><b>M1</b></td><td>Configuration and data model</td><td><span class="pill p-ok">Validated, run 7</span> <span class="pill p-grey">not merged</span></td><td>Branch <code>feat/m1-config-model</code>; editor <code>e594b9b</code>, stages 3–5 <code>619e047</code>. 230 tests, traceability 80/94. Every config key required; all spec §3 types. <a href="../../test-reports/M1-tests.md">tests</a>, <a href="../../test-reports/M1-test-validation.md">validation</a>.</td></tr>
+<tr><td><b>M2</b></td><td>Order intake and geometry</td><td><span class="pill p-ok">Validated, run 8</span> <span class="pill p-grey">not merged</span></td><td>Branch <code>feat/m2-order-intake</code>; editor <code>580e5db</code>, stages 3–5 <code>62129f0</code>. 256 tests. <code>schema_version</code> check, errors name part and field, 9 good and 28 bad fixtures. <a href="../../test-reports/M2-tests.md">tests</a>, <a href="../../test-reports/M2-test-validation.md">validation</a>.</td></tr>
+<tr><td><b>M3</b></td><td>Packaging and packing one crate</td><td><span class="pill p-ok">Validated, run 9</span> <span class="pill p-grey">not merged</span></td><td>Branch <code>feat/m3-packing</code>; editor <code>e41cdad</code>, stages 3–5 <code>bea09fa</code>. 168 tests on the branch, 260 after M2 was merged in. Tiers, MaxRects per tier, baseline always a candidate, cheapest crate kept. Test validation: GAPS FOUND, then PASS. <a href="../../test-reports/M3-tests.md">tests</a>, <a href="../../test-reports/M3-test-validation.md">validation</a>.</td></tr>
+<tr><td><b>M4</b></td><td>Structure, strength, weight</td><td><span class="pill p-ok">Validated, run 10</span> <span class="pill p-grey">not merged</span></td><td>Branch <code>feat/m4-structure</code>; editor <code>75dbeaf</code>, <code>f11a6ee</code>, stages 3–5 <code>8c1da13</code>. 278 tests, traceability 83/94. Positioned members, fasteners, restraints, simple-beam strength checks (DES-10). Questions Q-27 to Q-29. <a href="../../test-reports/M4-tests.md">tests</a>, <a href="../../test-reports/M4-test-validation.md">validation</a>.</td></tr>
+<tr><td><b>M5</b></td><td>Foam fill</td><td><span class="pill p-ok">Validated, run 11</span> <span class="pill p-grey">not merged</span></td><td>Branch <code>feat/m5-foam</code>; editor <code>652ba60</code>, stages 3–5 <code>b13bb47</code>. 284 tests, traceability 84/94. Blocks F1…Fn, foam cut list; foam blocks 105, 57 and 10. <a href="../../test-reports/M5-tests.md">tests</a>, <a href="../../test-reports/M5-test-validation.md">validation</a>.</td></tr>
+<tr><td><b>M6</b></td><td>Cost</td><td><span class="pill p-ok">Validated, run 12</span> <span class="pill p-grey">not merged</span></td><td>Branch <code>feat/m6-cost</code>; editor <code>cc38666</code>, <code>432bd0c</code>, stages 3–5 <code>49fb901</code>. 279 tests, traceability 85/94. Every cost line per crate and in total (CST-07); hand calculation to the cent. Question Q-30. <a href="../../test-reports/M6-tests.md">tests</a>, <a href="../../test-reports/M6-test-validation.md">validation</a>.</td></tr>
+<tr><td><b>M7</b></td><td>Independent checker</td><td><span class="pill p-grey">Not started</span></td><td>Not wired in; blueprints are published unchecked (shortcut B4 in run 12). Next step (HANDOFF).</td></tr>
+<tr><td><b>M8</b></td><td>Splitting the order, full design</td><td><span class="pill p-grey">Not started</span></td><td>One crate per part ID; <code>alternatives[]</code> empty; a positive weight cap is not enforced (B1, B5, B8). Speed risk: BLOCKERS B-7.</td></tr>
+<tr><td><b>M9</b></td><td>Blueprint</td><td><span class="pill p-grey">Not started</span></td><td>Packing list, foam cut list, cut list, fastener schedule and strength table are already on the blueprint (M3–M5). Still missing: front view, securing table, split rationale, PDF print check.</td></tr>
+<tr><td><b>M10</b></td><td>Storage, pipeline, logging</td><td><span class="pill p-grey">Not started</span></td><td>Storage works; one timing line per run, no JSON-lines run log (NFR-05 has no test).</td></tr>
+<tr><td><b>M11</b></td><td>Web app</td><td><span class="pill p-grey">Not started</span></td><td>One-button page with manifest, crates and cost-line tables. Line mass and packed-size columns are still missing (UI-02).</td></tr>
+<tr><td><b>M12</b></td><td>End-to-end test, README, demo</td><td><span class="pill p-grey">Not started</span></td><td>No real-server end-to-end test (NFR-02 has no test).</td></tr></table>
+<p class="note">M0 and P0 were built before the workflow existed (logs <a href="../../Phase_1_BUILD_LOG.md#entry-30">#30</a>&ndash;<a href="../../Phase_1_BUILD_LOG.md#entry-32">#32</a> vs <a href="../../Phase_1_BUILD_LOG.md#entry-37">#37</a>). M1 to M6 each ran the whole workflow on its own branch. The branches are stacked: <code>feat/m1-config-model</code> → … → <code>feat/m6-cost</code>, each merged forward, so <code>feat/m6-cost</code> holds all six. M1 was branched from <code>fix/a14-waste-ratio</code>, not <code>main</code>, because PR #5 is not merged (<a href="../../BLOCKERS.md">BLOCKERS</a> B-1). Nothing is pushed (B-3, B-9).</p>
+
+<h2>What works today</h2>
+<div class="card">
+<ul>
+<li>Start it with <code>.venv\Scripts\python -m crate_designer</code>; open <code>http://127.0.0.1:8080</code>; click <b>Design crates</b>. Page 6 has the full click-through.</li>
+<li>The sample order loads as <b>9 lines, 33 parts, 621.9 kg</b> and designs <b>3 crates, 1,069.8 kg, USD 6,210.58</b> at placeholder prices. Design time 149 ms against the 30 s limit (compliance run 12).</li>
+<li>The sample total moved with each step: USD 6,071.22 (P0) → 5,587.64 (M3, cheapest layout kept) → 6,149.57 (M4, real structure) → 6,210.58 (M5, real foam blocks; M6 changed only the display) (log <a href="../../Phase_1_BUILD_LOG.md#entry-109">#109</a>; compliance runs 9–12).</li>
+<li>The blueprint has, per crate: plan and side views, packing list, foam cut list, cut list, fastener schedule, strength checks (DES-10), assembly steps and cost. At the end: wood specification and assumed values.</li>
+<li>New design rules in force: tiers on intermediate decks and MaxRects packing (M3); positioned catalog members, bearers under every unit, blocking round every heavy unit, hold-downs, nails and screws only, simple-beam strength checks with a stronger item or an extra member (M4); labelled foam blocks with every unit face within 3 mm (M5); every cost line per crate and in total, and shown columns that add up (M6). The earlier rules stay: nothing on end, lowest-height baseline, at most 15% waste beyond padding.</li>
+<li>A bad config value stops start-up with <code>config error: &lt;key&gt;: &lt;reason&gt;</code> (M1). A bad manifest gives an error naming the part and field (M2).</li>
+</ul>
+<table><tr><th>Crate (sample order)</th><th>Interior mm</th><th>Outer mm</th><th>Waste beyond padding (limit 15%)</th><th>Empty incl. padding (info)</th><th>Gross kg</th><th>Lift</th><th>Cost USD</th></tr>
+<tr><td>1: 13 brackets</td><td>2215 x 717 x 355</td><td>2277 x 779 x 544</td><td>1%</td><td>33%</td><td>415.6</td><td>forklift, 256 mm openings</td><td>2,279.07</td></tr>
+<tr><td>2: 7 shafts</td><td>1614 x 1606 x 269</td><td>1676 x 1668 x 458</td><td>0%</td><td>33%</td><td>369.7</td><td>forklift, 700 mm openings</td><td>2,198.31</td></tr>
+<tr><td>3: 13 housings</td><td>1490 x 1296 x 532</td><td>1552 x 1358 x 721</td><td>0%</td><td>18%</td><td>284.4</td><td>forklift, 546 mm openings</td><td>1,733.20</td></tr></table>
+<p class="src">Waste beyond padding = empty box slots ÷ crate interior; the foam room, wrap, box walls, bearer and blocking gaps are required, so they don't count (<a href="../../Questions%20for%20Maxine.md#q-22">Q-22</a>). Source: <a href="../../intent-requirements-spec-check-phase1.md">compliance report run 12, measurements</a>; outer sizes and costs as seen in the app (log <a href="../../Phase_1_BUILD_LOG.md#entry-109">#109</a>, step 44).</p>
+</div>
+
+<h2>Test and validation status</h2>
+<table><tr><th>Change</th><th>Stage</th><th>Latest result</th><th>Evidence</th></tr>
+<tr><td rowspan="3">M1 config and data model</td><td>3. Test builder (Sonnet)</td><td><span class="pill p-ok">READY FOR VALIDATION</span> <code>test_m1_*.py</code>, one test function per code function; 230 passed</td><td><a href="../../test-reports/M1-tests.md">M1-tests.md</a></td></tr>
+<tr><td>4. Test validator (Sonnet)</td><td><span class="pill p-ok">PASS</span> No findings. Config 99%, design model 100%. 5 of 5 mutations caught (run before the time-box rule). Process slip: it first handed back without writing its report; sent back.</td><td><a href="../../test-reports/M1-test-validation.md">M1-test-validation.md</a></td></tr>
+<tr><td>5. Requirements validator (Sonnet)</td><td><span class="pill p-ok">COMPLIANT</span> run 7, 0 conflicts, traceability 80/94</td><td><a href="../../intent-requirements-spec-check-phase1.md">compliance report, run 7</a></td></tr>
+<tr><td rowspan="3">M2 intake and geometry</td><td>3. Test builder</td><td><span class="pill p-ok">READY FOR VALIDATION</span> <code>test_m2_*.py</code> over 9 good and 28 bad fixtures</td><td><a href="../../test-reports/M2-tests.md">M2-tests.md</a></td></tr>
+<tr><td>4. Test validator</td><td><span class="pill p-ok">PASS</span> No findings. manifest_file 97%, geometry 93%. 4 of 4 mutations caught. The same report-file slip as M1; sent back.</td><td><a href="../../test-reports/M2-test-validation.md">M2-test-validation.md</a></td></tr>
+<tr><td>5. Requirements validator</td><td><span class="pill p-ok">COMPLIANT</span> run 8, 0 conflicts; 256 tests</td><td><a href="../../intent-requirements-spec-check-phase1.md">compliance report, run 8</a></td></tr>
+<tr><td rowspan="3">M3 packing</td><td>3. Test builder</td><td><span class="pill p-warn">Kicked back twice</span> First hand-back counted only its own files while the full suite failed (3 old files used the removed <code>Grid</code>, 7 failing tests, 10 ruff errors). Then 47 old tests ported.</td><td><a href="../../test-reports/M3-tests.md">M3-tests.md</a></td></tr>
+<tr><td>4. Test validator</td><td><span class="pill p-bad">GAPS FOUND</span> then <span class="pill p-ok">PASS</span> 8 test functions for <code>build()</code> (Q-26); three old assertions lost in the port; BLP-05 lost its only test (traceability 80 → 79). Fixed, re-run PASS. Then the report named modules that do not exist; corrected.</td><td><a href="../../test-reports/M3-test-validation.md">M3-test-validation.md</a></td></tr>
+<tr><td>5. Requirements validator</td><td><span class="pill p-ok">COMPLIANT</span> run 9, 0 conflicts; 168 tests</td><td><a href="../../intent-requirements-spec-check-phase1.md">compliance report, run 9</a></td></tr>
+<tr><td rowspan="3">M4 structure and strength</td><td>3. Test builder</td><td><span class="pill p-warn">Kicked back once</span> 19 ruff errors, 2 dead skipped tests, Q-26 gaps, a stray notes file. Second hand-back: 278 passed, ruff clean.</td><td><a href="../../test-reports/M4-tests.md">M4-tests.md</a></td></tr>
+<tr><td>4. Test validator</td><td><span class="pill p-ok">PASS</span> structure 100%, strength 93%, designer 99%; 21 functions, 21 test functions. No mutation run (the M4 tests take 0.13 s). A duplicated <code>test_base_height</code> was folded in during M5.</td><td><a href="../../test-reports/M4-test-validation.md">M4-test-validation.md</a></td></tr>
+<tr><td>5. Requirements validator</td><td><span class="pill p-ok">COMPLIANT</span> run 10, 0 conflicts. Process slip: it wrote to the wrong branch; moved by the main session, no text changed.</td><td><a href="../../intent-requirements-spec-check-phase1.md">compliance report, run 10</a></td></tr>
+<tr><td rowspan="3">M5 foam</td><td>3. Test builder</td><td><span class="pill p-ok">READY FOR VALIDATION</span> Part 1: 6 tests for 6 functions, foam.py 100%. Part 2: 4 tests ported, foam cases added; 284 passed.</td><td><a href="../../test-reports/M5-tests.md">M5-tests.md</a></td></tr>
+<tr><td>4. Test validator</td><td><span class="pill p-ok">PASS</span> both parts. Mutation check over its time box (0.6 s vs 0.18 s), accepted by Maxine. One minor finding: many old <code>render()</code> tests (BLOCKERS B-8). Its traceability count was wrong (80, not 84).</td><td><a href="../../test-reports/M5-test-validation.md">M5-test-validation.md</a></td></tr>
+<tr><td>5. Requirements validator</td><td><span class="pill p-ok">COMPLIANT</span> run 11, 0 conflicts; faces closed on all 3 crates</td><td><a href="../../intent-requirements-spec-check-phase1.md">compliance report, run 11</a></td></tr>
+<tr><td rowspan="3">M6 cost</td><td>3. Test builder</td><td><span class="pill p-ok">READY FOR VALIDATION</span> Part 1: 6 tests, a hand-calculated crate at $389.71. Kick-back fix: exact-limit case. Part 2: 11 old <code>test_cost.py</code> functions folded in; 279 passed.</td><td><a href="../../test-reports/M6-tests.md">M6-tests.md</a></td></tr>
+<tr><td>4. Test validator</td><td><span class="pill p-warn">Kicked back once</span> then <span class="pill p-ok">PASS</span> Its own mutation <code>&gt;</code> → <code>&gt;=</code> was not caught and it called that "not a gap". The main session sent it back. Re-run PASS; part 2 PASS.</td><td><a href="../../test-reports/M6-test-validation.md">M6-test-validation.md</a></td></tr>
+<tr><td>5. Requirements validator</td><td><span class="pill p-ok">COMPLIANT</span> run 12, 0 conflicts; CST-01 to CST-11 verified</td><td><a href="../../intent-requirements-spec-check-phase1.md">compliance report, run 12</a></td></tr></table>
+<ul>
+<li>The workflow says a step is done when stages 3 to 5 pass (or Maxine accepts what remains) <b>and</b> the PR is open (<a href="../../CLAUDE.md">CLAUDE.md</a>). Stages 3 to 5 passed for all six steps. Stage 6, push and PR, is held for Maxine (BLOCKERS B-3, B-9).</li>
+<li>For this run Maxine changed the failure rule: a failed test validation or requirements validation went back to the editor or test builder instead of stopping for her. Every finding was still reported in the chat and the log (<a href="../../Phase_1_BUILD_LOG.md#entry-109">#109</a>).</li>
+<li>The two P0 boundary tests from the earlier set (height exactly equal to length) are not recorded as decided.</li>
+</ul>
+<div class="note"><b>Where these numbers come from.</b> Tests, coverage and traceability: log <a href="../../Phase_1_BUILD_LOG.md#entry-110">#110</a> and compliance run 12, on <code>feat/m6-cost</code> at <code>49fb901</code>. App results: seen in the real app on this branch (log #109, step 44; page 6). The six branches have local commits only; <a href="https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/5">PR #5</a> is still open.</div>
+<div class="foot"><a href="5_agentic_workflow.html">← 2 Agentic workflow</a><a href="index.html">Index</a><a href="2_whats_left.html">4 What is left (phase 1) →</a></div></div></body></html>

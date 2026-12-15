@@ -283,3 +283,32 @@ Questions Claude raised while building. Each one says where it came from (the bu
 - **Context:** Maxine, during the M1–M3 run: *"please keep it to 1 test per function in our unit tests."* M1 and M2 were already tested with several test functions per code function (normal case, boundaries, failures each in its own test).
 - **Question:** Does it mean (a) one test function per code function, with all its cases inside it (parametrized), or (b) each test exercises only one function (no test calls several functions at once), or (c) fewer cases per function?
 - **Default until answered:** (a), from M3 on, including the old tests M3 ports. M1's and M2's tests (written before the rule) are left as they are; consolidating them is a follow-up if (a) is right.
+
+<a id="q-27"></a>
+## Q-27 — Hold-downs must fit inside the 25 mm top foam room
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #109](Phase_1_BUILD_LOG.md#entry-109), M4 editor
+- **Question:** The spec puts hold-downs across the top of heavy units, pressing through the top foam (DES-07). The only room above the top tier is the `foam_min_wall_mm` foam room (25 mm). A 2x4 (38 mm) laid flat does not fit, so the config's `hold_down_item` was changed from `2x4` to `1x4` (19 mm, leaving 6 mm of foam under it). If a hold-down fails its strength check, the designer may use only a stronger board that is no thicker than the foam room (now 1x6), or add another hold-down. Is that OK, or should the crate be made taller so a thicker hold-down fits?
+- **Default until answered:** 1x4 laid flat inside the foam room; upgrade to 1x6 or add hold-downs.
+
+<a id="q-28"></a>
+## Q-28 — What span must a skid carry?
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #109](Phase_1_BUILD_LOG.md#entry-109), M4 editor
+- **Question:** The spec says "skids share the gross weight equally across fork spacing", but no fork spacing is configured. The new key `structure.skid_support_span_mm` = 1220 mm (assumed) is the span a skid must bridge when the crate is lifted, or set down on two timbers. Each skid is checked for gross ÷ skid count over that span, capped at the skid's length. Is 1220 mm right, or what spacing do your forklifts or dunnage use?
+- **Default until answered:** 1220 mm.
+
+<a id="q-29"></a>
+## Q-29 — Simple strength rules chosen for M4
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #109](Phase_1_BUILD_LOG.md#entry-109), M4 editor
+- **Question:** The spec gives the beam rule but not every load path. The M4 choices are written out in spec §4.3 Strength:
+  - the floor deck alone carries the bottom tier between skid centres (the bearers' help is ignored, which is conservative);
+  - bearers are checked over the shorter of their length and the deck span;
+  - walls take contents × 0.5 g per bay between vertical cleats;
+  - boards laid flat are scaled by thickness ÷ width.
+  The intermediate deck is never upgraded, because its thickness sets the tier height. A tier the deck can't carry makes that layout infeasible (DES-10), and the designer picks another. Are these rules acceptable as the phase 1 "simple, explainable" rules?
+- **Default until answered:** as written in spec §4.3.

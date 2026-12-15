@@ -112,8 +112,11 @@ Orientation     perm: index into (l,w,h) for each of (x,y,z); rotation label R0|
 Placement       part_id, instance_no, line_no, orientation, size (oriented x,y,z), x, y, z (min corner of the PACKED UNIT,
                 mm, crate-interior coords), tier (0 = bottom), blocked (wooden blocking, DES-07)
 FoamBlock       label ("F1"…), l, w, h (cut size incl. oversize), box (x0,y0,z0,x1,y1,z1), volume_m3   DES-18
-Member          label (e.g. "S1", "F3", "W2", "B7"), role (skid|floor_deck|floor_bearer|wall_panel|wall_cleat|lid|
-                support|blocking|hold_down|handhold), catalog_item, length_mm, box (x0,y0,z0,x1,y1,z1 in crate coords)
+Member          label (e.g. "S1", "D1", "W2", "B7"), role (skid|runner|floor_deck|floor_bearer|wall_panel|wall_cleat|
+                end_panel|lid|lid_cleat|support|blocking|hold_down|handhold), catalog_item, length_mm,
+                box (x0,y0,z0,x1,y1,z1 in crate-interior coords: interior min corner = 0,0,0)   M4
+StrengthCheck   member (label), role, catalog_item, rule (load share in words), span_mm, load_kg, capacity_kg,
+                ok (= load ≤ capacity)   DES-10, M4
 Fastener        type (nail|screw), size, count, where
 Restraint       part_id, instance_no, direction (+x|-x|+y|-y|+z|-z), by (member, foam or unit label)   DES-07
 Lift            kind (forklift|handholds), details   DES-08, DES-09
@@ -124,9 +127,10 @@ CrateDesign     crate_no, contents (display text), interior (l,w,h), outer (l,w,
                 baseline_volume_m3 (DES-15a limit, for the check and the blueprint; log #37)
                 waste_ratio (DES-15b, waste beyond padding before lengthening; log #67)
                 lengthened_mm (DES-05b/Q-18: end-foam length added so the crate is not on end; log #53)
-                PROTOTYPE until the milestone that fills them (plan.md P0 table): cut_list[] (CutPiece: label, role,
-                catalog_item, length, width, thickness, qty; no position) until members[] in M4; foam_volume_m3 and
-                foam_blocks_est until foam_blocks[] in M5; members[], fasteners[], restraints[] empty until M4/M5
+                strength_checks[] (StrengthCheck, M4); cut_list[] (CutPiece: label(s), role, catalog_item, length,
+                width, thickness, qty) = identical members grouped, so it always matches members[] (BLP-06, M4)
+                PROTOTYPE until the milestone that fills them (plan.md P0 table): foam_volume_m3 and
+                foam_blocks_est until foam_blocks[] in M5; a restraint held by foam says "foam" until M5
 CrateCost       material, fastener_allowance, labor, packaging, freight, oversize, overweight, total   (Decimal)
 SplitOption     description, crate_count, total_cost, total_gross_kg
 Design          order_id, config_hash, crates[], costs[] (one per crate, from CrateDesign.cost), chosen_split,
@@ -158,7 +162,8 @@ Design          order_id, config_hash, crates[], costs[] (one per crate, from Cr
 | `fastener_mass_kg_per_crate_m2` | `0.15` | DES-11 |
 | `exhaustive_split_max_parts` | `8` | SPL-03 |
 | `[packaging]` group (wrap, box, foam keys) | see requirements Appendix A | DES-17, DES-18, CST-11 |
-| `[structure]` group: which catalog item each member uses (`skid_item`, `runner_item`, `deck_item`, `bearer_item`, `panel_item`, `cleat_item`, `handhold_item`, `blocking_item`, `hold_down_item`), `skid_count` (≥ 3), `bearers_per_row`, `cleat_spacing_mm`, `min_cleat_length_mm`, `handhold_length_mm`, and the foam block estimate until M5 (`foam_blocks_per_unit`, `foam_blocks_per_crate`) | see §7 | DES-01, DES-06…09, CFG-01 (added log #36) |
+| `[structure]` group: which catalog item each member uses (`skid_item`, `runner_item`, `deck_item`, `bearer_item`, `panel_item`, `cleat_item`, `handhold_item`, `blocking_item`, `hold_down_item`), `skid_count` (≥ 3), `bearers_per_row` (bearers under each unit), `cleat_spacing_mm`, `min_cleat_length_mm`, `handhold_length_mm`, `skid_support_span_mm` (DES-10, Q-28), and the foam block estimate until M5 (`foam_blocks_per_unit`, `foam_blocks_per_crate`) | see §7 | DES-01, DES-06…10, CFG-01 (added log #36) |
+| `[fasteners]` group: `nail_size`, `screw_size`, `nail_spacing_mm`, `lid_screw_spacing_mm`, `screws_per_blocking`, `screws_per_hold_down`, `screws_per_handhold` | see §7 | DES-02, BLP-07 (M4) |
 | `lumber_catalog[]` | items below | DES-01, DES-10 |
 
 Example catalog entry (actual, not nominal, dimensions):
@@ -211,25 +216,34 @@ All iteration is over **sorted** inputs (part ID, then line, then instance), and
 4. For each block, round each side up to `foam_cut_increment_mm` and add `foam_oversize_mm`. A block thinner than `foam_min_block_mm` is dropped only if every neighbouring unit face still meets `max_free_gap_mm` (DES-07).
 5. Label the blocks F1…Fn in scan order, and total their volume and mass (`foam_density_kg_m3`).
 
-**Structure (`structure.py`)** turns an interior box and its placements into labeled `Member`s built from catalog items only (DES-01):
+**Structure (`structure.py`)** turns an interior box and its placements into labeled, positioned `Member`s built from catalog items only (DES-01). Coordinates: the interior's min corner is (0, 0, 0), x along the length, y across, z up; the floor deck is below z = 0, the walls outside 0..L and 0..W, the lid above H. **Sheets** are cut into the fewest pieces no larger than the catalog sheet (`width_mm` × `max_length_mm`, either way round), and **boards** longer than `max_length_mm` into equal pieces (DES-01). The cut list is the members grouped by role, item and size (BLP-06).
 
-- **Base.** If the estimated gross weight is over `person_lift_max_kg`, the base gets ≥ 3 **skids** along the length. The skid section is the smallest catalog item whose height is ≥ `fork_opening_min_height_mm`. Skid spacing gives clear openings ≥ `fork_opening_min_width_mm`, and forks enter from both long sides or both ends (DES-08): the skids run along the length when that gives the required openings, otherwise across the width. The forklift-or-handholds choice is made on the **finished crate's gross weight** (the light version is built first and kept only if it stays at or under the limit). Otherwise the base gets low runners plus **handhold cleats** on two opposite end panels (DES-09).
-- **Floor.** A plywood deck on floor bearers. **Support bearers** run under each part's footprint (DES-06).
-- **Walls, ends and lid.** Plywood panels framed with board cleats. The lid has hold-down cleats.
+- **Base.** If the finished crate's gross weight is over `person_lift_max_kg`, the base gets `skid_count` (≥ 3) **skids** of `skid_item`, stood on edge so the opening height is the item's width (≥ `fork_opening_min_height_mm`). Skid spacing gives clear openings ≥ `fork_opening_min_width_mm`, and forks enter from both long sides or both ends (DES-08): the skids run along the length when that gives the required openings, otherwise across the width. The forklift-or-handholds choice is made on the **finished crate's gross weight** (the light version is built first and kept only if it stays at or under the limit). Otherwise the base gets two low runners (laid flat) plus a **handhold** cleat on the outside of each end (DES-09); the handholds are counted in the outer length.
+- **Floor.** A plywood deck over the whole outer footprint. **Bearers** (`bearer_item`, laid flat) run along x under every unit, `bearers_per_row` per unit (fewer if the unit is narrower), on the deck of the unit's tier (DES-06).
+- **Upper tiers.** Each tier above the first stands on an intermediate deck (`deck_item`, role `support`) laid on the tallest unit of the tier below and carried by two `support` cleats on the side walls.
+- **Walls, ends and lid.** Plywood panels; the side panels overlap the ends. Each panel has two cleats along its long side and verticals at most `cleat_spacing_mm` apart, all outside. The lid covers the walls and has its own cleats on top.
 - **Restraint (DES-07).** Every face of every packed unit touches structure, foam or another unit (gap ≤ `max_free_gap_mm`).
-  - **−Z:** support bearers (DES-06).
-  - **±X and ±Y:** foam blocks or neighbouring units. Units heavier than `foam_only_max_kg` also get **wooden blocking** on all four sides, screwed to the deck.
-  - **+Z:** top foam, held down by the lid. Heavy units also get a hold-down cleat across them, pressing through the top foam, never directly on the cardboard.
-  - The restraint table names the member, foam block or unit for each direction.
-- **Fasteners.** Only `fastener_types` from config (nails, screws). Counts come from simple per-joint rules in config, such as screws per blocking piece and nail spacing on panels (DES-02, BLP-07).
-- If the strength check fails, the structure is rebuilt with the next stronger catalog item or an extra member. If it still fails, the crate is marked infeasible so the splitter avoids it (DES-10).
-- Weight: lumber volume × density + fasteners + packaging (boxes, wrap, foam) → `gross_kg` (DES-11).
+  - **−Z:** its bearers (DES-06).
+  - **±X and ±Y:** foam blocks or neighbouring units. Units heavier than `foam_only_max_kg` also get **wooden blocking** (`blocking_item` on edge) on all four sides, screwed to the deck; a piece two units share is made once.
+  - **+Z:** top foam, held down by the lid; for a lower tier, the intermediate deck. Heavy units in the top tier also get **hold-downs** (`hold_down_item`, laid flat inside the `foam_min_wall_mm` foam room, wall to wall), pressing through the top foam, never directly on the cardboard (Q-27).
+  - The restraint table names the member, foam block or unit for each direction. A hold-down counts for +Z through the top foam. Until M5 a direction held only by foam says `foam`.
+- **Fasteners.** Only `fastener_types` from config (nails, screws); a joint whose preferred type is not allowed uses the first allowed type. Rules (DES-02, BLP-07): nails every `nail_spacing_mm` (both ends counted) along every skid or runner (deck to base), bearer, wall cleat and lid cleat, and twice along each deck-support cleat (to the wall, and the deck onto it); nails along the bottom edge of the walls; screws every `lid_screw_spacing_mm` round the lid; `screws_per_blocking` per blocking piece, `screws_per_hold_down` per hold-down, `screws_per_handhold` per handhold.
+- Build, then check (DES-05b lengthening first, then strength). If a strength check fails, the structure is rebuilt with the next stronger catalog item that still fits, or else an extra member (see Strength). If neither fits, the crate is infeasible (`DesignError`, rule DES-10): the designer skips that layout, and if no layout is feasible the part fails with DES-10, so the splitter (M8) can avoid it.
+- Weight: member volume × catalog density + fasteners + packaging (boxes, wrap, foam) → `gross_kg` (DES-11).
 
 **Strength (`strength.py`), simple and explainable rules (DES-10):**
 
-- A beam member's capacity is `allowable_udl_kg_per_m_at_1m × (1 m / span)²`, converted to a capacity over its span.
-- Load shares: the floor and bearers share the parts' mass in proportion to their footprints. Skids share the gross weight equally across fork spacing. Blocking and hold-downs take `part mass × lateral_load_factor_g`.
-- Each check returns (member, load, capacity) so the checker and blueprint can show it.
+- A beam member's capacity is `allowable_udl_kg_per_m_at_1m × (1 m / span)²` per metre, so over its span it carries `udl₁ × 1000 / span_mm` kg in total. The catalog rates boards on edge and sheets flat over the full sheet width; a board laid flat, or pushed across its thickness, is scaled by thickness ÷ width, and a sheet strip by strip ÷ sheet width (bending modulus; physics, not business values).
+- Load shares:
+  - **Floor deck:** spans between the centres of neighbouring skids or runners; each span carries the bottom-tier units over it, each shared by the length of its footprint in the span (the bearers' help is ignored).
+  - **Bearers:** each unit's mass shared equally by the bearers under it, over the shorter of the bearer's length and the deck's longest span (upper tiers: the interior width).
+  - **Intermediate decks:** the tier's units, across the interior width between the wall cleats.
+  - **Skids and runners:** the gross weight shared equally, over `skid_support_span_mm` capped at the skid's length: the crate lifted, or set down on two supports (Q-28).
+  - **Wall and end panels:** the contents × `lateral_load_factor_g`, spread over the panel; each bay spans between two vertical cleats.
+  - **Blocking:** the heavier neighbouring unit × `lateral_load_factor_g`, over its length.
+  - **Hold-downs:** each heavy top unit × `lateral_load_factor_g`, shared by the hold-downs across it, wall to wall.
+- On a failure, in this order: the next stronger catalog item of the same kind that still fits (deck and panels: any sheet; skids: a board at least the opening height wide; bearers and blocking: the same thickness, so the layout is unchanged; hold-downs: no thicker than the foam room); else one more member (skids or runners while the openings stay wide enough; bearers per unit while they fit under the unit; vertical cleats while the bays stay wider than two cleats; hold-downs per unit while they fit). The intermediate deck's thickness sets the tier height, so it is not changed (Q-29).
+- Each check is stored as a `StrengthCheck` (member, load, capacity, span, rule) so the checker and blueprint can show it.
 
 **Splitter (`splitter.py`), SPL-01..07:**
 
@@ -471,7 +485,8 @@ min_cleat_length_mm = 50
 handhold_item = "1x4"
 handhold_length_mm = 300
 blocking_item = "1x4"
-hold_down_item = "2x4"
+hold_down_item = "1x4"              # laid flat in the foam room above the top tier (Q-27)
+skid_support_span_mm = 1220         # DES-10 skid span (Q-28)
 foam_blocks_per_unit = 4            # estimate until M5
 foam_blocks_per_crate = 6
 
@@ -496,6 +511,15 @@ max_free_gap_mm = 3
 foam_only_max_kg = 15
 pack_minutes_per_part = 5
 foam_minutes_per_block = 2
+
+[fasteners]                         # fastener schedule rules (DES-02, BLP-07, M4)
+nail_size = "8d common nail, 2-1/2 in (63 mm)"
+screw_size = "#10 wood screw, 2-1/2 in (63 mm)"
+nail_spacing_mm = 150
+lid_screw_spacing_mm = 300
+screws_per_blocking = 4
+screws_per_hold_down = 4
+screws_per_handhold = 4
 
 [materials]
 wood_spec = "Heat-treated softwood (pine/spruce), ISPM-15 marked (HT); plywood panels"

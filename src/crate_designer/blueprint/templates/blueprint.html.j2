@@ -85,6 +85,19 @@
     <td class="n">{{ p.length_mm|int }}</td><td class="n">{{ p.width_mm|int }}</td><td class="n">{{ p.thickness_mm|int }}</td><td class="n">{{ p.qty }}</td></tr>{% endfor %}
 </table>
 
+<h3>Fastener schedule</h3>
+<table>
+  <tr><th>Type</th><th>Size</th><th class="n">Count</th><th>Where</th></tr>
+  {% for f in c.fasteners %}<tr><td>{{ f.type }}</td><td>{{ f.size }}</td><td class="n">{{ f.count }}</td><td>{{ f.where }}</td></tr>{% endfor %}
+</table>
+
+<h3>Strength checks (DES-10)</h3>
+<table>
+  <tr><th>Member</th><th>Role</th><th>Stock</th><th class="n">Span mm</th><th class="n">Load kg</th><th class="n">Rated kg</th><th>Load rule</th></tr>
+  {% for k in c.strength_checks %}<tr><td>{{ k.member }}</td><td>{{ k.role|replace("_", " ") }}</td><td>{{ k.catalog_item }}</td>
+    <td class="n">{{ k.span_mm|int }}</td><td class="n">{{ "%.1f"|format(k.load_kg) }}</td><td class="n">{{ "%.1f"|format(k.capacity_kg) }}</td><td class="small">{{ k.rule }}</td></tr>{% endfor %}
+</table>
+
 <h3>Assembly steps</h3>
 <ol>
   <li>Wrap each part in {{ settings.packaging.wrap_layers }} layers of bubble wrap and put it alone in its own box. Tape the box shut and label it with the part ID.</li>
@@ -94,7 +107,7 @@
   {% if x.heavy %}<li>Screw the blocking (K) to the deck on all four sides of every box. These parts are over {{ settings.packaging.foam_only_max_kg|int }} kg.</li>{% endif %}
   <li>Fill every gap with foam blocks cut to fit. No box may move.</li>
   <li>Fasten the side panels, then the end panels, with their cleats outside.</li>
-  <li>Lay foam on top{% if x.heavy %}, fit the hold-downs (K) across it{% endif %}, and fasten the lid.</li>
+  <li>Lay foam on top{% if x.heavy %}, fit the hold-downs (T) across it{% endif %}, and fasten the lid.</li>
 </ol>
 
 <h3>Cost</h3>

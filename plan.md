@@ -27,11 +27,11 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Stage | Prototype shortcut | Replaced in |
 |---|---|---|
 | Config | all Appendix A keys load and validate; no tests per key yet | M1 |
-| Data model | M1 adds every spec §3 type. Still prototype until the milestone that fills it: the cut list is `CutPiece` (no positions) and `members[]`, `fasteners[]`, `restraints[]` are empty (M4); `foam_blocks[]` is empty, foam is an estimate (M5); `alternatives[]` is empty (M8). Every placement is tier 0 (M3). | M1 (types), M3, M4, M5, M8 |
+| Data model | M1 adds every spec §3 type. Still prototype until the milestone that fills it: ~~the cut list is `CutPiece` (no positions) and `members[]`, `fasteners[]`, `restraints[]` are empty (M4)~~ M4: positioned members, the cut list grouped from them, fasteners, restraints, strength checks; `foam_blocks[]` is empty, foam is an estimate (M5); `alternatives[]` is empty (M8). Every placement is tier 0 (M3). | M1 (types), M3, M4, M5, M8 |
 | Intake | ~~real parts.json + GLB check; no bad-input fixtures yet~~ M2: schema version, strict types, messages naming part and field, sorted + axis GLB check; fixtures in `tests/fixtures/` from `scripts/make_fixtures.py` | M2 (done) |
 | Packing | ~~one tier, a regular grid with the smallest crate surface~~ M3: tiers on intermediate decks, MaxRects per tier over candidate floor widths, the baseline always a candidate, at most `max_waste_ratio` waste beyond padding (DES-15b), the cheapest crate kept (spec §4.3); crates that would be on end are lengthened with end foam (log #53, Q-18). Still prototype: **one crate per part ID** (M8) | M3 (done), M8 |
 | Weight cap | `max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53) | M8 |
-| Structure | fixed member choices, blocking round the group, no strength check | M4 |
+| Structure | ~~fixed member choices, blocking round the group, no strength check~~ M4: positioned catalog members (sheets and boards cut to stock size), bearers under every unit, blocking round every heavy unit, hold-downs, the fastener schedule, the six-direction restraint table (foam named `foam` until M5), simple-beam strength checks with stronger item or extra member, else DES-10 | M4 (done) |
 | Foam | an estimated volume and block count, no cut list | M5 |
 | Cost | the full formula, not yet checked against a hand calculation | M6 |
 | Checker | not wired in | M7 |
@@ -67,7 +67,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** each sample part's packed size is correct; no overlaps; the chosen layout is never larger than the baseline; the same input gives the same layout.
 **Requirements:** DES-03, DES-04, DES-05, DES-06 (tiers), DES-15, DES-17.
 
-## M4 — Crate structure, strength and weight ☐
+## M4 — Crate structure, strength and weight ☑ *(validated in run 10, 2026-12-15)*
 
 - `design/structure.py`: skids or runners and handholds, floor deck and bearers, walls, ends, lid, intermediate decks, **wooden blocking and hold-downs for units over 15 kg** (Q-11, Q-13), fasteners.
 - `design/strength.py`: the simple beam rule; stronger member or extra member on failure; infeasible otherwise.

@@ -107,9 +107,22 @@ class StructureCfg(_Section):
     handhold_item: str
     handhold_length_mm: PositiveFloat
     blocking_item: str
-    hold_down_item: str
+    hold_down_item: str  # laid flat in the foam room above the top tier (Q-27)
+    skid_support_span_mm: PositiveFloat  # DES-10 skid span (Q-28)
     foam_blocks_per_unit: int = Field(ge=0)
     foam_blocks_per_crate: int = Field(ge=0)
+
+
+class FastenerCfg(_Section):
+    """Per-joint fastener rules (DES-02, BLP-07, M4)."""
+
+    nail_size: str = Field(min_length=1)
+    screw_size: str = Field(min_length=1)
+    nail_spacing_mm: PositiveFloat
+    lid_screw_spacing_mm: PositiveFloat
+    screws_per_blocking: PositiveInt
+    screws_per_hold_down: PositiveInt
+    screws_per_handhold: PositiveInt
 
 
 class MaterialsCfg(_Section):
@@ -199,6 +212,7 @@ class Settings(_Section):
     cost: CostCfg
     design: DesignCfg
     structure: StructureCfg
+    fasteners: FastenerCfg
     materials: MaterialsCfg
     packaging: PackagingCfg
     lumber_catalog: list[LumberItem] = Field(min_length=1)
@@ -224,7 +238,15 @@ class Settings(_Section):
                 text = "none"
             rows.append(AssumedValue(key, text, unit_of(key, cur)))
 
-        for section in ("order", "cost", "design", "structure", "materials", "packaging"):
+        for section in (
+            "order",
+            "cost",
+            "design",
+            "structure",
+            "fasteners",
+            "materials",
+            "packaging",
+        ):
             for key, value in getattr(self, section).model_dump().items():
                 add(f"{section}.{key}", value)
         for item in self.lumber_catalog:

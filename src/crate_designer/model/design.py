@@ -73,11 +73,14 @@ class Placement(_Frozen):
 
 MemberRole = Literal[
     "skid",
+    "runner",
     "floor_deck",
     "floor_bearer",
     "wall_panel",
     "wall_cleat",
+    "end_panel",
     "lid",
+    "lid_cleat",
     "support",
     "blocking",
     "hold_down",
@@ -96,7 +99,8 @@ class Member(_Frozen):
 
 
 class CutPiece(_Frozen):
-    """PROTOTYPE cut-list row (no position). Replaced by `Member` in M4 (plan.md P0 table)."""
+    """A cut-list row: identical members grouped, with their labels (M4: derived from
+    `members`, so the cut list and the positioned members always agree, BLP-06)."""
 
     label: str
     role: str
@@ -141,6 +145,24 @@ class Restraint(_Frozen):
     by: str
 
 
+class StrengthCheck(_Frozen):
+    """One simple-beam check (DES-10): the load a member carries over its span against
+    the allowable load of its catalog item (spec §4.3 Strength)."""
+
+    member: str  # member label, e.g. "D1" or "S2"
+    role: str
+    catalog_item: str
+    rule: str  # how the load was shared, in words
+    span_mm: float = Field(gt=0)
+    load_kg: float = Field(ge=0)
+    capacity_kg: float = Field(gt=0)
+
+    @computed_field
+    @property
+    def ok(self) -> bool:
+        return self.load_kg <= self.capacity_kg
+
+
 class Lift(_Frozen):
     """How the crate is lifted (DES-08 forklift, DES-09 person lift)."""
 
@@ -169,10 +191,11 @@ class CrateDesign(_Frozen):
     placements: list[Placement]
     units: list[PackedUnit]  # one per placement, same order
     members: list[Member] = []  # M4
-    cut_list: list[CutPiece]  # PROTOTYPE until M4
+    cut_list: list[CutPiece]  # members grouped (M4)
     foam_blocks: list[FoamBlock] = []  # M5
     fasteners: list[Fastener] = []  # M4
-    restraints: list[Restraint] = []  # M4/M5
+    restraints: list[Restraint] = []  # M4 (foam blocks named "foam" until M5)
+    strength_checks: list[StrengthCheck] = []  # M4 (DES-10)
     lift: Lift
     lumber_volume_m3: float = Field(ge=0)
     lumber_mass_kg: float

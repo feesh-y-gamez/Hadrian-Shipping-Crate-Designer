@@ -93,8 +93,9 @@ def main() -> int:
         f"{s.design.max_waste_ratio}, DES-15b) | Void incl. padding (info) "
         f"| Foam room (≥ {s.packaging.foam_min_wall_mm:.0f}) "
         "| Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) "
-        "| Not on end (DES-05b) |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) "
+        "| Fasteners (DES-02) | Restraints (DES-07) | Cut list = lumber (BLP-06) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     fw = s.packaging.foam_min_wall_mm
     for c in design.crates:
@@ -130,22 +131,50 @@ def main() -> int:
             W - max(p.y + p.size[1] for p in c.placements),
             H - max(p.z + p.size[2] for p in c.placements),
         )
-        roles = {p.role for p in c.cut_list}
-        if "skid" in roles:
-            skid = s.lumber(s.structure.skid_item)
-            k = s.structure.skid_count
-            skid_len = next(p.length_mm for p in c.cut_list if p.role == "skid")
-            span = c.outer[0] if abs(skid_len - c.outer[1]) < 1 else c.outer[1]
-            opening = (span - k * skid.thickness_mm) / (k - 1)
+        roles = {m.role for m in c.members}
+        skids = [m for m in c.members if m.role == "skid"]
+        if skids:
+            # DES-08: measure the clear openings between the skids from their positions
+            along_x = (skids[0].box.x1 - skids[0].box.x0) > (skids[0].box.y1 - skids[0].box.y0)
+            spans = sorted(
+                ((m.box.y0, m.box.y1) if along_x else (m.box.x0, m.box.x1)) for m in skids
+            )
+            opening = min(b0 - a1 for (_, a1), (b0, _) in zip(spans, spans[1:], strict=False))
+            high = min(m.box.z1 - m.box.z0 for m in skids)
             lift = "forklift"
             ok_open = (
-                opening >= s.design.fork_opening_min_width_mm
-                and skid.width_mm >= s.design.fork_opening_min_height_mm
+                opening >= s.design.fork_opening_min_width_mm - 1e-6
+                and high >= s.design.fork_opening_min_height_mm
             )
             lift_ok = c.gross_kg > s.design.person_lift_max_kg
         else:
             opening, lift, ok_open = 0, "handholds", "handhold" in roles
             lift_ok = c.gross_kg <= s.design.person_lift_max_kg
+        # DES-01: every member a catalog item, no larger than the catalog stock
+        ids = {i.id: i for i in s.lumber_catalog}
+        des01 = bool(c.members)
+        for m in c.members:
+            item = ids.get(m.catalog_item)
+            if item is None:
+                des01 = False
+                continue
+            dims = sorted((m.box.x1 - m.box.x0, m.box.y1 - m.box.y0, m.box.z1 - m.box.z0))
+            limit = sorted((item.thickness_mm, item.width_mm, item.max_length_mm))
+            des01 = des01 and all(d <= lim + 1e-3 for d, lim in zip(dims, limit, strict=True))
+        # DES-02: only the allowed fastener types; DES-10: recompute each check's capacity
+        des02 = all(f.type in s.materials.fastener_types for f in c.fasteners) and bool(c.fasteners)
+        des10 = bool(c.strength_checks) and all(
+            k.load_kg <= k.capacity_kg + 1e-9 for k in c.strength_checks
+        )
+        # DES-07: every unit has six restraint rows; heavy units name blocking on four sides
+        des07 = len(c.restraints) == 6 * len(c.placements) and all(
+            r.by.startswith("K")
+            for r in c.restraints
+            if r.direction[1] in "xy" and c.placements[r.instance_no - 1].blocked
+        )
+        # BLP-06: the cut list's lumber volume equals the members' volume within 1 %
+        cut_m3 = sum(p.length_mm * p.width_mm * p.thickness_mm * p.qty for p in c.cut_list) / 1e9
+        blp06 = abs(cut_m3 - c.lumber_volume_m3) <= 0.01 * c.lumber_volume_m3
         delta = c.gross_kg - (
             c.parts_mass_kg + c.lumber_mass_kg + c.fastener_mass_kg + c.packaging_mass_kg
         )
@@ -176,6 +205,11 @@ def main() -> int:
             "DES-08/09": ok_open and lift_ok,
             "DES-11": abs(delta) < 0.1,
             "CST-08": exact,
+            "DES-01": des01,
+            "DES-02": des02,
+            "DES-07": des07,
+            "DES-10": des10,
+            "BLP-06": blp06,
             "CST-06": (k_.oversize > 0) == ("oversize" in sur)
             and (k_.overweight > 0) == ("overweight" in sur),
         }
@@ -188,7 +222,11 @@ def main() -> int:
             f"{room:.1f}{mark['DES-04']} | {lift}{mark['DES-08/09']} | {opening:.0f} | "
             f"{c.gross_kg:.1f} ({delta:+.2f}){mark['DES-11']} | {', '.join(sur) or 'none'}"
             f"{mark['CST-06']} | {'yes' if exact else 'no'}{mark['CST-08']} | "
-            f"{'yes' if never_on_end else 'no'}{mark['DES-05b']} |"
+            f"{'yes' if never_on_end else 'no'}{mark['DES-05b']} | "
+            f"{len(c.members)}{mark['DES-01']} | {len(c.strength_checks)}{mark['DES-10']} | "
+            f"{sum(f.count for f in c.fasteners)}{mark['DES-02']} | "
+            f"{'yes' if des07 else 'no'}{mark['DES-07']} | "
+            f"{'yes' if blp06 else 'no'}{mark['BLP-06']} |"
         )
     lines += [
         "",

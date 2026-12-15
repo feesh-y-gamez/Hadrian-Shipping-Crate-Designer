@@ -2,6 +2,8 @@
 
 **Read this first.** Then read [CLAUDE.md](CLAUDE.md). The section below is the current state. The older sections further down (from log #53) are kept for history.
 
+> **Monitor build-out (separate from phase 1):** continuing the agentic-dev-monitor integration on branch `agentic-monitoring`? Read [MONITOR_IMPLEMENTATION_HANDOFF.md](MONITOR_IMPLEMENTATION_HANDOFF.md) instead.
+
 ## Now: M1–M6 built and validated, nothing merged (logs #109–#110, Windows PC)
 
 | Area | State |

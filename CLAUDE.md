@@ -13,7 +13,7 @@
 - It runs automatically; don't edit those files by hand. If the hook is missing or broken, fix it, or run `python scripts/export_transcript.py <transcript.jsonl>` by hand.
 
 ## Build log (always)
-For **every** user prompt, append an entry to the **current build log**. During the phase 1 build that is `Phase_1_BUILD_LOG.md`: log everything in this build phase there. `Planning_Build_LOG.md` (formerly `BUILD_LOG.md`, entries #1–#28) is the closed planning history; don't add to it.
+For **every** user prompt, append an entry to the **current build log**. During the phase 1 build that is `Phase_1_BUILD_LOG.md`: log everything in this build phase there. **The monitor build-out** (adding agentic-dev-monitor: plan `plans/agentic-monitoring/plan.md`, branch `agentic-monitoring`) is a separate effort and is logged only in `Monitor_Implementation_BUILD_LOG.md` (from #120; Maxine: "keep this logging out of the phase 1 logs"). Numbering continues across all logs. `Planning_Build_LOG.md` (formerly `BUILD_LOG.md`, entries #1–#28) is the closed planning history; don't add to it.
 - the heading `## #N — <short title> · <date> · ☐` with an anchor `<a id="entry-N"></a>`;
 - the **prompt verbatim** as a blockquote;
 - the **steps taken**, numbered and concise. Steps, not chat replies. **The steps follow the task list shown on screen**: one numbered step per task-list item, using the same wording, with what was done under it (Maxine's request, log #32);

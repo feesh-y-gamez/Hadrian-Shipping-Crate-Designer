@@ -335,3 +335,59 @@ Questions Claude raised while building. Each one says where it came from (the bu
 
   Should these be added to `phase-2-intent-considerations.md`?
 - **Default until answered:** they stay as phase 2 candidates in the build log only. `phase-2-intent-considerations.md` is not changed until Maxine says so. Item 5 is watched in M8 (BLOCKERS.md).
+
+<a id="q-32"></a>
+## Q-32 — Which monitor commit to pin
+
+- **Status:** Answered ([log #119](Monitor_Implementation_BUILD_LOG.md#entry-119)). Maxine: *"as long as we are on a separate branch, we should be pulling main from that agentic monitor repo"*. Pin the tip of the monitor's GitHub `main` (today `b060c5f`) in a fresh submodule. The local fix `b4a7808` is saved as a patch outside the repo.
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118), the agentic-monitoring plan
+- **Question:** The directions describe thirteen stages. Only upstream `main` `b060c5f` (C12, adds the `docs` stage) has them. The local `monitor/` clone is at `b4a7808`, the Windows console-flash fix. That commit has 12 stages and was never pushed, so a submodule can't pin it (a fresh clone couldn't fetch it). Pin `b060c5f` and accept the console flash on Windows until the fix is upstream? Or should the fix be pushed to the monitor's repo first, then pinned?
+- **Default until answered:** pin `b060c5f`. The local fix stays on its branch inside `monitor/`, unpushed. The pin moves only when Maxine says so.
+
+<a id="q-33"></a>
+## Q-33 — Land the plan file before the work item starts
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** The monitor reads plans only from `main` (`plans/<plan>/plan.md`), and `cutover_check` fails its `plans` check without one. Merge `plans/agentic-monitoring/plan.md` first, in its own small PR? That makes it the `plan-land` stage. The `agentic-monitoring` branch's first commit then stays the chunk commit with the `Work-Item:` trailer.
+- **Default until answered:** yes. A separate branch `plan/agentic-monitoring` and PR, for Maxine to merge.
+
+<a id="q-34"></a>
+## Q-34 — Move phase 1's plan.md under plans/
+
+- **Status:** Answered ([log #119](Monitor_Implementation_BUILD_LOG.md#entry-119)). Maxine: *"DO NOT touch the phase 1 plan, this is a separate endeavor."* The phase 1 `plan.md` is not moved or changed.
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** The monitor's plan view needs `plans/<plan>/plan.md` with step lines `- [ ] M-7 …` (a dash in the id). Our `plan.md` is at the root and uses `M7`. Move or copy it to `plans/phase1/plan.md` so M7–M12 show in the plan view?
+- **Default until answered:** not in this plan. phase1 work items still get their own trees through `phase1#M-n` citations.
+
+<a id="q-35"></a>
+## Q-35 — Who logs the completed-mark stage
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** Each brief names one stage. The requirements validator does two things: it validates (`validate`) and it ticks the plan.md box (`completed-mark`). Should the validator's brief own `validate` only, with the main session logging `completed-mark` when it checks the ☑ after a COMPLIANT hand-back?
+- **Default until answered:** yes, as above.
+
+<a id="q-36"></a>
+## Q-36 — Fresh dashboard store at the cutover
+
+- **Status:** Answered ([log #119](Monitor_Implementation_BUILD_LOG.md#entry-119)). Maxine: *"yes this should be a copmletely fresh branch, before we start integrating, remove any old monitoring artifacts that may be present."* New plan step S-1 removes the old store and the old monitor files (listed again for her OK before deleting).
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** The running server's store, `~/.agentic-dev-monitor/data`, holds this session's events, such as the `phase1-halfway-analysis` item. Start the pinned server on a new store (`~/.agentic-dev-monitor/hadrian`), with the old one kept on disk and not imported, as crpg-engine did?
+- **Default until answered:** fresh store, old one kept, nothing imported.
+
+<a id="q-37"></a>
+## Q-37 — Commit config/monitor.json with this PC's path
+
+- **Status:** Answered ([log #119](Monitor_Implementation_BUILD_LOG.md#entry-119)). Maxine: *"can u use a relative path ?"* Yes. `"path": "."` works when the monitor is started from the repo root; checked against a scratch server (same 7 branches as the full path). The config is committed with no machine path.
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** The directions ask for one JSON config. The repo `path` must be absolute (only `~` is expanded), so the file names `X:/Development/python/Hadrian-Shipping-Crate-Designer`. Commit it as is, with other machines using their own file through `--config` or `AGENTIC_DEV_MONITOR_CONFIG`? The old branch committed only an example.
+- **Default until answered:** commit `config/monitor.json` with this PC's path. `work_item_globs` adds `agentic-monitoring` so this plan's branch is a work item.
+
+<a id="q-38"></a>
+## Q-38 — The briefs test when the submodule is not checked out
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** `tests/unit/test_monitor_briefs.py` needs `monitor/` at the pin. On a clone without `git submodule update --init`, should it fail, or skip? We have avoided skipped tests so far (M4).
+- **Default until answered:** fail, with a message naming `git submodule update --init`.

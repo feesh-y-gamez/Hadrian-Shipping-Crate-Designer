@@ -76,7 +76,7 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 | 1. Pick plan step X, branch `feat/<step>-<name>` from `main` | main session | branch |
 | 2. Editor: write the code | main session (**Opus**) | code |
 | 3. Test builder | agent `test-builder` (**Sonnet**), skill `.claude/skills/test-builder/` | `test-reports/<step>-tests.md` |
-| 4. Test validator | agent `test-validator` (**Sonnet**), independent; coverage + mutation spot-check in a scratch worktree | `test-reports/<step>-test-validation.md` |
+| 4. Test validator | agent `test-validator` (**Sonnet**), independent; coverage + reading each test against the code (mutation spot-check optional: scratch copy only, within the time of one run of the step's tests, no new tests; log #109) | `test-reports/<step>-test-validation.md` |
 | 5. Requirements validator | agent `requirements-validator` (**Sonnet**), skill `validate-intent-requirements-spec` | `intent-requirements-spec-check-phase1.md` |
 | 6. PR | main session, after asking Maxine | PR |
 

@@ -1,6 +1,6 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-14, run 7 (M2 — Order intake and geometry). Commit `580e5db` + uncommitted changes (test builder's tests; 256 tests). Step checked: M2 (stage 5 of the editor workflow). Earlier runs are kept below (run 6 and older sections).
+**Latest run:** 2026-12-14, run 8 (M2 — Order intake and geometry). Commit `580e5db` + uncommitted changes (test builder's tests; 256 tests). Step checked: M2 (stage 5 of the editor workflow). Earlier runs are kept below (run 7 = M1, run 6 and older).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
 **How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints.
 
@@ -12,11 +12,11 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
 
-## Run 7 (2026-12-14)
+## Run 8 (2026-12-14)
 
 M2 — Order intake and geometry (plan.md). Requirements checked: **ORD-01..09** (manifest loading, validation, path confinement, GLB checking, order lines, stable ID, mass from mass_kg), **ORD-10** (F: OrderSource interface), **NFR-07** (clear error messages).
 
-### Summary (run 7)
+### Summary (run 8)
 
 - **0 conflicts.** M2 is **COMPLIANT**. Every M2 requirement (ORD-01..09, NFR-07, ORD-10) is correctly implemented.
 - **No intent hard constraints broken.** M2 deals with order intake only; it does not touch structure, design, packaging or display, so the intent's hard constraints (wood and fasteners only, wooden outer crate, one part per box, foam fills gaps, packaging modeled, nothing hardcoded, meshes never shown, local only) remain satisfied. CFG-01 check: 0 hardcoded numbers.
@@ -57,7 +57,7 @@ M2 — Order intake and geometry (plan.md). Requirements checked: **ORD-01..09**
 | **Model file exists** | Checked (line 123-124). Fixture `model_missing` tests this. |
 | **GLB loads** | Errors caught and reported (lines 13-21 in `geometry.py`). Fixture `not_a_glb` tests this. |
 
-### B. Declared prototype shortcuts (run 7)
+### B. Declared prototype shortcuts (run 8)
 
 No changes from run 6. M2 does not affect:
 - B1: cut list without positions until M4
@@ -66,11 +66,11 @@ No changes from run 6. M2 does not affect:
 - B4: tier 0 for all until M3
 - B5: `max_crate_gross_kg` not enforced until M8
 
-### C. Gaps (run 7)
+### C. Gaps (run 8)
 
 No changes from run 6. M2 is intake only; design and blueprint gaps remain as documented in earlier runs.
 
-### Documents against each other and against the code (run 7)
+### Documents against each other and against the code (run 8)
 
 | Check | Result |
 |---|---|
@@ -79,7 +79,7 @@ No changes from run 6. M2 is intake only; design and blueprint gaps remain as do
 | **plan.md M2** | Done. `scripts/make_fixtures.py` exists; `intake/manifest_file.py` and `intake/geometry.py` implement the requirements; fixtures in `tests/fixtures/good/` and `tests/fixtures/bad/` cover the cases. |
 | **config keys M2 uses** | Present in M1's config: `order.default_quantity_if_missing` (line 18 in `config.toml`), `design.geometry_tolerance_mm` (line 40). |
 
-### D. Verified compliant (run 7)
+### D. Verified compliant (run 8)
 
 | Rule | Evidence |
 |---|---|
@@ -91,7 +91,7 @@ No changes from run 6. M2 is intake only; design and blueprint gaps remain as do
 | **pytest, ruff, traceability** | 256 passed (+76 M2 tests), ruff clean, 80/94 requirements covered (14 gaps for M3..M12). |
 | **Measurements** | Sample order result unchanged from run 6: 3 crates, correct masses, all checks pass. |
 
-### Measurements (run 7, sample order; `PYTHONPATH=src ../Hadrian-Shipping-Crate-Designer/.venv/Scripts/python scripts/compliance_check.py`)
+### Measurements (run 8, sample order; `PYTHONPATH=src ../Hadrian-Shipping-Crate-Designer/.venv/Scripts/python scripts/compliance_check.py`)
 
 pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1058.9 kg, USD 6,071.22, design time 7 ms (UI-08 ≤ 30 s: ok). Result: **all measurements pass**.
 
@@ -100,6 +100,77 @@ pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines 
 | 1 — 13 brackets | 3580 × 444 × 355 | 0.564 | 0.573 | 0.00 | 0.33 | 25.0 | forklift | 1688 | 401.1 (+0.02) | oversize, overweight | yes | yes |
 | 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 355.6 (+0.02) | overweight | yes | yes |
 | 3 — 13 housings | 2066 × 1008 × 532 | 1.108 | 1.141 | 0.06 | 0.24 | 25.0 | forklift | 402 | 302.1 (-0.06) | oversize, overweight | yes | yes |
+
+---
+
+## Run 7 (2026-12-14)
+
+**M1 — Configuration and data model** (requirements CFG-01...06, DEP-05). Diff base: `94b8b2c` (branch `fix/a14-waste-ratio`).
+
+### Summary (run 7)
+
+- **0 conflicts.** M1 is COMPLIANT.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Documents:** spec §3 and §4.1 were updated correctly to describe the new M1 types and config keys. plan.md P0 table "Data model" row updated to declare the prototype shortcuts. requirements.md unchanged (correctly: M1 implements existing requirements, doesn't add new ones).
+- **Prototype shortcuts:** all declared in plan.md P0 table and spec §3 comment. `members[]`, `fasteners[]`, `restraints[]` empty until M4; `foam_blocks[]` empty until M5; `alternatives[]` empty until M8; tier=0 until M3.
+- **All measurements pass:** pytest 230 passed (213 unit + 17 integration), ruff clean, traceability 80/94, 0 hardcoded numbers, sample order 3 crates / 1058.9 kg / USD 6,071.22 / 7 ms (UI-08 ≤ 30 s: ok).
+- **No new questions.** Q-27 remains the next free number.
+
+### A. Conflicts (run 7)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 7)
+
+B1 to B5 as in run 6, unchanged. The M1 data-model shortcuts are correctly declared:
+- B6 (implicit in B1–B4): `CrateDesign.members[]`, `fasteners[]`, `restraints[]` are empty until M4 (plan.md P0 table "Data model" row; spec §3 PROTOTYPE comment lines 127–129).
+- B7: `CrateDesign.foam_blocks[]` is empty until M5 (same).
+- B8: `Design.alternatives[]` is empty until M8 (same).
+- B9: `Placement.tier` is 0 for all placements until M3 (plan.md P0 table "Packing" row; spec §4.3 step 2 says "One tier only" in P0, replaced in M3).
+
+### C. Gaps (run 7)
+
+As in run 6. M1 closes the config and data-model gaps from run 6's list. New M1 requirements (CFG-01...06, DEP-05) are now covered (traceability: 80/94, +0 from run 6 because M1 requirements were already tested in earlier runs and re-tested in M1).
+
+### Documents against each other and against the code (run 7)
+
+| Check | Result |
+|---|---|
+| intent.md, requirements.md, spec.md | Consistent. requirements.md unchanged (M1 implements existing requirements). spec §3 updated with every M1 type (Orientation with perm and label, Member, FoamBlock, Fastener, Restraint, Lift, PackedUnit.mass_kg computed field, Placement.orientation/tier/blocked, CrateDesign.members/foam_blocks/fasteners/restraints/lift/lumber_volume_m3, Design.chosen_split/alternatives/notes/costs). spec §4.1 updated (every key required; assumed_values includes catalog; unit extraction explained; allowable_udl_kg_per_m_at_1m added to lumber catalog). |
+| plan.md P0 table | Updated "Data model" row declares the M1 prototype shortcuts (members/fasteners/restraints empty until M4, foam_blocks empty until M5, alternatives empty until M8, tier 0 until M3). |
+| Config keys | config/crate_config.toml has every requirements Appendix A key plus the spec §4.1 extras (log_dir, ui_time_limit_s, checker_grid_mm, geometry_tolerance_mm, lateral_load_factor_g, fastener_mass_kg_per_crate_m2, exhaustive_split_max_parts, [structure] group, lumber_catalog with allowable_udl_kg_per_m_at_1m). All 110 assumed values listed (8 lumber items × 7 fields + 55 config keys). |
+| CFG-01 no hardcoded values | 0 numeric literals in design/ and cost/ beyond the allowed set (0, 1, 2, 3, 4, 12, 60, 100, 1000, 1e6, 1e9, 1e-6, 1e-9). Every business value comes from config. |
+| CFG-03 error messages | Missing key, wrong type, out-of-range value, duplicate lumber ID, structure item not in catalog: all stop startup with "config error: <dotted.key>: <reason>". |
+| CFG-05 assumed_values() | Returns 110 rows (order, cost, design, structure, materials, packaging sections + 8 lumber items). Unit extracted from key name ("USD/ft²", "kg/m²", "kg/m at 1 m span"). |
+| DEP-05 paths relative to config file | manifest_path, blueprint_dir, log_dir, orders_dir resolve against the config file's folder, not cwd. |
+| All spec §3 types frozen | Orientation, Envelope, PackedUnit, Part, OrderLine, Order, Placement, Member, CutPiece, FoamBlock, Fastener, Restraint, Lift, CrateDesign, CrateCost, SplitOption, Design: all pydantic models with frozen=True. Mutations raise ValidationError. |
+| orientation_of correctness | The 6 rotation labels (R0, Z90, X90, Y90, Y90Z90, X90Z90) cover every 90° permutation of (l, w, h). perm[i] = index into dims for crate axis i. Computed by hand and verified with all 6 test cases. Tolerance 1e-6 for float equality. |
+
+### D. Verified compliant (run 7)
+
+| Rule | Evidence |
+|---|---|
+| CFG-01 (every assumed value in config) | 0 hardcoded numbers (compliance_check.py); `test_every_config_key_is_required_no_defaults` removes each major key and confirms loading fails; `test_no_hardcoded_numbers_in_design_or_cost` (AST scan). |
+| CFG-02 (CRATE_CONFIG override) | `test_crate_config_env_var_overrides_default` (existing). |
+| CFG-03 (validation at startup, key named) | `test_every_config_key_is_required_no_defaults`, `test_config_error_messages_start_with_config_error_prefix`, `test_non_string_runtime_path_does_not_crash`, `test_main_exits_with_code_2_on_config_error`, `test_duplicate_lumber_catalog_id_rejected`. |
+| CFG-04 (changing config changes outcome) | `test_doubling_material_cost_per_sqft_doubles_material_line`, `test_changing_oversize_length_makes_surcharge_appear_or_disappear`, `test_changing_packaging_costs_changes_total`. |
+| CFG-05 (config hash and assumed values) | Config hash = 32a0749fcf97 (SHA-256 first 12 hex); `test_assumed_values_include_new_m1_keys` checks new keys appear with units; `test_unit_of_extracts_unit_from_key_name`. |
+| CFG-06 (all Appendix A keys) | `test_config_file_has_all_appendix_a_keys_plus_spec_additions`, `test_new_m1_lumber_items_1x6_and_2x6_in_catalog`. |
+| DEP-05 (no hardcoded paths) | Paths resolve against config file folder (config.py lines 253–255); `test_manifest_path_is_relative_to_config_file` (existing). |
+| All spec §3 types correct | `test_full_design_json_round_trip` serializes and round-trips a complete Design with all M1 types (Orientation, Placement with orientation/tier, Member, FoamBlock, Fastener, Restraint, Lift, PackedUnit.mass_kg computed, CrateDesign with all new fields, Design.chosen_split/alternatives/costs); `test_orientation_of_*` (10 tests). |
+| DES-05 orientations | `test_orientation_of_all_six_turns_cover_every_permutation`, `test_orientation_of_raises_on_non_turn`. |
+| Intent hard constraints | Not broken. Wood with nails and screws only (fastener_types in config); always a wooden outer crate (design logic, not M1); one part per box (DES-17, packaging.py, not M1); foam fills gaps (DES-18, estimated in P0, M5 builds it); packaging modeled (config has all DES-17/DES-18/CST-11 keys); nothing hardcoded (0 literals); meshes never shown (UI, not M1); local only (DEP-03, not M1). |
+| Everything in run 6, section D | Still passes (230 tests green). |
+
+### Measurements (run 7, sample order; `.venv/Scripts/python scripts/compliance_check.py`)
+
+pytest 230 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1058.9 kg, USD 6,071.22, design time 7 ms (UI-08 <= 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001) | 3580 × 444 × 355 | 0.564 | 0.573 | 0.00 | 0.33 | 25.0 | forklift | 1688 | 401.1 (+0.02) | oversize, overweight | yes | yes |
+| 2 — 7 × Long steel shaft (PART-002) | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 355.6 (+0.02) | overweight | yes | yes |
+| 3 — 13 × Irregular aluminum housing (PART-003) | 2066 × 1008 × 532 | 1.108 | 1.141 | 0.06 | 0.24 | 25.0 | forklift | 402 | 302.1 (-0.06) | oversize, overweight | yes | yes |
 
 ---
 
@@ -447,4 +518,5 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 4 | 2026-12-14 | P0 + M0 + fixes, commit `53c3131` + uncommitted ([log #46](Phase_1_BUILD_LOG.md#entry-46) to [#48](Phase_1_BUILD_LOG.md#entry-48), test builder's 138 tests) | 1 new (A13); A12 fixed | CONFLICTS FOUND. Awaiting Maxine's approval to fix A13. Q-18 and Q-19 raised. |
 | 5 | 2026-12-14 | After the A13 fix, commit `53c3131` + uncommitted ([log #53](Phase_1_BUILD_LOG.md#entry-53), 180 tests) | 1 new (A14, DES-15(b)); A13 fixed | CONFLICTS FOUND. Awaiting Maxine's decision on Q-20 and Q-21. Q-19 is now a declared shortcut (B5). |
 | 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #67](Phase_1_BUILD_LOG.md#entry-67)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |
-| 7 | 2026-12-14 | **M2 — Order intake and geometry**, commit `580e5db` + uncommitted (test builder's tests, 256 total) | 0 | **COMPLIANT.** ORD-01..09, ORD-10 (F), NFR-07 all verified. No new conflicts, no new questions. |
+| 7 | 2026-12-14 | M1 — Configuration and data model, commit `e594b9b` + uncommitted test files, 213 tests | 0 | **COMPLIANT.** CFG-01...06, DEP-05 implemented. Spec §3 and §4.1 updated. All prototype shortcuts declared. |
+| 8 | 2026-12-14 | **M2 — Order intake and geometry**, commit `580e5db` + uncommitted (test builder's tests, 256 total) | 0 | **COMPLIANT.** ORD-01..09, ORD-10 (F), NFR-07 all verified. No new conflicts, no new questions. |

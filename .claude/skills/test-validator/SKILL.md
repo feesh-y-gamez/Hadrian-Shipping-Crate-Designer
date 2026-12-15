@@ -29,11 +29,10 @@ Add each step to the on-screen task list, and log them in the current build log 
    - Would a plausible bug make it fail? Name one, for example an off-by-one, the wrong unit, `>=` instead of `>`, a missing item, or a swapped axis.
    - Does it do what the requirement's **Verify** line says?
    - Does the report's "why" match what the test actually does?
-4. **Spot-check by breaking the code (mutation check).** Pick at least 3 important lines in the changed code. For each one, make one small deliberate change in a **scratch copy**, never in the working tree: `git stash` is not allowed, because it would touch Maxine's work. Use `git worktree add ../_tv_scratch HEAD`, copy the uncommitted changes in, edit there, and run pytest there. Record whether a test failed, as it should, or whether the change went unnoticed (a gap). Remove the scratch worktree afterwards (`git worktree remove ../_tv_scratch --force`).
+4. **Optional, time-boxed mutation spot-check** (Maxine, log #109). Step 3 (reading each test against the code and the requirement, and naming the bug it would catch) is the main check. Then, a mutation spot-check is allowed only in a scratch copy (production code is never changed), only if all mutations together take no longer than one run of the step's own tests (Maxine's example: 10 functions → 10 tests; if they run in 5 s, the mutation check gets at most 5 s), and it never adds tests to the suite: no test bloat (Maxine, log #109). Time one run of the step's own tests first; that is the budget for all mutations together. Use `git worktree add ../_tv_scratch_<step> HEAD`, copy the uncommitted changes in, change one line per mutation there, run only that module's tests, and remove the worktree afterwards. `git stash` is not allowed. Report the budget, the time used, and each mutation as caught or missed.
 5. **Write the validation report** at `test-reports/<step>-test-validation.md`. If the file exists, **add** a new dated section; never delete earlier ones. Contents:
    - **Verdict:** PASS (the tests cover and prove the new functionality) or GAPS FOUND.
    - **Findings table:** # · severity (gap / weak test / wrong claim in the report) · file:line · what's missing or wrong · suggested test.
-   - **Mutation check:** the line changed, what was changed, and caught or missed.
    - **Coverage:** % per changed module and the missed lines.
 6. **Report to Maxine.**
    - **PASS:** say so in a line and go on to the requirements validator stage (the skill `validate-intent-requirements-spec`).

@@ -936,3 +936,20 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
 
 **Response:** committed, pushed and updated PR #5; merging is up to Maxine.
+
+---
+
+> **Note (log #109).** Entries #80–#108 are in `Agentic Workflow Monitoring Log.md` and `phase1-continued-with-monitoring-log.md` on branch `integrate-workflow-monitoring` (not merged). Maxine (#109) moved the phase 1 work back to this log; numbering continues at #109.
+
+<a id="entry-109"></a>
+## #109 — M1–M3 through the factory workflow · 2026-12-14 · ☐
+
+> thats fine. switch back to the Phase_1_BUILD_LOG.md and lets continue working the phase 1 plan items, i think we are on M1, lets shoot for m1-m3 now, please use our factory workflow we built. do not prompt me for every question, if you meet a blocker, drop it into a blockers file and keep going as far as you can. I expect you to run the workflow as we planned ( as described in the docs ) any anything failing requireents validation or test validation gets kicked back to the editor. CLEAR?
+
+Follow-ups during the turn: *"make sure your steps are logged in the file i said, good luck !"*, *"good keep going, like to get through m1-m3 tonight"*, *"Make sure we highlight here in chat and in our log any errors or issues the test validator and requirements validators catch"*, *"thank you"*.
+
+**Rules for this run (Maxine):** no questions mid-run; blockers go to [BLOCKERS.md](BLOCKERS.md); a failed test validation or requirements validation goes **back to the editor** (instead of stopping for Maxine, as CLAUDE.md says); every validator finding is listed here and in the chat.
+
+**Steps**
+1. **Read main's docs, plan M1–M3 and the agents.** Read CLAUDE.md, HANDOFF.md, plan.md, the three agents and skills. Found that `main` lacks the A14 fix (PR #5 not merged): branched M1 from `fix/a14-waste-ratio` instead ([BLOCKERS B-1](BLOCKERS.md)). No monitor scripts on these branches (B-2). Baseline: 197 tests, ruff clean.
+2. **M1: branch and editor** (`feat/m1-config-model`, commit `e594b9b`). Every config key required (no code defaults, CFG-01/03); new keys `runtime.ui_time_limit_s`, `design.checker_grid_mm`, `lateral_load_factor_g`, `exhaustive_split_max_parts`; a placeholder strength rating `allowable_udl_kg_per_m_at_1m` on every catalog item (4.4 MPa SPF, boards on edge, sheets flat) and the `1x6`, `2x6` boards; `assumed_values()` gives key, value and unit (unit from the key name), the catalog included and runtime left out; duplicate catalog ids rejected; all config errors start `config error: <key>:`. All spec §3 types (`Orientation`, `Member`, `FoamBlock`, `Fastener`, `Restraint`, `Lift`, `SplitOption`, placement orientation and tier, `Design.chosen_split/alternatives/costs`); fields filled later are declared in the plan.md P0 table; spec §3 updated to the model. `ruff` excludes `monitor/`. Sample unchanged: 3 crates, 1,058.9 kg, USD 6,071.22. Old test constructors adapted; one old assertion changed ([BLOCKERS B-4](BLOCKERS.md)).

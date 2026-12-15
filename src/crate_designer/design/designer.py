@@ -84,6 +84,7 @@ def _crate(
         gross_kg=round(gross, 2),
         baseline_volume_m3=grid.baseline_volume_mm3 / 1e9,
         lengthened_mm=round(extra, 3),
+        waste_ratio=grid.waste_ratio,  # measured before lengthening (exempt, Q-22)
     )
     return crate.model_copy(update={"cost": cost_crate(crate, settings)})
 
@@ -106,7 +107,9 @@ def design_order(order: Order, settings: Settings) -> Design:
         chosen = None
         for forklift in (False, True):
             base_h = settings.lumber(st.bearer_item).thickness_mm
-            grid = best_grid(n, unit.outer, wall, gap, base_h, part_id=part_id)
+            grid = best_grid(
+                n, unit.outer, wall, gap, base_h, settings.design.max_waste_ratio, part_id=part_id
+            )
             placements, instance = [], 0
             ux, uy, _ = grid.unit
             for ln in lines:

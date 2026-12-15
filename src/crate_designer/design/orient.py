@@ -15,6 +15,4 @@ def orientations(dims: tuple[float, float, float]) -> list[tuple[float, float, f
     that long (a cube), so long parts always lie down.
     """
     longest, shortest = max(dims), min(dims)
-    return sorted(
-        o for o in set(permutations(dims)) if longest == shortest or o[2] < longest
-    )
+    return sorted(o for o in set(permutations(dims)) if longest == shortest or o[2] < longest)

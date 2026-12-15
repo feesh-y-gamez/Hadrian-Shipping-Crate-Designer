@@ -59,7 +59,7 @@
 <h2>Crate {{ c.crate_no }} — {{ c.contents }}</h2>
 <table class="kv">
   <tr><td>Outer size (L × W × H)</td><td>{{ x.outer }}</td></tr>
-  <tr><td>Inside size</td><td>{{ x.interior }}<br><span class="small">Compactness limit (DES-15): {{ "%.3f"|format(c.baseline_volume_m3) }} m³; this crate {{ "%.3f"|format(c.interior[0]*c.interior[1]*c.interior[2]/1e9) }} m³</span></td></tr>
+  <tr><td>Inside size</td><td>{{ x.interior }}<br><span class="small">Compactness limit (DES-15): {{ "%.3f"|format(c.baseline_volume_m3) }} m³; this crate {{ "%.3f"|format(c.interior[0]*c.interior[1]*c.interior[2]/1e9) }} m³. Waste beyond padding: {{ "%.0f"|format(c.waste_ratio*100) }}% (limit {{ "%.0f"|format(settings.design.max_waste_ratio*100) }}%)</span></td></tr>
   <tr><td>Gross weight</td><td>{{ "%.1f"|format(c.gross_kg) }} kg ({{ "%.0f"|format(x.gross_lb) }} lb): parts {{ c.parts_mass_kg }} kg, wood {{ c.lumber_mass_kg }} kg, fasteners {{ c.fastener_mass_kg }} kg, packaging and foam {{ c.packaging_mass_kg }} kg</td></tr>
   <tr><td>Lifting</td><td>{{ c.lift }}</td></tr>
 </table>

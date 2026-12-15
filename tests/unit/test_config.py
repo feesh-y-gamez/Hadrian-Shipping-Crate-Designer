@@ -56,8 +56,8 @@ def test_wrong_type_and_out_of_range_rejected(tmp_path):
     assert "runtime.port" in info.value.message
     with pytest.raises(ConfigError):  # DES-08: at least 3 skids
         settings_with(tmp_path, ("skid_count = 3", "skid_count = 2"))
-    with pytest.raises(ConfigError):  # void ratio is in (0, 1]
-        settings_with(tmp_path, ("max_void_ratio = 0.60", "max_void_ratio = 1.5"))
+    with pytest.raises(ConfigError):  # waste ratio is in [0, 1) (Q-22)
+        settings_with(tmp_path, ("max_waste_ratio = 0.15", "max_waste_ratio = 1.5"))
 
 
 @pytest.mark.req("CFG-03")

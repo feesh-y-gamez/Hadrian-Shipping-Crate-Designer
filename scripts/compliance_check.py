@@ -89,11 +89,12 @@ def main() -> int:
         fails.append("SPL-01")
     lines += [
         "",
-        "| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Void (≤ "
-        f"{s.design.max_void_ratio}) | Foam room (≥ {s.packaging.foam_min_wall_mm:.0f}) "
+        "| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ "
+        f"{s.design.max_waste_ratio}, DES-15b) | Void incl. padding (info) "
+        f"| Foam room (≥ {s.packaging.foam_min_wall_mm:.0f}) "
         "| Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) "
         "| Not on end (DES-05b) |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     fw = s.packaging.foam_min_wall_mm
     for c in design.crates:
@@ -106,6 +107,15 @@ def main() -> int:
             and all(p.size[2] < max(p.size) or min(p.size) == max(p.size) for p in c.placements)
         )
         void = 1 - sum(math.prod(p.size) for p in c.placements) / (L * W * H)
+        # Q-22: waste beyond padding = empty grid slots / interior before lengthening.
+        slots = len({round(p.x, 3) for p in c.placements}) * len(
+            {round(p.y, 3) for p in c.placements}
+        )
+        waste = (
+            (slots - len(c.placements))
+            * math.prod(c.placements[0].size)
+            / ((L - c.lengthened_mm) * W * H)
+        )
         room = min(
             min(p.x for p in c.placements),
             min(p.y for p in c.placements),
@@ -154,7 +164,7 @@ def main() -> int:
         checks = {
             "DES-15a": best_fit_m3 <= c.baseline_volume_m3 * (1 + 1e-6),
             "DES-05b": never_on_end,
-            "DES-15b": void <= s.design.max_void_ratio,
+            "DES-15b": waste <= s.design.max_waste_ratio + 1e-9,
             "DES-04": room >= fw - 1e-6,
             "DES-08/09": ok_open and lift_ok,
             "DES-11": abs(delta) < 0.1,
@@ -166,7 +176,8 @@ def main() -> int:
         mark = {r: ("" if ok else " ✗") for r, ok in checks.items()}
         lines.append(
             f"| {c.crate_no} — {c.contents} | {L:.0f} × {W:.0f} × {H:.0f} | {vol:.3f}"
-            f"{mark['DES-15a']} | {c.baseline_volume_m3:.3f} | {void:.2f}{mark['DES-15b']} | "
+            f"{mark['DES-15a']} | {c.baseline_volume_m3:.3f} | {waste:.2f}{mark['DES-15b']} | "
+            f"{void:.2f} | "
             f"{room:.1f}{mark['DES-04']} | {lift}{mark['DES-08/09']} | {opening:.0f} | "
             f"{c.gross_kg:.1f} ({delta:+.2f}){mark['DES-11']} | {', '.join(sur) or 'none'}"
             f"{mark['CST-06']} | {'yes' if exact else 'no'}{mark['CST-08']} | "

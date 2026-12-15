@@ -117,6 +117,7 @@ CrateDesign     crate_no, interior (l,w,h), outer (l,w,h), placements[], members
                 restraints{(part instance, direction)→member/foam/unit label}, lift (forklift|handholds, details),
                 lumber_volume_m3, lumber_mass_kg, fastener_mass_kg, packaging_mass_kg, gross_kg,
                 baseline_volume_m3 (DES-15a limit, for the check and the blueprint; log #37)
+                waste_ratio (DES-15b, waste beyond padding before lengthening; log #67)
 CrateCost       material, fastener_allowance, labor, packaging, freight, oversize, overweight, total   (Decimal)
 SplitOption     description, crate_count, total_cost, total_gross_kg
 Design          order_id, config_hash, crates[], costs[], chosen_split, alternatives[] (≥ single-crate)  SPL-06
@@ -187,7 +188,7 @@ All iteration is over **sorted** inputs (part ID, then line, then instance), and
 1. Each **packed unit** is packed as-is. Units may touch (DES-04), because the protection is inside the box.
 2. Parts may not rest on parts (DES-06). Height is therefore built as **tiers**: tier 1 sits on floor bearers. Each higher tier sits on bearers on a plywood **intermediate deck** carried by cleats on the walls.
 3. Each tier is packed in 2D with a deterministic **MaxRects (best-short-side-fit)** packer. The packer tries every allowed orientation per item (DES-05: never the longest side vertical; layouts whose crate is lower than it is long are preferred), sorts items by footprint area (descending), then by ID, and runs inside a target floor rectangle.
-4. Candidate layouts: 1..N tiers × a small set of floor widths. The widths come from item dimensions, such as the longest item, sums of the widest items and √ of the total area. **The baseline layout** from DES-15a (one row along the longest axis, each box in its lowest-height orientation; log #47) is always one of the candidates, and **any candidate larger than the baseline is rejected**, so the chosen layout is never larger than the baseline. Boxes heavier than `foam_only_max_kg` are spaced apart by the blocking thickness so that blocking fits on all four sides (DES-07); the baseline uses the same spacing, so the comparison is like for like (log #36, see Q-15).
+4. Candidate layouts: 1..N tiers × a small set of floor widths. The widths come from item dimensions, such as the longest item, sums of the widest items and √ of the total area. **The baseline layout** from DES-15a (one row along the longest axis, each box in its lowest-height orientation; log #47) is always one of the candidates, and **any candidate larger than the baseline is rejected**, so the chosen layout is never larger than the baseline. Boxes heavier than `foam_only_max_kg` are spaced apart by the blocking thickness so that blocking fits on all four sides (DES-07); the baseline uses the same spacing, so the comparison is like for like (log #36, see Q-15). **Any candidate whose waste beyond padding** (empty box slots × box volume ÷ interior volume, DES-15b) **exceeds `max_waste_ratio` is rejected** (Q-22, log #67). The baseline has no empty slots, so a candidate always remains. The waste is measured before any DES-05(b) lengthening and stored as `CrateDesign.waste_ratio`.
 5. Each candidate is scored by the **crate cost** from the cost component (compactness ≈ cost because freight dominates). Ties go to smaller interior volume, then to the fixed candidate order.
 6. Output: interior dimensions = packed extent + `foam_min_wall_mm` to the walls and the lid (DES-04); plus `Placement`s.
 
@@ -395,7 +396,7 @@ Hadrian-Shipping-Crate-Designer/
 
 - **One command:** `pytest` (NFR-01). `pytest-socket` blocks all non-loopback sockets for the whole suite (DEP-03).
 - **Traceability:** each test is tagged `@pytest.mark.req("DES-04", ...)`. `scripts/trace_report.py` parses `requirements.md` for IDs tagged P1/F and fails if any has no test. It writes `reports/traceability.md` (NFR-03). Demo- and Inspect-only requirements are listed with their method instead of a test.
-- **Reference scenario (Appendix B):** 9 lines, 33 parts, 621.9 kg. Every crate passes the checker. Compactness ≤ baseline and void ratio ≤ `max_void_ratio`. Total cost is ≤ the single-crate option. Total time < `ui_time_limit_s`.
+- **Reference scenario (Appendix B):** 9 lines, 33 parts, 621.9 kg. Every crate passes the checker. Compactness ≤ baseline and waste beyond padding ≤ `max_waste_ratio`. Total cost is ≤ the single-crate option. Total time < `ui_time_limit_s`.
 - **Determinism:** design the sample 10 times and compare the `Design` JSON byte for byte, excluding the timestamp (DES-14).
 - **Checker negatives:** one hand-built bad design per rule DES-01..11 (DES-12).
 - **Restart test:** run, rebuild the app with the same store folder, then `GET /api/orders/current` still returns the blueprint (DEP-06).
@@ -439,7 +440,7 @@ person_lift_max_kg = 23
 fork_opening_min_height_mm = 100
 fork_opening_min_width_mm = 200
 max_crate_gross_kg = 0              # 0 = no cap
-max_void_ratio = 0.60
+max_waste_ratio = 0.15              # DES-15(b): waste beyond the required padding (Q-22)
 geometry_tolerance_mm = 1.0
 lateral_load_factor_g = 0.5
 fastener_mass_kg_per_crate_m2 = 0.15
@@ -510,3 +511,4 @@ These are tracked as questions in [Questions for Maxine.md](Questions%20for%20Ma
 | O-7 | Compliance fixes (log #36): DES-15(a) is enforced as a hard limit, and heavy boxes are spaced for blocking. The result for the sample is long single-row crates, with shafts standing on end. | Done in code. Whether to keep DES-15(a) as written is [Q-15](Questions%20for%20Maxine.md#q-15). |
 | O-8 | Q-15 answered (log #47): DES-15(a) baseline is now each box's lowest-height orientation, and DES-05(b) forbids standing a box on end. The shafts lie flat. | Done in code (`orient.py`, `packer.py`). |
 | O-9 | A13 / Q-18 (log #53): after the structure is built, a crate whose outer or inner height is not below its length is lengthened by the shortfall + `foam_cut_increment_mm`, with the parts centred and foam at both ends; `CrateDesign.lengthened_mm` records it, and DES-15(a) is measured without it. Q-19: a positive `max_crate_gross_kg` is a declared P0 shortcut until M8. | Done in code (`designer.py`, `packer.py`, `compliance_check.py`). |
+| O-10 | A14 / Q-20, Q-21 superseded by Q-22 (log #67): DES-15(b) now limits the **waste beyond padding** to `max_waste_ratio` (0.15), replacing `max_void_ratio` (0.60, which counted the padding as empty). The packer rejects layouts over the limit; the blueprint shows the waste and the limit. | Done in code (`packer.py`, `designer.py`, `model/design.py`, `config.py`, blueprint, `compliance_check.py`). |

@@ -557,3 +557,382 @@ The full, word-for-word conversation (every prompt, response, command and result
 **Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
 
 **Response:** yes; repeated the push and PR commands.
+
+<a id="entry-55"></a>
+## #55 — What to do on the PC · 2026-12-13 · ☐
+
+> ok what do i need to do on the pc ?
+
+**Steps**
+1. Gave the PC steps from HANDOFF.md §0: fetch, check out `feat/m0-skeleton`, discard stale local changes if any, pull, rebuild `.venv`, run pytest and `compliance_check.py`, start Claude Code with "Read HANDOFF.md and continue". Don't re-apply the old Dropbox patch.
+
+**Files changed:** none at the time (logged in #57's commit).
+
+**Response:** the four PC steps.
+
+<a id="entry-56"></a>
+## #56 — Push confirmed · 2026-12-13 · ☐
+
+> just pull that
+
+**Steps**
+1. Checked GitHub: `feat/m0-skeleton` = `a304d54`, same as the Mac. Maxine's push worked.
+
+**Files changed:** none at the time.
+
+**Response:** confirmed the push; on the PC just pull (then rebuild `.venv` and continue from HANDOFF.md).
+
+<a id="entry-57"></a>
+## #57 — Commit PC-handoff.txt · 2026-12-13 · ☐
+
+> i just copy your chat into pc handoff.txt push it
+
+**Steps**
+1. Found `PC-handoff.txt` (Maxine's copy of the PC steps from #55–#56) in the project folder; checked it holds no secrets.
+2. Linked it from HANDOFF.md §0. Logged #55–#57. Committed. Push from the Mac (Claude has no GitHub push access here).
+
+**Files changed:** `PC-handoff.txt` (new), `HANDOFF.md`, `Phase_1_BUILD_LOG.md`.
+
+**Response:** committed; gave the one-line push.
+
+<a id="entry-58"></a>
+## #58 — Two documents: chat timeline page and phase 1 status report · 2026-12-14 · ☐
+
+> we also need to make 2 documents. One HTML page that shows a timeline of our logged chats. for that we can group the chats, major events are key , not so important for details. .... like in the original log file when we finished up the plan. created the plan and checked it against intent / requirememnts /spec . then in file 2 where we started the build, also in file 2 ( phase 1 log ) when we created the skills, and the agentic workflow. and since, the features built out with that agentic workflow.
+>
+> the other document should be a report on status, how much of our plan is done, what is left to do with some kind of intelligent roll up ( current state, key Gaps, key questions and plan to finish phase 1 ).
+>
+> (follow-ups) "we have been logging the chat to files" · "look back in our conbersation" · "this is one Phase_1_BUILD_LOG.md u should be using now" · "and the other one hass planning in the name"
+
+**Steps**
+1. Build Hadrian chat timeline HTML page: sources `Planning_Build_LOG.md` (#1–#28) and `Phase_1_BUILD_LOG.md` (#29 on), grouped into major milestones; output `reports/chat_timeline.html`. Requested from the crpg-engine session, which built it with a Sonnet subagent.
+2. Build Hadrian phase 1 status report: progress against `plan.md`, current state, key gaps, key questions, plan to finish phase 1; output `reports/phase1_status_report.html`.
+3. Check both and send to Maxine.
+
+**Files changed:** `reports/chat_timeline.html` (new), `reports/phase1_status_report.html` (new), `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** in progress; results reported when both pages are checked.
+
+<a id="entry-59"></a>
+## #59 — Make it a presentation set: current state, what's left, how we got here · 2026-12-14 · ☐
+
+> ok u found them , what we want is a nice set of a few documents to show in presentation. 1/ current state 2/ whats left to do 3/ How we got here ( including the workflows we built out )
+
+**Steps**
+1. Changed #58's output from two documents to a presentation set in `reports/`: `index.html`, `1_current_state.html`, `2_whats_left.html`, `3_how_we_got_here.html` (the last includes the editor workflow, the six stages, the agents, skills, compliance check, build and conversation logs, and the Questions file).
+
+**Files changed:** `reports/*.html` (new), `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** in progress; the set is reported when it is checked.
+
+<a id="entry-60"></a>
+## #60 — Presentation set ready · 2026-12-14 · ☐
+
+> let me know when the reports thing is ready
+
+**Steps**
+1. Check both and send to Maxine: the four pages are written in `reports/` (`index.html`, `1_current_state.html`, `2_whats_left.html`, `3_how_we_got_here.html`). All 184 links resolve. Rendered each page over a local server (127.0.0.1:8799) and checked the layout, progress bars, timeline and the stage-pipeline diagram.
+2. Noted for Maxine: `reports/` is git-ignored (log #30), so the pages are not committed unless that changes. Open points the pages flag: whether PR/`bf09c53` is pushed, no log entry recording a separate plan-vs-intent check (only HANDOFF §2), entry #16 missing from the planning log.
+
+**Files changed:** `reports/*.html` (new, git-ignored), `Phase_1_BUILD_LOG.md`. Not committed.
+
+**Response:** the set is ready, with a 14% headline (2 of 14 plan steps built, 0 merged), one open conflict (A14), 11 open questions, and the workflow pages.
+
+<a id="entry-61"></a>
+## #61 — Commit the presentation set · 2026-12-14 · ☐
+
+> Commit them
+
+**Steps**
+1. Moved the four pages from `reports/` to a new folder, `presentation/`. `reports/` is git-ignored because `scripts/compliance_check.py` and `scripts/trace_report.py` write generated output there, so the hand-made pages get a tracked folder of their own. Relative links still resolve (same folder depth).
+2. Committed `presentation/` and `Phase_1_BUILD_LOG.md` on `feat/m0-skeleton`. Not pushed: Claude has no GitHub push access here, so Maxine pushes.
+
+**Files changed:** `presentation/*.html` (new), `Phase_1_BUILD_LOG.md`.
+
+**Response:** committed; the pages are in `presentation/`; push from the Mac.
+
+<a id="entry-62"></a>
+## #62 — Was the presentation made? · 2026-12-14 · ☐
+
+> did you ever make the presentation content ? index.html etc ?
+
+**Steps**
+1. Checked: yes, in another session (logs #58–#61): `presentation/index.html`, `1_current_state.html`, `2_whats_left.html`, `3_how_we_got_here.html`, committed as `99381fd`. Not pushed yet (with `bf09c53`, 2 commits ahead of GitHub). Committed this entry.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`.
+
+**Response:** pointed to `presentation/` and gave the push command.
+
+<a id="entry-63"></a>
+## #63 — Presentation was asked for in the wrong chat · 2026-12-14 · ☐
+
+> OMG its in the wrong project dood
+
+> it was for this not that
+
+**Steps**
+1. Checked `presentation/`: all four pages are about Shipping Crate Designer and current to logs #53–#57 (180 tests, A14, Q-20/Q-21, lengthening, commit `a304d54`); no crpg-engine content. Only the request (#58) was made from the crpg-engine chat. Files are already in the right project; nothing moved.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`.
+
+**Response:** the pages are in the right project and up to date; push from the Mac.
+
+<a id="entry-64"></a>
+## #64 — Pull the latest on the Windows PC · 2026-12-13 · ☐
+
+> can you pull the latest please
+
+**Steps**
+1. **Pull latest from GitHub.** Fetched: `feat/m0-skeleton` had the Mac commit `a304d54` (logs #40–#54), and `main` had `67dead2` (PR #4 merged). The local uncommitted changes (log #41–#44, HANDOFF, conversation log) were already contained upstream. They were stashed as a backup (`stash@{0}`, "pre-pull local copies"), not dropped. Then fast-forward pull, and local `main` updated to `67dead2`. Tests: 180 passed.
+2. **Log entry #64.** This entry. HANDOFF.md: next log #65.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Still to do:** HANDOFF §5 step 1 (push and open the PR) is done: PR #4 is merged. Next is A14 / Q-20 / Q-21 for Maxine, then M1 on a new branch from `main`.
+
+**Response:** pulled; the Mac work and the PR #4 merge are here; 180 tests pass; next are Q-20 and Q-21, then M1.
+
+<a id="entry-65"></a>
+## #65 — Show Q-20 and Q-21 · 2026-12-13 · ☐
+
+> Yes, show them
+
+**Steps**
+1. **Read Q-20, Q-21 and A14.** Read them from `Questions for Maxine.md` and from run 5 of the compliance report, and summarized them for Maxine with the recommendations.
+2. **Log entry #65.** This entry. HANDOFF.md: next log #66.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Still to do:** Maxine's answers to Q-20 and Q-21. Then fix A14 (document change, test, measurement) and re-run stages 3–5.
+
+**Response:** explained both questions in plain terms. Recommended Q-20 (a), exempt the lengthening foam, and Q-21 (a) plus a caveat, or (b) raise the limit to 0.90.
+
+<a id="entry-66"></a>
+## #66 — Fixed-size crates? What 0.60 means; Maxine wants ≤ 15% · 2026-12-13 · ☐
+
+> are you using fixed sized crates ? why would smaller parts do this ? also, what is .60 ? is that 60% ?  I would say we want 15% or less space.
+
+**Steps**
+1. **Check how void ratio is defined.** DES-15(b): void = 1 − (packed-unit volume ÷ interior volume). The 0.60 means 60%. Crates are sized per order (packer + structure), not fixed.
+2. **Work out what 15% would mean.** Ran `design_order` on synthetic parts and the sample order (a throwaway script, deleted). Results, void against the boxed parts / against the bare parts: 100 mm cube 0.71/0.88; 150 mm cube 0.61/0.79; 300 mm cube 0.54/0.67; 600 x 400 x 300 0.30/0.45; 8 x 100 mm cubes 0.48/0.78; sample crates 0.33/0.53, 0.33/0.55, 0.24/0.42. The fixed padding is 42 mm per side, plus a 38 mm bearer. Under the current definition, 15% needs boxes of about 900 mm or more on every side.
+3. **Log entry #66 and question.** Wrote question [Q-22](Questions%20for%20Maxine.md#q-22) (what "15% space" measures; default unchanged, recommendation (a): wasted space beyond the required padding). HANDOFF.md: next log #67, next question Q-23.
+
+**Files changed:** `Questions for Maxine.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Response:** no, not fixed sizes. Small parts score badly because of the fixed padding. 0.60 means 60%. 15% of the whole interior is impossible with this padding, so I suggested measuring 15% as waste beyond the required padding (Q-22).
+
+<a id="entry-67"></a>
+## #67 — Q-22 (a): waste beyond padding ≤ 15% (fixes A14) · 2026-12-13 · ☐
+
+> (a) waste beyond padding
+
+**Steps**
+1. **Branch from main and read the packer.** Created `fix/a14-waste-ratio` from `main` (`67dead2`). The local edits for logs #64–#66 came along. Read `packer.py`, `designer.py`, `config.py`, `model/design.py`, the blueprint template and `compliance_check.py`.
+2. **Update requirements, spec, config, questions.** Rewrote DES-15(b) in `requirements.md` and updated its Verify line, the Appendix A row and open item 5. `spec.md`: §4.3 step 4, the CrateDesign sketch, the reference-scenario line, Appendix A, and new O-10. `plan.md`: P0 Packing row. `Questions for Maxine.md`: Q-22 Answered (a); Q-20 and Q-21 Superseded by Q-22.
+3. **Editor: enforce waste-beyond-padding limit.** Renamed config `max_void_ratio` 0.60 to `max_waste_ratio` 0.15 (`Field(ge=0, lt=1)`). Added `Grid.waste_ratio` = empty slots × box volume ÷ interior volume. `best_grid(..., max_waste_ratio)` rejects candidates over the limit; the baseline has no empty slots. `CrateDesign.waste_ratio` is measured before lengthening. The blueprint shows "Waste beyond padding: N% (limit M%)". `compliance_check.py` measures the waste independently and keeps the whole-interior void as information. Adapted 2 existing tests for the rename; `orient.py` changed by ruff format only. Result: 180 tests pass, all measurements pass, sample crates 0.00 / 0.00 / 0.06 waste. Probe of 4,620 cases (box sizes 50–900 mm, n = 2–15, with and without blocking gap): max waste 0.079, so the limit never binds. DES-15(a) already rules out wasteful grids.
+4. **Test builder (Sonnet).** Agent `test-builder`: 16 new tests in `tests/unit/test_waste_ratio.py`; 196 passed; changed modules at 99–100% line coverage; report `test-reports/A14-waste-ratio-tests.md`.
+5. **Test validator (Sonnet).** Agent `test-validator`: **GAPS FOUND**; report `test-reports/A14-waste-ratio-test-validation.md`. Mutations missed: (1) designer not passing `max_waste_ratio`; (2) `CrateDesign.waste_ratio` forced to 0; (3) removing the rejection check in `best_grid`, because the test case never forces a rejection. Workflow stopped here for Maxine (CLAUDE.md failure rule). Stage 5 not run.
+6. **Log entry #67 and handoff.** This entry. HANDOFF.md: next log #68.
+
+**Files changed:** `requirements.md`, `spec.md`, `plan.md`, `Questions for Maxine.md`, `config/crate_config.toml`, `src/crate_designer/{config.py, design/packer.py, design/designer.py, design/orient.py, model/design.py, blueprint/templates/blueprint.html.j2}`, `scripts/compliance_check.py`, `tests/unit/{test_compliance_fixes.py, test_config.py, test_waste_ratio.py}`, `test-reports/A14-waste-ratio-*.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Nothing committed.
+
+**Still to do:** Maxine to choose: re-run the test builder for the 3 gaps, or accept. Then the requirements validator (stage 5), then the PR.
+
+**Response:** done to stage 4. The test validator found 3 test gaps (the code is fine). The limit currently never binds (max 7.9% in 4,620 cases). Asked whether to re-run the test builder.
+
+<a id="entry-68"></a>
+## #68 — Re-run the test builder for the A14 gaps; stages 4–5 · 2026-12-13 · ☐
+
+> Yes, re-run it
+
+**Steps**
+1. **Re-run test builder for 3 gaps.** Agent `test-builder` (Sonnet) strengthened `test_best_grid_rejects_candidate_over_max_waste_ratio` (7 cubes: the 4×2 grid is rejected, 7×1 chosen) and `test_designer_passes_max_waste_ratio_through` (spy on `best_grid`, config 0.07). Added `test_crate_design_waste_ratio_matches_grid_independently` (waste 0.046 worked by hand). It applied each of the 3 missed mutations and saw a test fail for each, then restored the code exactly. 197 passed. Appended "Re-run (log #68)" to `test-reports/A14-waste-ratio-tests.md`.
+2. **Re-run test validator.** Agent `test-validator` (Sonnet): **PASS**. 4 of 5 mutations caught, including all 3 earlier gaps. Missed: `>` vs `>=` on the waste check (a difference of 1e-6 at the limit, negligible), noted as acceptable. Scratch worktree removed; `src` unchanged. Appended "Re-run (log #68)" to `test-reports/A14-waste-ratio-test-validation.md`.
+3. **Requirements validator.** Agent `requirements-validator` (Sonnet), run 6: **COMPLIANT, 0 conflicts; A14 fixed**; intent hard constraints not broken. pytest 197, ruff clean, traceability 80/94, 0 hardcoded numbers. Sample order: 3 crates, 1,058.9 kg, USD 6,071.22, 7 ms. Waste 0.00 / 0.00 / 0.06. No new questions. Run 6 added to `intent-requirements-spec-check-phase1.md`. I checked: 197 passed, ruff clean.
+4. **Log entry #68 and handoff.** This entry. HANDOFF.md §5: PR #4 done, A14 fixed on this branch, next is commit + PR. Next log #60.
+
+**Files changed:** `tests/unit/test_waste_ratio.py`, `test-reports/A14-waste-ratio-tests.md`, `test-reports/A14-waste-ratio-test-validation.md`, `intent-requirements-spec-check-phase1.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Nothing committed.
+
+**Still to do:** commit, push and open the PR for `fix/a14-waste-ratio` (Maxine to approve).
+
+**Response:** all three stages passed; A14 is fixed with 0 conflicts. Asked whether to commit, push and open the PR.
+
+<a id="entry-69"></a>
+## #69 — Pull the Mac's presentation set; log numbers used twice · 2026-12-14 · ☐
+
+> pull latest i just pushed them
+
+**Steps**
+1. **Pull latest from GitHub.** Fetched. `feat/m0-skeleton` had 4 new Mac commits (`bf09c53` … `eff1b85`): `PC-handoff.txt`, `presentation/` (index plus 3 pages) and build log Mac #55–#63. Fast-forwarded local `feat/m0-skeleton`, then merged it into `fix/a14-waste-ratio` (PR #5) so the presentation and the A14 fix are together. Conflicts in `Phase_1_BUILD_LOG.md` and `HANDOFF.md`. Build log: both series kept word for word, the Mac series first, then this PC's entries (then also numbered #55–#59; renumbered #64–#68 in log #71). HANDOFF: next log #70, next question Q-24.
+2. **Find the presentation content.** It is in `presentation/`: `index.html`, `1_current_state.html`, `2_whats_left.html`, `3_how_we_got_here.html`. Built on the Mac before the A14 fix, so it still shows A14 open, Q-20 and Q-21 open, and the old "Void" column.
+3. **Log entry #69.** This entry (first numbered #64; renumbered in log #71). Wrote question [Q-23](Questions%20for%20Maxine.md#q-23) (how to handle the duplicate numbers #55–#59).
+
+**Files changed:** merge commit (adds `PC-handoff.txt`, `presentation/*`), `Phase_1_BUILD_LOG.md`, `HANDOFF.md`, `Questions for Maxine.md`. Not pushed.
+
+**Still to do:** push the merge to PR #5 (ask first); optionally update the presentation for the A14 fix; Maxine to answer Q-23.
+
+**Response:** the presentation is in `presentation/`, merged into this branch. Flagged the duplicate log numbers (Q-23) and that the presentation predates the A14 fix.
+
+<a id="entry-70"></a>
+## #70 — Explain the log-number clash · 2026-12-14 · ☐
+
+> explain the clash
+
+**Steps**
+1. **Log entry #70.** This entry (first numbered #65; renumbered in log #71). HANDOFF.md: next log #71.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Response:** explained the clash. The Mac and the PC both started from the same pushed state (log ended at #54, HANDOFF said "next #55"), and each numbered its own new prompts from #55 without seeing the other's. Git merged the two appended blocks, and both were kept. Only the numbers and anchors clash; no content was lost. Options are in Q-23.
+
+<a id="entry-71"></a>
+## #71 — Rebuild the log: renumber the PC entries after the Mac entries · 2026-12-14 · ☐
+
+> you will have to rebuild the log and renumnber stuff incorporating the pull content ( that was before our edits here after the initial pull ) can u do that ?
+
+**Steps**
+1. **Map old PC numbers to new numbers.** The Mac entries #55–#63 come first, as Maxine said. This PC's entries move after them: #55→#64, #56→#65, #57→#66, #58→#67, #59→#68, #64→#69, #65→#70. This entry is #71.
+2. **Renumber build log entries and anchors.** Headings, anchors and the numbers inside those entries renumbered. The first PC entry had lost its anchor in the merge; it now has `entry-64`. Mac entries #55–#63 unchanged.
+3. **Update references in docs, code, reports.** `requirements.md` (2), `spec.md` (3), `plan.md` (1), `intent-requirements-spec-check-phase1.md` (4), `test-reports/A14-waste-ratio-tests.md` (2), `test-reports/A14-waste-ratio-test-validation.md` (1), `packer.py` docstring (1), `tests/unit/test_waste_ratio.py` docstring (1), `Questions for Maxine.md` (Q-20 to Q-23), `HANDOFF.md`. Not changed: `conversation_log/` (verbatim transcripts, written by the hook) and pushed commit messages (`3dca00f` says "logs #55-#59"; git history can't be edited without a force-push).
+4. **Mark Q-23 answered, log entry #71.** Q-23: Answered, renumber. **A one-off exception to the append-only rule (log #19), at Maxine's request.** HANDOFF: next log #72.
+5. **Verify and commit.** Checked there are no duplicate anchors, the anchors are in order, and tests pass. Committed locally; not pushed.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `Questions for Maxine.md`, `HANDOFF.md`, `requirements.md`, `spec.md`, `plan.md`, `intent-requirements-spec-check-phase1.md`, `test-reports/A14-waste-ratio-*.md`, `src/crate_designer/design/packer.py`, `tests/unit/test_waste_ratio.py`.
+
+**Still to do:** push to PR #5 and update the PR description (entries #55–#59 become #64–#68), if Maxine says so.
+
+**Response:** done. Mac entries #55–#63 first, PC entries now #64–#70, this is #71; all references updated.
+
+<a id="entry-72"></a>
+## #72 — Update the presentation set with the PC work · 2026-12-14 · ☐
+
+> excellent, look at those presentation files update them accordingly with what we have done i want to review them
+
+**Steps**
+1. **Read the four presentation pages.** `index.html` and pages 1–3, made on the Mac at Mac #57–#61, before the A14 fix.
+2. **Update current state page.** P0/M0 now merged (PR #4): bar 2 of 14 merged. KPIs: 197 tests, 97% coverage (re-measured), 80/94 traced, 14 of 14 conflicts fixed. Step table: merged; P0 packer enforces the 15% limit. Workflow note: the A14 fix was the first change with its own branch and PR. Sample crate table: "Void" replaced by "Waste beyond padding" 0% / 0% / 6% plus "Empty incl. padding" 33% / 33% / 24%. Test-status table split into P0 (PR #4) and the A14 fix (PR #5). New note on what was checked for the page.
+3. **Update what's left page.** A14 removed from the gaps, with a "fixed since" note; gaps renumbered. Q-20 and Q-21 removed from the open questions (9 open plus Q-12), with Q-22 and Q-23 noted as answered. Plan: PR #4 and A14 ticked done; new step 1 "Review and merge PR #5"; M1 waits for PR #5.
+4. **Update how we got here and index.** 71 entries, 6 milestones, Q-1 to Q-23, 197 tests. Milestone 5 extended to #63 (Mac presentation). New milestone 6 "Back on the PC" (#64–#72) with Maxine's quotes. Tests chart: #67 196, #68 197. Compliance run 6 row. Notes: the renumbering exception (#71); the conversation log has nothing for Mac #45–#63. Index summary rewritten. HTML tag balance checked.
+5. **Open pages for review.** Opened `presentation/index.html` in the browser pane; checked that pages 1 and 3 render.
+6. **Log entry #72.** This entry. HANDOFF: next log #73.
+
+**Files changed:** `presentation/index.html`, `presentation/1_current_state.html`, `presentation/2_whats_left.html`, `presentation/3_how_we_got_here.html`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed (Maxine reviewing).
+
+**Still to do:** Maxine's review; then commit, push to PR #5 and update the PR description.
+
+**Response:** listed what changed on each page and opened the set in the browser pane for review.
+
+<a id="entry-73"></a>
+## #73 — Software architecture document with UML; agentic workflow diagram; both linked from the index · 2026-12-14 · ☐
+
+> can you add a software architecture document ?  inclduing UML diagram of the code >
+
+> *(sent while this was in progress)* the other thing we need is a diagram of the Agentic workflow, both the architecture diagram and the Agentic workflow should be links in the index.html, ( on top of the current state, future state and how we got here )
+
+**Steps**
+1. **Survey the code structure.** Listed every module, class, field, function and package import with `ast`; read `pipeline.py`, `web/routes.py`, `web/app.py`, `errors.py`, `structure.Builder`, `storage/base.py`. Found 6 empty placeholder modules (`foam`, `splitter`, `strength`, `checker/rules`, `checker/geometry`, `logging_setup`).
+2. **Write ARCHITECTURE.md with UML diagrams.** New `ARCHITECTURE.md` with Mermaid diagrams: context, layers/packages (actual imports), import-rule table, UML class diagrams (order model, design model, config, interfaces and errors), module function table, UML sequence diagram of one click, activity diagram of `design_order`, deployment, quality measures, built vs planned.
+3. **Check diagrams against the code.** Corrected the error fields (`code, message, part_id, field, rule`), the `Builder.add` signature, the 422 body, the `/api/design` response and the allowed-literals list. Could not render the Mermaid diagrams here: the browser pane has no network, and fetching the Mermaid library from the CDN was blocked by the auto-mode permission check. Simplified the syntax that is risky in Mermaid instead. Not render-verified; GitHub renders them once pushed.
+4. **Build page 4: architecture with UML.** New `presentation/4_architecture.html`: hand-drawn SVG (works offline). It has the layered package diagram, the UML class diagram of the domain model (composition, multiplicities), the UML diagram of interfaces/implementations/errors, the UML sequence diagram of one click, the design-engine steps and built vs planned. Fixed two layout overlaps after viewing it.
+5. **Build page 5: agentic workflow diagram.** New `presentation/5_agentic_workflow.html`. Diagrams: who is involved (Maxine, Opus main session, 3 Sonnet subagents, skill files, reports, logs, Stop hook, PR); one plan step with the failure loop; the real A14 run (#67–#68) as a 10-step timeline. Tables: agent roles (model, defined in, does, never) and the records kept. Note on the log-numbering lesson. Fixed overlaps after viewing.
+6. **Link pages from index and nav bars.** `index.html`: cards for 4 and 5, plus an ARCHITECTURE.md source link. Navigation bar on all 6 pages; page 3 footer now leads to page 4, and its workflow section points to page 5. Checked all pages: tags balanced, no broken local links.
+7. **Review pages in the browser.** Viewed pages 4 and 5 at 1300 px wide; reset the viewport; left the index open in the browser pane.
+8. **Log entry #73 and handoff.** This entry. `HANDOFF.md` §7 lists ARCHITECTURE.md and the presentation; next log #74.
+
+**Files changed:** `ARCHITECTURE.md` (new), `presentation/4_architecture.html` (new), `presentation/5_agentic_workflow.html` (new), `presentation/index.html`, `presentation/1_current_state.html`, `presentation/2_whats_left.html`, `presentation/3_how_we_got_here.html`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`. Not committed (Maxine reviewing). Generator scripts were kept outside the repo, in the temp folder.
+
+**Still to do:** Maxine's review; commit and push to PR #5; check that the Mermaid diagrams render on GitHub.
+
+**Response:** listed the two new pages and ARCHITECTURE.md, said the Mermaid diagrams could not be rendered locally, and opened the set for review.
+
+<a id="entry-74"></a>
+## #74 — Reorder the presentation tabs · 2026-12-14 · ☐
+
+> reorder the tabs at the top, Architecture , Agentic workflow, Current State, What is left ( phase 1 ), How we got here
+
+**Steps**
+1. **Reorder and renumber tabs on all pages.** Navigation bar on all 6 pages: Index, 1 Architecture, 2 Agentic workflow, 3 Current state, 4 What is left (phase 1), 5 How we got here. File names unchanged, so links in earlier log entries still work.
+2. **Update headings, index cards, page footers.** Page headings renumbered ("1. Software architecture" … "5. How we got here"; "4. What is left in phase 1"). Index cards in the new order. Footer previous/next links follow the new order. In-text page references updated (page 2 Agentic workflow, page 4 What is left). Generator script kept in the same order.
+3. **Check links and view in browser.** No broken local links; footers chain Index → 1 → 2 → 3 → 4 → 5 → Index. Viewed the index in the browser pane. Index "updated" line now points to #74.
+4. **Log entry #74.** This entry. HANDOFF: next log #75.
+
+**Files changed:** `presentation/*.html` (all 6), `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed.
+
+**Response:** the tabs are in the new order and renumbered; the file names are unchanged.
+
+<a id="entry-75"></a>
+## #75 — Move the plan-step flowchart to the top of the agentic workflow page · 2026-12-14 · ☐
+
+> Can you put this section above the "who is involved" section ? 
+>
+> "One plan step, start to finish" -> that is a really good looking flowchart, i want that part of 2. The Agentic Workflow.
+>
+> Then you can keep the order the same below that ( just moving that section up )
+
+**Steps**
+1. **Move the flowchart section above who is involved.** In `presentation/5_agentic_workflow.html` (page 2), moved "One plan step, start to finish" (flowchart plus its three notes) above "Who is involved". The order is now: One plan step, Who is involved, A real run, The records it keeps. Same change made in the generator script.
+2. **Check the page in the browser.** The flowchart is now the first section under the headline numbers; the viewport was reset afterwards.
+3. **Log entry #75.** This entry. HANDOFF: next log #76.
+
+**Files changed:** `presentation/5_agentic_workflow.html`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed.
+
+**Response:** moved it; the rest of the page keeps its order.
+
+<a id="entry-76"></a>
+## #76 — Run the app · 2026-12-14 · ☐
+
+> run the app
+
+**Steps**
+1. **Start the app server.** Started the `crate-designer` launch config (`.venv/Scripts/python.exe -m crate_designer`) in the browser pane at http://localhost:8080.
+2. **Run a design in the browser.** Clicked **Design crates**. The order loaded as 9 lines, 33 parts, 621.9 kg and designed to 3 crates, 1,058.9 kg, USD 6,071.22, all forklift. Brackets 3642 × 506 × 544 mm, 401.1 kg, USD 2,110.25; shafts 1676 × 1668 × 458 mm, 355.6 kg, USD 1,993.72; housings 2128 × 1070 × 721 mm, 302.1 kg, USD 1,967.24. The six PROTOTYPE notes are shown. Maxine clicked once more herself, which made a second blueprint.
+3. **Open the blueprint.** Opened the latest blueprint in a second tab. It shows the new line per crate: "Waste beyond padding: 0% / 0% / 6% (limit 15%)". Blueprints are in `blueprints/` (git-ignored).
+4. **Log entry #76.** This entry. HANDOFF: next log #77.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (the run wrote 2 blueprints to the git-ignored `blueprints/`). Not committed. The server is still running.
+
+**Response:** the app is running in the browser pane; summarized the 3 crates and the blueprint's new waste line.
+
+<a id="entry-77"></a>
+## #77 — README: presentation first, then how to run it · 2026-12-14 · ☐
+
+> can you add a readme.md ? In that i want it to FIRST point at the presentation folder and Link index.html, then you can put additional information in there like how to run it, the git repo link and anything else that makes sense, don;t duplicate the presentation content tho.
+
+**Steps**
+1. **Read the current README.** It was the short M0 version (setup and test commands; "the app does nothing yet", now out of date). Checked the repo layout, `pyproject.toml`, `.gitignore` and the runtime paths in `config/crate_config.toml`.
+2. **Write README with presentation first.** Rewrote `README.md`. It opens with "Start here: the presentation", linking `presentation/index.html` and a table of the 5 pages, with a note on why the file numbers differ from the page numbers. Then: GitHub link and clone command; how to run (set up, start, open http://127.0.0.1:8080, where blueprints go); input and settings files; test and check commands; a table of project documents; folder layout. No status, numbers or diagrams copied from the presentation.
+3. **Check commands and links.** No broken links. Ran every command in the README: pytest 197 passed, ruff clean, traceability 80/94, compliance check "all measurements pass" (exit 0).
+4. **Log entry #77.** This entry. HANDOFF: next log #78.
+
+**Files changed:** `README.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed.
+
+**Still to do:** the full README with a Dockerfile is still planned for M12 (NFR-08).
+
+**Response:** described the README layout; all commands and links checked.
+
+<a id="entry-78"></a>
+## #78 — Open the README in the app · 2026-12-14 · ☐
+
+> open readme.me here
+
+**Steps**
+1. Opened `README.md` in the app's file pane (taking "readme.me" to mean `README.md`).
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (next log #79).
+
+**Response:** README.md is open in the file pane.
+
+<a id="entry-79"></a>
+## #79 — Commit and push · 2026-12-14 · ☐
+
+> commit and push
+
+**Steps**
+1. **Log entry #79.** This entry. HANDOFF: next log #80.
+2. **Commit all changes with conversation log.** One commit on `fix/a14-waste-ratio` for logs #72–#79: presentation updates, pages 4 and 5, tab order, ARCHITECTURE.md, README.md, logs, HANDOFF, `conversation_log/`.
+3. **Push to PR #5.** Pushed `fix/a14-waste-ratio`, including the 2 earlier local commits (the Mac merge with log #69, and the renumbering in #71).
+4. **Update the PR #5 description.** New title and body: the A14 fix, plus the Mac presentation set, the rebuilt log numbering, the architecture document, the presentation updates and the README. Log entries are now referred to as #64–#79.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md`.
+
+**Response:** committed, pushed and updated PR #5; merging is up to Maxine.

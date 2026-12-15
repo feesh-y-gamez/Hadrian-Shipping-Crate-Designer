@@ -226,7 +226,7 @@ Questions Claude raised while building. Each one says where it came from (the bu
 <a id="q-20"></a>
 ## Q-20 — Does the void-ratio limit apply to the foam added by lengthening a crate?
 
-- **Status:** Open
+- **Status:** Superseded by Q-22 (log #67). The lengthening foam is not waste: exempt, as in (a).
 - **Raised in:** [Log #53](Phase_1_BUILD_LOG.md#entry-53)
 - **Context:** Q-18 (b) says a crate that would be as tall as it is long is lengthened with foam at both ends, and that the added length is not counted against DES-15(a)'s size cap. DES-15(b) (void ratio at most `max_void_ratio`, default 0.60) has no such exemption, and the code does not enforce it. Probe in stage 5, run 5: 43 synthetic crates are over 0.60 only because of the lengthening (a single 150 mm cube goes from 0.54 to 0.61; a 100 x 50 x 200 mm pair from 0.57 to 0.63), and 155 more were already over and got worse. The three sample parts at 1 to 8 and the sample order are not affected (void at most 0.33).
 - **Question:** For a lengthened crate, should the void ratio also be measured without the added length?
@@ -238,7 +238,7 @@ Questions Claude raised while building. Each one says where it came from (the bu
 <a id="q-21"></a>
 ## Q-21 — Small parts cannot meet the void-ratio limit even without lengthening
 
-- **Status:** Open
+- **Status:** Superseded by Q-22 (log #67). Padding no longer counts, so small parts are fine; the whole-interior void is reported but not limited.
 - **Raised in:** [Log #53](Phase_1_BUILD_LOG.md#entry-53)
 - **Context:** The wall foam (25 mm each side), the packaging (34 mm per axis) and the floor bearer are fixed amounts, so for small parts they are most of the crate. Probe in stage 5, run 5: 352 synthetic crates are over `max_void_ratio` 0.60 with no lengthening at all, for parts whose smallest side is 100 mm or less (for example a lone 100 mm cube: 0.64 even before lengthening; 50 mm cubes in groups of 2 to 8: 0.62 to 0.72). Parts with every side over about 150 mm, and the sample parts, are fine. The code publishes these crates; DES-15(b) says each crate shall be at or under the ratio, and the config says the 0.60 is a placeholder to calibrate.
 - **Question:** What should happen when a crate of small parts cannot get under `max_void_ratio`?
@@ -247,3 +247,28 @@ Questions Claude raised while building. Each one says where it came from (the bu
   - (c) Fail the part under DES-16.
   - (d) Another rule you prefer.
 - **Default until answered:** nothing changes in the code; the crates are published. Reported as part of conflict A14. (a) or (b) is the recommendation, because small parts must still ship (intent: every order ships in a wooden crate, however small the parts).
+
+<a id="q-22"></a>
+## Q-22 — What should "15% or less space" measure?
+
+- **Status:** Answered (log #67): **(a) waste beyond padding ≤ 15%.** `max_waste_ratio = 0.15` replaces `max_void_ratio`; the packer rejects layouts over it.
+- **Raised in:** [Log #66](Phase_1_BUILD_LOG.md#entry-66)
+- **Context:** Maxine, on Q-20/Q-21: "I would say we want 15% or less space." `max_void_ratio` 0.60 means up to 60% of the crate interior is not filled by the boxed parts. Crates are not fixed sizes; each is sized to its contents. But every box gets fixed padding, 42 mm per side: 10 mm bubble wrap, 7 mm box wall and 25 mm foam room. The floor bearer adds 38 mm, and a cube-like crate is lengthened so it doesn't stand on end. Measured (log #57): sample order 0.33, 0.33 and 0.24 (0.53, 0.55 and 0.42 measured against the bare parts); a 600 x 400 x 300 part 0.30; a 300 mm cube 0.54; a 100 mm cube 0.71. Under the current definition, 15% is only possible for boxes of about 900 mm or more on every side, ignoring the bearer and gaps, so no sample crate would pass.
+- **Question:** Which of these does Maxine mean?
+  - (a) **Wasted space beyond the required padding** is 15% or less. Measured against the smallest crate that still gives every box its wrap, box and 25 mm of foam, the bearer and the blocking gaps. The never-on-end lengthening is exempt.
+  - (b) The **whole interior**, padding included, is at most 15% empty (`max_void_ratio` = 0.15). That fails every sample crate unless the padding is cut.
+  - (c) Something else.
+- **Default until answered:** nothing changes; 0.60 stays as written; A14 stays open. The recommendation is (a). It matches the intent (don't ship air, and keep foam cost down) without fighting the protection rules, and it would replace Q-20 and Q-21.
+
+<a id="q-23"></a>
+## Q-23 — Build log numbers #55–#59 were used twice
+
+- **Status:** Answered (log #71): **renumber.** Maxine: rebuild the log with the Mac entries first (#55–#63), then the PC entries renumbered #64–#68, and the clash entries #69–#70. All references updated. A one-off exception to the append-only rule, at Maxine's request.
+- **Raised in:** [Log #69](Phase_1_BUILD_LOG.md#entry-69)
+- **Context:** On 2026-12-13/14 two sessions ran at the same time: the Mac (Claude desktop app) wrote #55–#63, and the Windows PC (Claude Code) wrote #55–#59 for the A14 fix. Both started at #55 because each read HANDOFF.md before the other pushed. In the merge both series were kept word for word (append-only): the Mac series first (lines "What to do on the PC" … "Presentation was asked for in the wrong chat"), then the PC series ("Pull the latest on the Windows PC" … "Re-run the test builder for the A14 gaps"). Anchors `entry-55` to `entry-59` now exist twice; a link goes to the Mac one.
+- **Question:** How should the duplicates be referred to?
+  - (a) Leave both as written. Refer to the PC series as "PC #55–#59" from now on, and continue at #64 (already the next free number). No old text is changed.
+  - (b) Add anchors `entry-pc-55` … `entry-pc-59` to the PC series headings (an addition, not a rewrite).
+  - (c) Another rule you prefer.
+  - Prevention: only one machine works on the project at a time, and pull before the first prompt.
+- **Default until answered:** (a).

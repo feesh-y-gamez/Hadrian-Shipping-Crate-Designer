@@ -8,6 +8,8 @@
 
 ## 0. Resume on the Windows PC in 5 minutes
 
+(The same steps, as Maxine saved them, are in [PC-handoff.txt](PC-handoff.txt).)
+
 1. **Get the code.** The Mac commit on `feat/m0-skeleton` must have been pushed first (§2, Git). Then, in PowerShell:
    ```
    cd X:\Development\python\Hadrian-Shipping-Crate-Designer
@@ -84,15 +86,12 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 **Logging (append only, never delete or rewrite):** one entry per prompt in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) (prompt verbatim, steps matching the task list, files changed, response); questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #55. Next question: Q-22.**
+**Next log entry: #80. Next question: Q-24.** (Mac logs #55–#63 come first; the PC entries that clashed were renumbered #64–#70 in log #71, Q-23.)
 
 ## 5. What's next, in order
 
-1. **Push and open the PR** if that wasn't done on the Mac (§2 Git). Check on GitHub that `feat/m0-skeleton` has the log #53 commit. PR title: *"M0 skeleton + P0 prototype, compliance fixes, never-on-end rule, test suite"*. Merge only when Maxine says so.
-2. **Ask Maxine: A14 / Q-20 and Q-21** (void ratio, DES-15(b)).
-   - The ≤ 60 % empty-space rule can't hold for small parts: a lone 50 mm cube's crate is 92 % void (fixed 25 mm foam room, 34 mm packaging, bearers). 550 of 2,996 probe crates are over 0.60; 43 only because of the lengthening. The sample order is fine (0.33, 0.33, 0.24). No design code reads `max_void_ratio` yet.
-   - **Q-20:** exempt the lengthening foam from DES-15(b) as well? Recommendation (a): yes.
-   - **Q-21:** small parts over the limit even without lengthening: accept and say so in DES-15(b), raise `max_void_ratio` (e.g. 0.90), or fail the part? Recommendation (a) or (b).
+1. ~~Push and open the PR~~ Done: PR #4 merged into `main` (`67dead2`), pulled on Windows (log #64).
+2. **A14 fixed on branch `fix/a14-waste-ratio`** (logs #66–#68, Q-22 (a)): DES-15(b) is now *waste beyond padding* ≤ `max_waste_ratio` 0.15 (replaces `max_void_ratio` 0.60; Q-20, Q-21 superseded). Stages 3–5 passed (197 tests; compliance run 6: 0 conflicts). **Next: commit, push, open the PR (ask Maxine first).**
 3. **Ask Maxine about the two test gaps** (stage 4 run 2): add tests where the best-fit height is **exactly** equal to the length (designer and packer). Small and safe; approval needed by the workflow. Optional: drop the unused `part_id` argument of `best_grid`.
 4. **Start M1** (config and data model, the real versions) on a new branch `feat/m1-config-model` from `main` after the PR merges, through the full workflow: per-key config tests (CFG-02…06); the full spec §3 model (`Orientation`, `Member` with positions, `FoamBlock`, `Fastener`, `SplitOption`, restraints, alternatives; add `lengthened_mm` to spec §3); the remaining §4.1 keys.
 5. Then M2 … M12 in plan.md order. Each one replaces a row of the P0 shortcut table.
@@ -118,6 +117,8 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 |---|---|
 | [intent.md](intent.md) → [requirements.md](requirements.md) → [spec.md](spec.md) | Source documents, each derived from the one before. Keep them in sync. |
 | [plan.md](plan.md) | Build plan: the P0 shortcut table, then M0–M12. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Software architecture of the code as built: layers, import rules, UML class, sequence and activity diagrams (Mermaid), built vs planned. Update it when a milestone changes the structure. |
+| [presentation/index.html](presentation/index.html) | Status presentation: current state, what is left, how we got here, architecture, agentic workflow (HTML, works offline). |
 | [intent-requirements-spec-check-phase1.md](intent-requirements-spec-check-phase1.md) | Compliance report: open conflicts (A14), fixed ones with proof, shortcuts, gaps, measurements, run history (5 runs). |
 | `test-reports/P0-tests.md`, `test-reports/P0-test-validation.md` | Stage 3 and 4 reports (two runs each). |
 | [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) / [Planning_Build_LOG.md](Planning_Build_LOG.md) | Curated history: #29 on / #1–#28. **#45–#53 are the only record of the Mac sessions.** |

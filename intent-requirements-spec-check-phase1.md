@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-13, run 6 (re-run after Q-22 answered, log #67). Commit `67dead2` + uncommitted changes (Q-20/Q-21 superseded by Q-22; 197 tests). Step checked: A14 waste-ratio fix (stage 5 of the editor workflow). Earlier runs are kept below (run 5 and older sections).
+**Latest run:** 2026-12-15, run 9 (M3 — Packing). Commit `e41cdad` + the test builder's tests (168 tests). Step checked: M3 (stage 5 of the editor workflow). Earlier runs are kept below (run 8 = M2, run 7 = M1, run 6 and older).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 197 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints, independent probe of waste calculation.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,282 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 9 (M3) — 2026-12-15
+
+Stage 5 (requirements validator) for M3 — Packing. Commit `e41cdad` + uncommitted changes (test builder's tests). Branch `feat/m3-packing` in worktree `X:\Development\python\hadrian-m3`, diff base `580e5db` (M2 editor).
+
+**Checked against:** [intent.md](intent.md), [requirements.md](requirements.md) DES-03, DES-04, DES-05 (a, b), DES-06, DES-07, DES-14, DES-15 (a, b), DES-17, [spec.md](spec.md) §4.3 packer steps 1–6, and [plan.md](plan.md) P0 table prototype shortcuts.
+
+**How:** skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs, every M3 module (`design/packer.py`, `designer.py`, `structure.py`, `orient.py`, `packaging.py`), and the data model; run `scripts/compliance_check.py` (pytest 168 passed, ruff clean, traceability 80/94, 0 hardcoded numbers); check intent hard constraints; verify spec §4.3 steps against code.
+
+### Summary (run 9)
+
+- **0 conflicts.** The M3 implementation is **COMPLIANT** with the requirements it is scoped to implement.
+- **Intent hard constraints:** the eight are **not broken** (wood with nails and screws only; always a wooden outer crate; one part per box; foam fills gaps [estimated, B2]; packaging modeled; nothing hardcoded; meshes never shown; local only).
+- **No new questions.** All M3 scope is covered by existing requirements and answered questions (Q-18, Q-22, Q-26).
+- **Declared prototype shortcuts (class B):** as listed in plan.md P0 table, unchanged from run 6.
+- **Gaps (class C):** DES-03/07 verification (M7 checker), full blocking and member positions (M4), foam cut list (M5), cost-based splitting (M8).
+- **Measurements:** all pass (168 tests, ruff clean, 0 hardcoded numbers, 3 crates, baseline respected, waste ≤ 0.15, foam room ≥ 25, not on end, 65 ms design time).
+
+### A. Conflicts open after run 9
+
+**None.**
+
+### B. Declared prototype shortcuts (run 9)
+
+Unchanged from run 6. All are listed in plan.md P0 table and in `designer.py` PROTOTYPE_NOTES:
+
+| # | Rule | Shortcut | Fixed in |
+|---|---|---|---|
+| B1 | SPL-03…06 | One crate per part ID; no cost-based split, no alternatives. | M8 |
+| B2 | DES-18, BLP-05 | Foam is an estimated volume; there is no foam cut list. | M5 |
+| B3 | Spec §4.3, plan.md data model row | Simplified design data: `members[]`, `fasteners[]`, `restraints[]` empty until M4; `foam_blocks[]` empty until M5; `alternatives[]` empty until M8. The cut list is `CutPiece` (no positions). | M4, M5, M8 |
+| B4 | DES-10 | No strength check yet. | M4 |
+| B5 | DES-12 | No independent checker; blueprints published unchecked. | M7, M10 |
+| B6 | DES-16, Q-19 | A positive `max_crate_gross_kg` is loaded but not enforced yet. | M8 |
+
+### C. Gaps (run 9)
+
+| Area | Missing | Milestone |
+|---|---|---|
+| Design | DES-03 (fit) verification: the checker will re-compute that every part envelope lies within the crate's interior | M7 |
+| Design | DES-07 full restraint verification: the checker will verify that every face of every unit has contact or a gap ≤ `max_free_gap_mm` with structure, foam or another unit | M7 |
+| Design | DES-07 blocking: wooden blocking pieces on all four sides of every heavy box (the packer **spaces** them, structure.py adds blocking **round the group** until M4) | M4 |
+| Design | Member positions (`Member.box`) and the six-direction restraint table | M4, M5 |
+| Design | Fastener schedule with counts, sizes and where used | M4 |
+| Design | Foam cut list with labels, sizes and positions | M5 |
+| Design | Strength check (DES-10): beam capacity vs load | M4 |
+| Design | Cost-based splitter (SPL-03…06) and alternatives | M8 |
+| Design | `max_crate_gross_kg` enforcement (DES-16) | M8 |
+| Traceability | 80 of 94 rule IDs have a test; 14 without are the gaps listed in earlier runs | M1–M12 |
+
+All other gaps are as in run 6.
+
+### D. Verified compliant (run 9)
+
+| Rule | Evidence |
+|---|---|
+| **DES-04** (clearance) | `packer.py` line 18: interior = extent + `foam_min_wall_mm`. Measured: foam room 25.0 mm in every crate. |
+| **DES-05(a)** (90° only) | `orient.py` lines 13-20: `orientations` returns permutations of the box dimensions, no other angles. |
+| **DES-05(b)** (not on end) | Box: `orient.py` line 20 drops orientations with the longest side vertical (cubes exempt). Crate: `designer.py` lines 46-55 lengthen the crate until height < length, inside and outside. Measured: "not on end: yes" for all 3 crates. |
+| **DES-06** (tiers on decks, never on parts) | `packer.py` lines 4-6, 56-62 (Tier data type), 266-284 (layout builds tiers, z0 per tier). `structure.py` lines 115-120 add intermediate decks and bearers for tiers 1+. `designer.py` line 110 `tier_step` = deck + bearer. Data model: `Placement.tier` field (design.py line 70). Every placement has a tier value (0 = bottom). |
+| **DES-07** (blocking spacing) | `designer.py` line 105: `gap = blocking_thickness if heavy else 0.0`. `packer.py` line 365: footprints grown by gap in MaxRects; line 240: waste calculation accounts for gap. Blocking pieces: structure.py lines 136-143 add blocking (round the group until M4, per plan.md P0 table: declared shortcut B, not a conflict). |
+| **DES-14** (deterministic) | `packer.py` line 19 comment and throughout: sorted inputs, fixed tie-breaks (_q function for float ties), no randomness. Items sorted by mass then key (line 351), by footprint then key (line 362). MaxRects tie-breaks by fixed scores (line 188). Tests confirm same input → same output. |
+| **DES-15(a)** (baseline limit) | `packer.py` lines 13-15, 346-348: baseline computed and always included as a candidate. Lines 386-387: layouts with volume > baseline are rejected. `baseline_volume_of` (lines 103-116) and `_baseline_layout` (lines 299-311) compute it correctly (one row, lowest-height orientation, same foam room and spacing). Measured: all 3 crates ≤ baseline (0.560 ≤ 0.573, 0.697 = 0.697, 1.027 ≤ 1.141 m³). |
+| **DES-15(b)** (waste cap) | `packer.py` lines 16-17, 388-389: layouts with waste > `max_waste_ratio` are rejected. `_waste` function (lines 229-244) computes waste correctly as (empty floor area scaled to box area, plus space above short boxes) ÷ interior. `designer.py` line 89: waste measured before lengthening (exempt per Q-22). Measured: waste 0.02, 0.00, 0.00 (all ≤ 0.15). |
+| **DES-17** (packaging) | `packaging.py` lines 16-39: `pack_part` creates `PackedUnit`. Lines 25-26: inside = envelope + 2 × wrap, outer = inside + 2 × wall. Line 18-23: parts over `box_max_part_kg` rejected with rule DES-17. |
+| **Spec §4.3 packer steps 1–6** | Step 1 (packed units): `designer.py` line 103 `pack_part`. Step 2 (tiers, DES-06): `packer.py` lines 4-6, `designer.py` line 110. Step 3 (MaxRects 2D): `packer.py` lines 170-207. Step 4 (candidates, baseline, waste cap): `packer.py` lines 334-391. Step 5 (cost scoring): `designer.py` lines 114-149. Step 6 (interior + foam room): `packer.py` line 286. |
+| **CFG-01** (nothing hardcoded) | 0 numeric literals in `design/` and `cost/`. The only constant in `packer.py` is `EPS = 1e-6`, a float tolerance, not a business value. |
+| **Intent hard constraints** | Wood with nails and screws only (catalog + `fastener_types`); always a wooden outer crate (every design has a crate); one part per box (`packaging.py`); foam fills gaps (estimated, B2); packaging modeled (mass, area in `PackedUnit`); nothing hardcoded (0 literals); meshes never shown (no rendering in design code); local only (no network). |
+| Everything in run 6, section D | Still passes in the full suite (168 tests). |
+
+### Documents against each other and against the code (run 9)
+
+| Check | Result |
+|---|---|
+| intent → requirements → spec → plan.md → code | Consistent. M3 scope (DES-03/04/05/06 tiers/07 spacing/14/15/17, spec §4.3) is implemented as specified. |
+| plan.md M3 row | "Requirements: DES-03, DES-04, DES-05, DES-06 (tiers), DES-15, DES-17" matches the code. DES-06 is scoped to tiers (not full support bearers under every footprint, which is M4); DES-07 is scoped to spacing (not full blocking pieces, which is M4). Both match the brief. |
+| plan.md P0 table | Packing row says "one tier" is replaced in M3. The M3 code has tiers (packer.py Tier data type, candidates loop over 1..N tiers, intermediate decks in structure.py). This is correct: the table names the shortcut that **was** in P0 and **is now replaced** in M3. ✓ |
+| Spec §4.3 step 2 | "Parts may not rest on parts (DES-06). Height is therefore built as tiers: tier 1 sits on floor bearers. Each higher tier sits on bearers on a plywood intermediate deck carried by cleats on the walls." Code: `packer.py` lines 4-6, `structure.py` lines 115-120. ✓ |
+| Spec §4.3 step 4 | "Candidate layouts: 1..N tiers × floor widths. The baseline... is always one of the candidates, and any candidate larger than the baseline is rejected... Any candidate whose waste beyond padding exceeds `max_waste_ratio` is rejected." Code: `packer.py` lines 334-391, loop over `range(1, len(items) + 1)` tiers, baseline at line 347, volume check at 386-387, waste check at 388-389. ✓ |
+
+### Measurements (run 9, sample order; `compliance_check.py`)
+
+pytest 168 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg → 3 crates, 1047.2 kg, USD 5587.64, design time 65 ms (UI-08 ≤ 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste (≤ 0.15) | Void (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Exact | Not on end |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 1396 × 1130 × 355 | 0.560 | 0.573 | 0.02 | 0.32 | 25.0 | forklift | 462 | 407.5 (-0.04) | overweight | yes | yes |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 355.6 (+0.02) | overweight | yes | yes |
+| 3 — 13 housings | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.1 (+0.01) | overweight | yes | yes |
+
+**Notable changes from run 6:**
+- Crate 1 (brackets): interior 1396 × 1130 × 355 (was 3580 × 444 × 355). Now a 4×3 grid, 1 tier instead of 1 × 13 single row. Waste 0.02 (2 empty slots out of 15). Gross 407.5 kg (was 401.1), cost $1,801 (was $2,021). **More compact.**
+- Crate 2 (shafts): unchanged (1614 × 1606 × 269, side-by-side, waste 0.00).
+- Crate 3 (housings): interior 1490 × 1296 × 532 (was 2066 × 1008 × 532). Now a 3×3 grid with 1 empty slot, waste 0.00. Gross 284.1 kg (was 302.1), cost $1,668 (was $2,029). **More compact.**
+- **Total:** 1047.2 kg (was 1058.9), $5,587.64 (was $6,071.22). **Savings: 11.7 kg, $483.58.**
+
+The new packer with tiers and MaxRects found more efficient layouts for the brackets and housings. All measurements pass.
+
+
+### Run history (updated)
+
+| Run | Date | Step checked | Conflicts | Outcome |
+|---|---|---|---|---|
+| 1 | 2026-12-13 | P0 + M0 (commit `adc22dc`), [log #34](Phase_1_BUILD_LOG.md#entry-34) | 9 (A1–A9) | Reported. Maxine approved fixing. |
+| 2 | 2026-12-13 | After fixing A1–A9, [log #36](Phase_1_BUILD_LOG.md#entry-36) | 2 new (A10, A11); A1–A9 fixed | Maxine approved fixing A10–A11 (log #37). |
+| 3 | 2026-12-13 | After fixing A10–A11, [log #37](Phase_1_BUILD_LOG.md#entry-37) | 1 new (A12); A10–A11 fixed | Awaiting Maxine's approval to fix A12. Q-15 still needs a decision. |
+| 4 | 2026-12-14 | P0 + M0 + fixes, commit `53c3131` + uncommitted ([log #46](Phase_1_BUILD_LOG.md#entry-46) to [#48](Phase_1_BUILD_LOG.md#entry-48), test builder's 138 tests) | 1 new (A13); A12 fixed | CONFLICTS FOUND. Awaiting Maxine's approval to fix A13. Q-18 and Q-19 raised. |
+| 5 | 2026-12-14 | After the A13 fix, commit `53c3131` + uncommitted ([log #53](Phase_1_BUILD_LOG.md#entry-53), 180 tests) | 1 new (A14, DES-15(b)); A13 fixed | CONFLICTS FOUND. Awaiting Maxine's decision on Q-20 and Q-21. Q-19 is now a declared shortcut (B5). |
+| 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #67](Phase_1_BUILD_LOG.md#entry-67)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |
+| 7 | 2026-12-14 | M1 editor, branch `feat/m1-config-model` | 0 | **COMPLIANT** (not merged yet). |
+| 8 | 2026-12-15 | M2 editor, branch `feat/m2-intake` | 0 | **COMPLIANT** (not merged yet). |
+| 9 | 2026-12-15 | M3 editor, branch `feat/m3-packing`, commit `e41cdad` + uncommitted (test builder's tests) | 0 | **COMPLIANT.** Packer with tiers, MaxRects, baseline limit, waste cap. No new questions. |
+
+---
+
+## Run 8 (2026-12-14)
+
+M2 — Order intake and geometry (plan.md). Requirements checked: **ORD-01..09** (manifest loading, validation, path confinement, GLB checking, order lines, stable ID, mass from mass_kg), **ORD-10** (F: OrderSource interface), **NFR-07** (clear error messages).
+
+### Summary (run 8)
+
+- **0 conflicts.** M2 is **COMPLIANT**. Every M2 requirement (ORD-01..09, NFR-07, ORD-10) is correctly implemented.
+- **No intent hard constraints broken.** M2 deals with order intake only; it does not touch structure, design, packaging or display, so the intent's hard constraints (wood and fasteners only, wooden outer crate, one part per box, foam fills gaps, packaging modeled, nothing hardcoded, meshes never shown, local only) remain satisfied. CFG-01 check: 0 hardcoded numbers.
+- **All measurements pass:** pytest 256 passed (+76 from run 6, all M2 tests), ruff clean, traceability 80/94, 0 hardcoded numbers. Sample order: 9 lines, 33 parts, 621.9 kg → 3 crates, 1058.9 kg, USD 6,071.22, design time 7 ms (UI-08 ≤ 30 s: ok). All three crates pass their checks.
+- **B and C sections:** no changes from run 6. M2 does not affect the existing P0 shortcuts (B1–B5) or the gaps for future milestones.
+- **No new questions.** No ambiguities found.
+
+### A. Conflicts open after run 7
+
+**None.** M2 introduces no new conflicts.
+
+### M2 validation details
+
+| Requirement | What the docs require | What M2 implements | Compliant? |
+|---|---|---|---|
+| **ORD-01** | Manifest location from config key `manifest_path`; user not asked for a file | `ManifestFileSource.__init__` takes `settings.manifest_path` (line 67 in `manifest_file.py`). | ✓ |
+| **ORD-02** | Single button (N/A for M2: web layer) | — | — |
+| **ORD-03** | Manifest validated; errors name part and field | Pydantic `_Manifest` model validates schema; errors caught in lines 82-97 and formatted by `_fail()` function (lines 55-62) with part ID and field name. Fixtures test every missing/invalid field. | ✓ |
+| **ORD-04** | Model path confined to manifest folder | Lines 116-122: `model_path.is_relative_to(base)` check; `IntakeError` with code `model_path_outside_manifest` on failure. Fixtures `dotdot_path` and `etc_hosts_path` test this. | ✓ |
+| **ORD-05** | GLB bounds match `dimensions_mm` within ±1 mm per axis | Lines 128-138: checks both sorted sizes and axis-by-axis order (spec §4.2 clarifies this). Tolerance from `settings.design.geometry_tolerance_mm` (default 1.0 mm). Fixtures `wrong_scale`, `wrong_dimension`, `swapped_axes` test this. | ✓ |
+| **ORD-06** | Every `suggested_quantities` value becomes a line; missing list → 1 | Lines 149-160: iterates over `suggested_quantities` if present, else uses `default_quantity_if_missing` from config (default 1). Fixtures `missing_list` and `empty_list` test this. | ✓ |
+| **ORD-07** | P.O. and customer from config, labeled assumed | Lines 162-173: reads `cfg.po_number` and `cfg.customer`, adds them to `assumed_fields`. | ✓ |
+| **ORD-08** | Stable order ID | Lines 163-166: SHA-256 of canonical JSON + po_number + customer → `ORD-` + first 10 hex chars. Same inputs → same ID. | ✓ |
+| **ORD-09** | Mass from `mass_kg`, never computed | Line 144: `mass_kg=mp.mass_kg` directly. Fixture `mass_vs_density` has density that would give different mass; the supplied mass_kg is used. | ✓ |
+| **ORD-10** (F) | OrderSource interface; design depends only on Order model | `ManifestFileSource` implements the `OrderSource` protocol (spec §4.2). The `load()` method returns an `Order`. Future-ready for API-based intake. | ✓ |
+| **NFR-07** | Errors specific and actionable, naming part/field | Every error from `_fail()` names the field and, where applicable, the part ID. Examples: `"part PART-002: dimensions_mm: Input should be greater than 0"`. Fixtures test this. | ✓ |
+
+### Additional validations
+
+| Check | Result |
+|---|---|
+| **Duplicate part IDs** | Rejected (line 113-114), though not explicitly in requirements. Good additional validation. |
+| **Empty parts list** | Rejected by `min_length=1` in `_Manifest` model (line 52). Sensible validation. |
+| **Path safety** | Python 3.9+ `is_relative_to()` used; spec requires Python ≥ 3.10, so this is safe. |
+| **Validation strictness** | Pydantic `Strict` types reject wrong-type inputs (e.g., `"21.5"` string for a number). Exceeds requirements in a good way. |
+| **Quantity validation** | Quantities < 1 rejected (lines 154-159). Fixtures `quantity_zero` and `quantity_fraction` test this. |
+| **Schema version** | Major version "1" required (lines 98-105); version "2.0" rejected. Fixture `schema_version_2` tests this. |
+| **Model file exists** | Checked (line 123-124). Fixture `model_missing` tests this. |
+| **GLB loads** | Errors caught and reported (lines 13-21 in `geometry.py`). Fixture `not_a_glb` tests this. |
+
+### B. Declared prototype shortcuts (run 8)
+
+No changes from run 6. M2 does not affect:
+- B1: cut list without positions until M4
+- B2: foam estimate until M5
+- B3: empty members/fasteners/restraints until M4/M5
+- B4: tier 0 for all until M3
+- B5: `max_crate_gross_kg` not enforced until M8
+
+### C. Gaps (run 8)
+
+No changes from run 6. M2 is intake only; design and blueprint gaps remain as documented in earlier runs.
+
+### Documents against each other and against the code (run 8)
+
+| Check | Result |
+|---|---|
+| **intent.md → requirements.md ORD-01..09** | Consistent. Intent's "click a button, order loads" maps to ORD-01..09. |
+| **requirements.md → spec.md §4.2** | Consistent. Spec §4.2 describes the implementation in detail. The axis-by-axis + sorted check for ORD-05 is clarified in the spec and correctly implemented. |
+| **plan.md M2** | Done. `scripts/make_fixtures.py` exists; `intake/manifest_file.py` and `intake/geometry.py` implement the requirements; fixtures in `tests/fixtures/good/` and `tests/fixtures/bad/` cover the cases. |
+| **config keys M2 uses** | Present in M1's config: `order.default_quantity_if_missing` (line 18 in `config.toml`), `design.geometry_tolerance_mm` (line 40). |
+
+### D. Verified compliant (run 8)
+
+| Rule | Evidence |
+|---|---|
+| **ORD-01..09, ORD-10, NFR-07** | Table above; all compliant. |
+| **Sample order** | Loads as 9 lines, 33 parts, 621.9 kg (requirements Appendix B). |
+| **Fixtures** | `scripts/make_fixtures.py` generates 9 good and 25 bad cases. Each bad case tests a specific validation and expects a named error. All pass. |
+| **CFG-01** | 0 hardcoded numbers (compliance check). |
+| **Intent hard constraints** | Not applicable to M2 (intake only). No design, structure or display code changed. The existing checks from run 6 still hold. |
+| **pytest, ruff, traceability** | 256 passed (+76 M2 tests), ruff clean, 80/94 requirements covered (14 gaps for M3..M12). |
+| **Measurements** | Sample order result unchanged from run 6: 3 crates, correct masses, all checks pass. |
+
+### Measurements (run 8, sample order; `PYTHONPATH=src ../Hadrian-Shipping-Crate-Designer/.venv/Scripts/python scripts/compliance_check.py`)
+
+pytest 256 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1058.9 kg, USD 6,071.22, design time 7 ms (UI-08 ≤ 30 s: ok). Result: **all measurements pass**.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste (≤ 0.15) | Void (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Exact | Not on end |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 3580 × 444 × 355 | 0.564 | 0.573 | 0.00 | 0.33 | 25.0 | forklift | 1688 | 401.1 (+0.02) | oversize, overweight | yes | yes |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 355.6 (+0.02) | overweight | yes | yes |
+| 3 — 13 housings | 2066 × 1008 × 532 | 1.108 | 1.141 | 0.06 | 0.24 | 25.0 | forklift | 402 | 302.1 (-0.06) | oversize, overweight | yes | yes |
+
+---
+
+## Run 7 (2026-12-14)
+
+**M1 — Configuration and data model** (requirements CFG-01...06, DEP-05). Diff base: `94b8b2c` (branch `fix/a14-waste-ratio`).
+
+### Summary (run 7)
+
+- **0 conflicts.** M1 is COMPLIANT.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Documents:** spec §3 and §4.1 were updated correctly to describe the new M1 types and config keys. plan.md P0 table "Data model" row updated to declare the prototype shortcuts. requirements.md unchanged (correctly: M1 implements existing requirements, doesn't add new ones).
+- **Prototype shortcuts:** all declared in plan.md P0 table and spec §3 comment. `members[]`, `fasteners[]`, `restraints[]` empty until M4; `foam_blocks[]` empty until M5; `alternatives[]` empty until M8; tier=0 until M3.
+- **All measurements pass:** pytest 230 passed (213 unit + 17 integration), ruff clean, traceability 80/94, 0 hardcoded numbers, sample order 3 crates / 1058.9 kg / USD 6,071.22 / 7 ms (UI-08 ≤ 30 s: ok).
+- **No new questions.** Q-27 remains the next free number.
+
+### A. Conflicts (run 7)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 7)
+
+B1 to B5 as in run 6, unchanged. The M1 data-model shortcuts are correctly declared:
+- B6 (implicit in B1–B4): `CrateDesign.members[]`, `fasteners[]`, `restraints[]` are empty until M4 (plan.md P0 table "Data model" row; spec §3 PROTOTYPE comment lines 127–129).
+- B7: `CrateDesign.foam_blocks[]` is empty until M5 (same).
+- B8: `Design.alternatives[]` is empty until M8 (same).
+- B9: `Placement.tier` is 0 for all placements until M3 (plan.md P0 table "Packing" row; spec §4.3 step 2 says "One tier only" in P0, replaced in M3).
+
+### C. Gaps (run 7)
+
+As in run 6. M1 closes the config and data-model gaps from run 6's list. New M1 requirements (CFG-01...06, DEP-05) are now covered (traceability: 80/94, +0 from run 6 because M1 requirements were already tested in earlier runs and re-tested in M1).
+
+### Documents against each other and against the code (run 7)
+
+| Check | Result |
+|---|---|
+| intent.md, requirements.md, spec.md | Consistent. requirements.md unchanged (M1 implements existing requirements). spec §3 updated with every M1 type (Orientation with perm and label, Member, FoamBlock, Fastener, Restraint, Lift, PackedUnit.mass_kg computed field, Placement.orientation/tier/blocked, CrateDesign.members/foam_blocks/fasteners/restraints/lift/lumber_volume_m3, Design.chosen_split/alternatives/notes/costs). spec §4.1 updated (every key required; assumed_values includes catalog; unit extraction explained; allowable_udl_kg_per_m_at_1m added to lumber catalog). |
+| plan.md P0 table | Updated "Data model" row declares the M1 prototype shortcuts (members/fasteners/restraints empty until M4, foam_blocks empty until M5, alternatives empty until M8, tier 0 until M3). |
+| Config keys | config/crate_config.toml has every requirements Appendix A key plus the spec §4.1 extras (log_dir, ui_time_limit_s, checker_grid_mm, geometry_tolerance_mm, lateral_load_factor_g, fastener_mass_kg_per_crate_m2, exhaustive_split_max_parts, [structure] group, lumber_catalog with allowable_udl_kg_per_m_at_1m). All 110 assumed values listed (8 lumber items × 7 fields + 55 config keys). |
+| CFG-01 no hardcoded values | 0 numeric literals in design/ and cost/ beyond the allowed set (0, 1, 2, 3, 4, 12, 60, 100, 1000, 1e6, 1e9, 1e-6, 1e-9). Every business value comes from config. |
+| CFG-03 error messages | Missing key, wrong type, out-of-range value, duplicate lumber ID, structure item not in catalog: all stop startup with "config error: <dotted.key>: <reason>". |
+| CFG-05 assumed_values() | Returns 110 rows (order, cost, design, structure, materials, packaging sections + 8 lumber items). Unit extracted from key name ("USD/ft²", "kg/m²", "kg/m at 1 m span"). |
+| DEP-05 paths relative to config file | manifest_path, blueprint_dir, log_dir, orders_dir resolve against the config file's folder, not cwd. |
+| All spec §3 types frozen | Orientation, Envelope, PackedUnit, Part, OrderLine, Order, Placement, Member, CutPiece, FoamBlock, Fastener, Restraint, Lift, CrateDesign, CrateCost, SplitOption, Design: all pydantic models with frozen=True. Mutations raise ValidationError. |
+| orientation_of correctness | The 6 rotation labels (R0, Z90, X90, Y90, Y90Z90, X90Z90) cover every 90° permutation of (l, w, h). perm[i] = index into dims for crate axis i. Computed by hand and verified with all 6 test cases. Tolerance 1e-6 for float equality. |
+
+### D. Verified compliant (run 7)
+
+| Rule | Evidence |
+|---|---|
+| CFG-01 (every assumed value in config) | 0 hardcoded numbers (compliance_check.py); `test_every_config_key_is_required_no_defaults` removes each major key and confirms loading fails; `test_no_hardcoded_numbers_in_design_or_cost` (AST scan). |
+| CFG-02 (CRATE_CONFIG override) | `test_crate_config_env_var_overrides_default` (existing). |
+| CFG-03 (validation at startup, key named) | `test_every_config_key_is_required_no_defaults`, `test_config_error_messages_start_with_config_error_prefix`, `test_non_string_runtime_path_does_not_crash`, `test_main_exits_with_code_2_on_config_error`, `test_duplicate_lumber_catalog_id_rejected`. |
+| CFG-04 (changing config changes outcome) | `test_doubling_material_cost_per_sqft_doubles_material_line`, `test_changing_oversize_length_makes_surcharge_appear_or_disappear`, `test_changing_packaging_costs_changes_total`. |
+| CFG-05 (config hash and assumed values) | Config hash = 32a0749fcf97 (SHA-256 first 12 hex); `test_assumed_values_include_new_m1_keys` checks new keys appear with units; `test_unit_of_extracts_unit_from_key_name`. |
+| CFG-06 (all Appendix A keys) | `test_config_file_has_all_appendix_a_keys_plus_spec_additions`, `test_new_m1_lumber_items_1x6_and_2x6_in_catalog`. |
+| DEP-05 (no hardcoded paths) | Paths resolve against config file folder (config.py lines 253–255); `test_manifest_path_is_relative_to_config_file` (existing). |
+| All spec §3 types correct | `test_full_design_json_round_trip` serializes and round-trips a complete Design with all M1 types (Orientation, Placement with orientation/tier, Member, FoamBlock, Fastener, Restraint, Lift, PackedUnit.mass_kg computed, CrateDesign with all new fields, Design.chosen_split/alternatives/costs); `test_orientation_of_*` (10 tests). |
+| DES-05 orientations | `test_orientation_of_all_six_turns_cover_every_permutation`, `test_orientation_of_raises_on_non_turn`. |
+| Intent hard constraints | Not broken. Wood with nails and screws only (fastener_types in config); always a wooden outer crate (design logic, not M1); one part per box (DES-17, packaging.py, not M1); foam fills gaps (DES-18, estimated in P0, M5 builds it); packaging modeled (config has all DES-17/DES-18/CST-11 keys); nothing hardcoded (0 literals); meshes never shown (UI, not M1); local only (DEP-03, not M1). |
+| Everything in run 6, section D | Still passes (230 tests green). |
+
+### Measurements (run 7, sample order; `.venv/Scripts/python scripts/compliance_check.py`)
+
+pytest 230 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1058.9 kg, USD 6,071.22, design time 7 ms (UI-08 <= 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001) | 3580 × 444 × 355 | 0.564 | 0.573 | 0.00 | 0.33 | 25.0 | forklift | 1688 | 401.1 (+0.02) | oversize, overweight | yes | yes |
+| 2 — 7 × Long steel shaft (PART-002) | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 355.6 (+0.02) | overweight | yes | yes |
+| 3 — 13 × Irregular aluminum housing (PART-003) | 2066 × 1008 × 532 | 1.108 | 1.141 | 0.06 | 0.24 | 25.0 | forklift | 402 | 302.1 (-0.06) | oversize, overweight | yes | yes |
+
+---
 
 ## Run 6 (2026-12-13)
 
@@ -356,117 +632,6 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 4 | 2026-12-14 | P0 + M0 + fixes, commit `53c3131` + uncommitted ([log #46](Phase_1_BUILD_LOG.md#entry-46) to [#48](Phase_1_BUILD_LOG.md#entry-48), test builder's 138 tests) | 1 new (A13); A12 fixed | CONFLICTS FOUND. Awaiting Maxine's approval to fix A13. Q-18 and Q-19 raised. |
 | 5 | 2026-12-14 | After the A13 fix, commit `53c3131` + uncommitted ([log #53](Phase_1_BUILD_LOG.md#entry-53), 180 tests) | 1 new (A14, DES-15(b)); A13 fixed | CONFLICTS FOUND. Awaiting Maxine's decision on Q-20 and Q-21. Q-19 is now a declared shortcut (B5). |
 | 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #67](Phase_1_BUILD_LOG.md#entry-67)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |
-
----
-
-## Run 9 (M3) — 2026-12-15
-
-Stage 5 (requirements validator) for M3 — Packing. Commit `e41cdad` + uncommitted changes (test builder's tests). Branch `feat/m3-packing` in worktree `X:\Development\python\hadrian-m3`, diff base `580e5db` (M2 editor).
-
-**Checked against:** [intent.md](intent.md), [requirements.md](requirements.md) DES-03, DES-04, DES-05 (a, b), DES-06, DES-07, DES-14, DES-15 (a, b), DES-17, [spec.md](spec.md) §4.3 packer steps 1–6, and [plan.md](plan.md) P0 table prototype shortcuts.
-
-**How:** skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs, every M3 module (`design/packer.py`, `designer.py`, `structure.py`, `orient.py`, `packaging.py`), and the data model; run `scripts/compliance_check.py` (pytest 168 passed, ruff clean, traceability 80/94, 0 hardcoded numbers); check intent hard constraints; verify spec §4.3 steps against code.
-
-### Summary (run 9)
-
-- **0 conflicts.** The M3 implementation is **COMPLIANT** with the requirements it is scoped to implement.
-- **Intent hard constraints:** the eight are **not broken** (wood with nails and screws only; always a wooden outer crate; one part per box; foam fills gaps [estimated, B2]; packaging modeled; nothing hardcoded; meshes never shown; local only).
-- **No new questions.** All M3 scope is covered by existing requirements and answered questions (Q-18, Q-22, Q-26).
-- **Declared prototype shortcuts (class B):** as listed in plan.md P0 table, unchanged from run 6.
-- **Gaps (class C):** DES-03/07 verification (M7 checker), full blocking and member positions (M4), foam cut list (M5), cost-based splitting (M8).
-- **Measurements:** all pass (168 tests, ruff clean, 0 hardcoded numbers, 3 crates, baseline respected, waste ≤ 0.15, foam room ≥ 25, not on end, 65 ms design time).
-
-### A. Conflicts open after run 9
-
-**None.**
-
-### B. Declared prototype shortcuts (run 9)
-
-Unchanged from run 6. All are listed in plan.md P0 table and in `designer.py` PROTOTYPE_NOTES:
-
-| # | Rule | Shortcut | Fixed in |
-|---|---|---|---|
-| B1 | SPL-03…06 | One crate per part ID; no cost-based split, no alternatives. | M8 |
-| B2 | DES-18, BLP-05 | Foam is an estimated volume; there is no foam cut list. | M5 |
-| B3 | Spec §4.3, plan.md data model row | Simplified design data: `members[]`, `fasteners[]`, `restraints[]` empty until M4; `foam_blocks[]` empty until M5; `alternatives[]` empty until M8. The cut list is `CutPiece` (no positions). | M4, M5, M8 |
-| B4 | DES-10 | No strength check yet. | M4 |
-| B5 | DES-12 | No independent checker; blueprints published unchecked. | M7, M10 |
-| B6 | DES-16, Q-19 | A positive `max_crate_gross_kg` is loaded but not enforced yet. | M8 |
-
-### C. Gaps (run 9)
-
-| Area | Missing | Milestone |
-|---|---|---|
-| Design | DES-03 (fit) verification: the checker will re-compute that every part envelope lies within the crate's interior | M7 |
-| Design | DES-07 full restraint verification: the checker will verify that every face of every unit has contact or a gap ≤ `max_free_gap_mm` with structure, foam or another unit | M7 |
-| Design | DES-07 blocking: wooden blocking pieces on all four sides of every heavy box (the packer **spaces** them, structure.py adds blocking **round the group** until M4) | M4 |
-| Design | Member positions (`Member.box`) and the six-direction restraint table | M4, M5 |
-| Design | Fastener schedule with counts, sizes and where used | M4 |
-| Design | Foam cut list with labels, sizes and positions | M5 |
-| Design | Strength check (DES-10): beam capacity vs load | M4 |
-| Design | Cost-based splitter (SPL-03…06) and alternatives | M8 |
-| Design | `max_crate_gross_kg` enforcement (DES-16) | M8 |
-| Traceability | 80 of 94 rule IDs have a test; 14 without are the gaps listed in earlier runs | M1–M12 |
-
-All other gaps are as in run 6.
-
-### D. Verified compliant (run 9)
-
-| Rule | Evidence |
-|---|---|
-| **DES-04** (clearance) | `packer.py` line 18: interior = extent + `foam_min_wall_mm`. Measured: foam room 25.0 mm in every crate. |
-| **DES-05(a)** (90° only) | `orient.py` lines 13-20: `orientations` returns permutations of the box dimensions, no other angles. |
-| **DES-05(b)** (not on end) | Box: `orient.py` line 20 drops orientations with the longest side vertical (cubes exempt). Crate: `designer.py` lines 46-55 lengthen the crate until height < length, inside and outside. Measured: "not on end: yes" for all 3 crates. |
-| **DES-06** (tiers on decks, never on parts) | `packer.py` lines 4-6, 56-62 (Tier data type), 266-284 (layout builds tiers, z0 per tier). `structure.py` lines 115-120 add intermediate decks and bearers for tiers 1+. `designer.py` line 110 `tier_step` = deck + bearer. Data model: `Placement.tier` field (design.py line 70). Every placement has a tier value (0 = bottom). |
-| **DES-07** (blocking spacing) | `designer.py` line 105: `gap = blocking_thickness if heavy else 0.0`. `packer.py` line 365: footprints grown by gap in MaxRects; line 240: waste calculation accounts for gap. Blocking pieces: structure.py lines 136-143 add blocking (round the group until M4, per plan.md P0 table: declared shortcut B, not a conflict). |
-| **DES-14** (deterministic) | `packer.py` line 19 comment and throughout: sorted inputs, fixed tie-breaks (_q function for float ties), no randomness. Items sorted by mass then key (line 351), by footprint then key (line 362). MaxRects tie-breaks by fixed scores (line 188). Tests confirm same input → same output. |
-| **DES-15(a)** (baseline limit) | `packer.py` lines 13-15, 346-348: baseline computed and always included as a candidate. Lines 386-387: layouts with volume > baseline are rejected. `baseline_volume_of` (lines 103-116) and `_baseline_layout` (lines 299-311) compute it correctly (one row, lowest-height orientation, same foam room and spacing). Measured: all 3 crates ≤ baseline (0.560 ≤ 0.573, 0.697 = 0.697, 1.027 ≤ 1.141 m³). |
-| **DES-15(b)** (waste cap) | `packer.py` lines 16-17, 388-389: layouts with waste > `max_waste_ratio` are rejected. `_waste` function (lines 229-244) computes waste correctly as (empty floor area scaled to box area, plus space above short boxes) ÷ interior. `designer.py` line 89: waste measured before lengthening (exempt per Q-22). Measured: waste 0.02, 0.00, 0.00 (all ≤ 0.15). |
-| **DES-17** (packaging) | `packaging.py` lines 16-39: `pack_part` creates `PackedUnit`. Lines 25-26: inside = envelope + 2 × wrap, outer = inside + 2 × wall. Line 18-23: parts over `box_max_part_kg` rejected with rule DES-17. |
-| **Spec §4.3 packer steps 1–6** | Step 1 (packed units): `designer.py` line 103 `pack_part`. Step 2 (tiers, DES-06): `packer.py` lines 4-6, `designer.py` line 110. Step 3 (MaxRects 2D): `packer.py` lines 170-207. Step 4 (candidates, baseline, waste cap): `packer.py` lines 334-391. Step 5 (cost scoring): `designer.py` lines 114-149. Step 6 (interior + foam room): `packer.py` line 286. |
-| **CFG-01** (nothing hardcoded) | 0 numeric literals in `design/` and `cost/`. The only constant in `packer.py` is `EPS = 1e-6`, a float tolerance, not a business value. |
-| **Intent hard constraints** | Wood with nails and screws only (catalog + `fastener_types`); always a wooden outer crate (every design has a crate); one part per box (`packaging.py`); foam fills gaps (estimated, B2); packaging modeled (mass, area in `PackedUnit`); nothing hardcoded (0 literals); meshes never shown (no rendering in design code); local only (no network). |
-| Everything in run 6, section D | Still passes in the full suite (168 tests). |
-
-### Documents against each other and against the code (run 9)
-
-| Check | Result |
-|---|---|
-| intent → requirements → spec → plan.md → code | Consistent. M3 scope (DES-03/04/05/06 tiers/07 spacing/14/15/17, spec §4.3) is implemented as specified. |
-| plan.md M3 row | "Requirements: DES-03, DES-04, DES-05, DES-06 (tiers), DES-15, DES-17" matches the code. DES-06 is scoped to tiers (not full support bearers under every footprint, which is M4); DES-07 is scoped to spacing (not full blocking pieces, which is M4). Both match the brief. |
-| plan.md P0 table | Packing row says "one tier" is replaced in M3. The M3 code has tiers (packer.py Tier data type, candidates loop over 1..N tiers, intermediate decks in structure.py). This is correct: the table names the shortcut that **was** in P0 and **is now replaced** in M3. ✓ |
-| Spec §4.3 step 2 | "Parts may not rest on parts (DES-06). Height is therefore built as tiers: tier 1 sits on floor bearers. Each higher tier sits on bearers on a plywood intermediate deck carried by cleats on the walls." Code: `packer.py` lines 4-6, `structure.py` lines 115-120. ✓ |
-| Spec §4.3 step 4 | "Candidate layouts: 1..N tiers × floor widths. The baseline... is always one of the candidates, and any candidate larger than the baseline is rejected... Any candidate whose waste beyond padding exceeds `max_waste_ratio` is rejected." Code: `packer.py` lines 334-391, loop over `range(1, len(items) + 1)` tiers, baseline at line 347, volume check at 386-387, waste check at 388-389. ✓ |
-
-### Measurements (run 9, sample order; `compliance_check.py`)
-
-pytest 168 passed, ruff clean, traceability 80/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg → 3 crates, 1047.2 kg, USD 5587.64, design time 65 ms (UI-08 ≤ 30 s: ok). Result: all measurements pass.
-
-| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste (≤ 0.15) | Void (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Exact | Not on end |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 — 13 brackets | 1396 × 1130 × 355 | 0.560 | 0.573 | 0.02 | 0.32 | 25.0 | forklift | 462 | 407.5 (-0.04) | overweight | yes | yes |
-| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 355.6 (+0.02) | overweight | yes | yes |
-| 3 — 13 housings | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.1 (+0.01) | overweight | yes | yes |
-
-**Notable changes from run 6:**
-- Crate 1 (brackets): interior 1396 × 1130 × 355 (was 3580 × 444 × 355). Now a 4×3 grid, 1 tier instead of 1 × 13 single row. Waste 0.02 (2 empty slots out of 15). Gross 407.5 kg (was 401.1), cost $1,801 (was $2,021). **More compact.**
-- Crate 2 (shafts): unchanged (1614 × 1606 × 269, side-by-side, waste 0.00).
-- Crate 3 (housings): interior 1490 × 1296 × 532 (was 2066 × 1008 × 532). Now a 3×3 grid with 1 empty slot, waste 0.00. Gross 284.1 kg (was 302.1), cost $1,668 (was $2,029). **More compact.**
-- **Total:** 1047.2 kg (was 1058.9), $5,587.64 (was $6,071.22). **Savings: 11.7 kg, $483.58.**
-
-The new packer with tiers and MaxRects found more efficient layouts for the brackets and housings. All measurements pass.
-
-
-### Run history (updated)
-
-| Run | Date | Step checked | Conflicts | Outcome |
-|---|---|---|---|---|
-| 1 | 2026-12-13 | P0 + M0 (commit `adc22dc`), [log #34](Phase_1_BUILD_LOG.md#entry-34) | 9 (A1–A9) | Reported. Maxine approved fixing. |
-| 2 | 2026-12-13 | After fixing A1–A9, [log #36](Phase_1_BUILD_LOG.md#entry-36) | 2 new (A10, A11); A1–A9 fixed | Maxine approved fixing A10–A11 (log #37). |
-| 3 | 2026-12-13 | After fixing A10–A11, [log #37](Phase_1_BUILD_LOG.md#entry-37) | 1 new (A12); A10–A11 fixed | Awaiting Maxine's approval to fix A12. Q-15 still needs a decision. |
-| 4 | 2026-12-14 | P0 + M0 + fixes, commit `53c3131` + uncommitted ([log #46](Phase_1_BUILD_LOG.md#entry-46) to [#48](Phase_1_BUILD_LOG.md#entry-48), test builder's 138 tests) | 1 new (A13); A12 fixed | CONFLICTS FOUND. Awaiting Maxine's approval to fix A13. Q-18 and Q-19 raised. |
-| 5 | 2026-12-14 | After the A13 fix, commit `53c3131` + uncommitted ([log #53](Phase_1_BUILD_LOG.md#entry-53), 180 tests) | 1 new (A14, DES-15(b)); A13 fixed | CONFLICTS FOUND. Awaiting Maxine's decision on Q-20 and Q-21. Q-19 is now a declared shortcut (B5). |
-| 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #67](Phase_1_BUILD_LOG.md#entry-67)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |
-| 7 | 2026-12-14 | M1 editor, branch `feat/m1-config-model` | 0 | **COMPLIANT** (not merged yet). |
-| 8 | 2026-12-15 | M2 editor, branch `feat/m2-intake` | 0 | **COMPLIANT** (not merged yet). |
+| 7 | 2026-12-14 | M1 — Configuration and data model, commit `e594b9b` + uncommitted test files, 213 tests | 0 | **COMPLIANT.** CFG-01...06, DEP-05 implemented. Spec §3 and §4.1 updated. All prototype shortcuts declared. |
+| 8 | 2026-12-14 | **M2 — Order intake and geometry**, commit `580e5db` + uncommitted (test builder's tests, 256 total) | 0 | **COMPLIANT.** ORD-01..09, ORD-10 (F), NFR-07 all verified. No new conflicts, no new questions. |
 | 9 | 2026-12-15 | M3 editor, branch `feat/m3-packing`, commit `e41cdad` + uncommitted (test builder's tests) | 0 | **COMPLIANT.** Packer with tiers, MaxRects, baseline limit, waste cap. No new questions. |

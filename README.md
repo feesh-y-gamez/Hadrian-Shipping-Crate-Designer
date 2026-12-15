@@ -69,6 +69,17 @@ The app runs fully offline and only listens on the local machine. Stop it with `
 - `trace_report.py` writes `reports/traceability.md`: which requirement each test covers.
 - `compliance_check.py` designs the sample order and measures every crate against the rules; it exits with an error if any fails.
 
+## Workflow monitoring
+
+The agentic workflow (CLAUDE.md) reports each stage to the local **agentic-dev-monitor** dashboard. It needs the private `monitor/` submodule (see Repository); without it everything else works and nothing is reported.
+
+```
+copy config\monitor.example.json config\monitor.json     (set "path" to this folder)
+python monitor\bin\start --config config\monitor.json   (stop: python monitor\bin\stop)
+```
+
+Open http://127.0.0.1:8765/. Each plan step's branch is one work item (`python scripts\new_step_branch.py M1 config-model "Configuration and data model"` starts one), and `scripts/wf_event.py` sends the stage events (CLAUDE.md, "Workflow monitoring").
+
 ## Project documents
 
 | Document | What it is |
@@ -78,7 +89,7 @@ The app runs fully offline and only listens on the local machine. Stop it with `
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Software architecture of the code, with UML (Mermaid) diagrams. |
 | [HANDOFF.md](HANDOFF.md) | Where things stand and what is next. Read it first when you pick up the work. |
 | [CLAUDE.md](CLAUDE.md) | Working rules for Claude: the editor workflow, logging and git rules. |
-| [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md), [Planning_Build_LOG.md](Planning_Build_LOG.md) | One entry per request: the prompt, the steps taken, the files changed. |
+| [Agentic Workflow Monitoring Log.md](Agentic%20Workflow%20Monitoring%20Log.md), [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md), [Planning_Build_LOG.md](Planning_Build_LOG.md) | One entry per request: the prompt, the steps taken, the files changed. The current log is the Agentic Workflow Monitoring Log (#81 on, with the chat word for word); Phase 1 holds #29–#81, Planning #1–#28. |
 | [Questions for Maxine.md](Questions%20for%20Maxine.md) | Every open question, with the default in use until it is answered. |
 | [intent-requirements-spec-check-phase1.md](intent-requirements-spec-check-phase1.md) | Compliance check of the code against the documents, run by run. |
 | [test-reports/](test-reports/) | Test reports and test-validation reports for each step. |

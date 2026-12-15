@@ -1,0 +1,17 @@
+{
+  "bind": "127.0.0.1",
+  "dashboard_port": 8765,
+  "otlp_port": 4318,
+  "token": null,
+  "data_dir": "~/.agentic-dev-monitor/data",
+  "git_poll_secs": 30,
+  "work_item_since_days": 30,
+  "repos": [
+    {
+      "name": "hadrian",
+      "path": "X:/Development/python/Hadrian-Shipping-Crate-Designer",
+      "landed_branch": "main",
+      "work_item_globs": ["feat/*", "fix/*", "docs/*", "integrate-*"]
+    }
+  ]
+}

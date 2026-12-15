@@ -12,8 +12,13 @@
 - **Cross-session:** each session writes its own file, and `conversation_log/INDEX.md` lists every session in order. Build-log numbering and Q-n numbering continue across sessions and across log files, never restart. **Commit `conversation_log/` with every commit** so the history reaches GitHub and other machines.
 - It runs automatically; don't edit those files by hand. If the hook is missing or broken, fix it, or run `python scripts/export_transcript.py <transcript.jsonl>` by hand.
 
+## Agentic Workflow Monitoring Log (always, log #85, #87)
+- **For the monitor integration and the work after it, the current build log is `Agentic Workflow Monitoring Log.md`, not `Phase_1_BUILD_LOG.md`** (Maxine, #87). Don't add entries to `Phase_1_BUILD_LOG.md` until she says so.
+- Part 1 holds the entries in the build-log format below (numbering continues: #81, #82, …). Part 2 holds the chat word for word: Maxine's message, Claude's final reply in full, and what was run, because the Claude desktop app doesn't write `conversation_log/`. Append only.
+- The logs: `Planning_Build_LOG.md` (#1–#28, closed), `Phase_1_BUILD_LOG.md` (#29–#81), `Agentic Workflow Monitoring Log.md` (#81 on).
+
 ## Build log (always)
-For **every** user prompt, append an entry to the **current build log**. During the phase 1 build that is `Phase_1_BUILD_LOG.md`: log everything in this build phase there. `Planning_Build_LOG.md` (formerly `BUILD_LOG.md`, entries #1–#28) is the closed planning history; don't add to it.
+For **every** user prompt, append an entry to the **current build log**. During the phase 1 build that was `Phase_1_BUILD_LOG.md`; since #87 it is `Agentic Workflow Monitoring Log.md` (section above). `Planning_Build_LOG.md` (formerly `BUILD_LOG.md`, entries #1–#28) is the closed planning history; don't add to it.
 - the heading `## #N — <short title> · <date> · ☐` with an anchor `<a id="entry-N"></a>`;
 - the **prompt verbatim** as a blockquote;
 - the **steps taken**, numbered and concise. Steps, not chat replies. **The steps follow the task list shown on screen**: one numbered step per task-list item, using the same wording, with what was done under it (Maxine's request, log #32);
@@ -47,6 +52,36 @@ Maxine's workflow (log #37). Each step of `plan.md` (P0, M0 … M12) is one unit
 - After an approved fix, re-run the stage that failed and every later stage.
 - A step is done when stages 3–5 pass, or Maxine has accepted what remains, and the PR is open.
 - Log each stage as numbered steps in the current build log (one step per task-list item).
+
+## Workflow monitoring (always, log #82)
+Every stage reports to the local **agentic-dev-monitor** (the private submodule `monitor/`; guide: `monitor/docs/INTEGRATION.md`) through `scripts/wf_event.py`. Use `python` on Windows, `.venv/bin/python` elsewhere. Reporting never blocks work: with `monitor/` empty it does nothing, and with the server stopped the event is kept and sent later. If a call exits 2 (wrong use), fix the call, not the work.
+
+- **The plan is `phase1`; a step's item is `phase1#<step id>`, with a dash: `phase1#M-1`, `phase1#M-12`, `phase1#P-0`** (the monitor ignores `phase1#M1`; log #89). The branch keeps the plan.md name (`feat/m1-…`). Work that is not a plan.md step uses a short name after the `#` (e.g. `phase1#monitor-integration`).
+- **Monitor version:** `monitor/` is pinned at a commit on purpose (now `3e62455`, which has the walkthrough "Adding the monitor to your app" in `monitor/docs/INTEGRATION.md`). Move the pin only when Maxine says so (the author's C8 and C9 are coming).
+- **Stage 1** creates the branch with `python scripts/new_step_branch.py <step> <name> "<title>"`: branch `feat/<step>-<name>` from `main`, first commit with the `Work-Item:` trailer, `created` + `chunk-start` reported.
+- Each stage sends `started` when it begins and `ended --outcome done|held|failed|blocked` when it ends, a `handoff` to the next stage, and a `decision` for a verdict (`--source agent`; `--source maxine` with `--quote` when Maxine rules).
+
+| Workflow stage | `--role` | `--agent` | `--phase` |
+|---|---|---|---|
+| 1. Plan step, branch | `chunk-start` | `main` | `branching` |
+| 2. Editor | `edit` | `editor` | `editing` |
+| 3. Test builder | `test` | `test-builder` | `test_writing` |
+| 4. Test validator | `validate` | `test-validator` | `reviewing` (decision PASS/FAIL) |
+| 5. Requirements validator | `validate` | `requirements-validator` | `validating` (decision PASS = COMPLIANT, FAIL = CONFLICTS FOUND) |
+| plan.md step marked ☑ | `completed-mark` | `main` | `marking` |
+| `scripts/compliance_check.py` before a push | `pre-push-suite` (item `phase1`) | `main` | `test` |
+| 6. Push, PR | `push` (item `phase1`) | `main` | `landing` |
+| PR merged | `land` | `main` | `landing` (decision LANDED) |
+| HANDOFF.md and logs after a push | `docs-scrub` (item `phase1`) | `main` | `docs` |
+
+- **Waiting on Maxine (until the monitor's C9):** waits for a person are meant to be left out of the workflow's times. Until C9 lands, **don't log a `handoff` to Maxine**: today's dashboard would show it as an open wait. When a stage stops for her, log `ended --outcome held` and a `decision --verdict HELD`; when she answers, log her ruling as a `decision --source maxine --quote "<her words>"` and the next stage's `started`.
+- **F-42 (until the monitor fixes it):** write `phase1#<step id>` in **one** commit message only, the branch's first commit (`new_step_branch.py` does it). Never write `phase1#…` in any other commit message, PR merge message included.
+- **A running stage is not shown** until it ends (the monitor's "in progress" rows come with its C8): an empty row while an agent works is normal.
+- **One branch per work item** (Maxine, log #84): every work item gets its own branch from `new_step_branch.py`, so `wf_event.py` always finds that branch's own `Work-Item:` trailer.
+
+Example: `python scripts/wf_event.py handoff phase1#M-1 --role edit --from editor --to test-builder --what "M1 code ready"`.
+The main session sends the events for stages 1, 2 and 6 and the plan-level rows; each subagent sends its own `started`, `ended` and `decision`.
+Start the monitor on the PC with `python monitor/bin/start --config config/monitor.json` (copy `config/monitor.example.json` and set the path); the dashboard is http://127.0.0.1:8765/.
 
 ## Git rules
 - Never commit straight to `main`. Ask Maxine before committing, pushing or opening a PR, unless she has already asked for it in this request.

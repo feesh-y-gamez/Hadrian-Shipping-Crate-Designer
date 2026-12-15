@@ -1,6 +1,6 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-13, run 6 (re-run after Q-22 answered, log #67). Commit `67dead2` + uncommitted changes (Q-20/Q-21 superseded by Q-22; 197 tests). Step checked: A14 waste-ratio fix (stage 5 of the editor workflow). Earlier runs are kept below (run 5 and older sections).
+**Latest run:** 2026-12-15, run 7 (step `phase1#monitor-integration`, [log #82](Phase_1_BUILD_LOG.md#entry-82)). Commit `177e46b` + uncommitted changes, branch `integrate-workflow-monitoring`. Workflow tooling only, not app code. Earlier runs are kept below (run 6 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
 **How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 197 passed, ruff clean, traceability 80/94, 0 hardcoded numbers), check the intent's hard constraints, independent probe of waste calculation.
 
@@ -11,6 +11,50 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 7 (2026-12-15): monitor-integration (workflow tooling)
+
+Step: `phase1#monitor-integration` (log #82), stage 5. Changed: private submodule `monitor/` (agentic-dev-monitor, pinned `033f940`, ruff-excluded), `scripts/wf_event.py`, `scripts/new_step_branch.py`, `config/monitor.example.json`, CLAUDE.md "Workflow monitoring", the three agent files, README, `.gitignore`, `tests/unit/test_wf_event.py`, `tests/unit/test_new_step_branch.py`.
+
+### Summary (run 7)
+
+- **0 conflicts.** Intent hard constraints are **not broken**.
+- The app is untouched: `git diff HEAD -- src` is empty, and `config/crate_config.toml` and `tests/conftest.py` are unchanged. DEP-03 (no outbound calls) and NFR-01 still hold: pytest-socket (`--allow-hosts` in pyproject.toml) still blocks the network in the suite, and the new tests use a fake logger script through `subprocess`, not the network.
+- Nothing under `src/` imports `monitor/`, `wf_event` or `new_step_branch` (grep). The app does not depend on the submodule.
+- **Empty-monitor proof:** the repo was copied to `/tmp/emptymon` with an empty `monitor/` (0 files, no `.git`, no `.venv`). Result there: pytest **264 passed, 1 skipped** (the skip is `test_wf_event.py:228`, "monitor/ submodule is not checked out"); `compliance_check.py` all pass, ruff clean, 0 hardcoded numbers, same sample-order numbers as with the monitor. `wf_event.py started ...` there prints "monitor/ is empty ... event not sent" and exits 0. With the monitor present: pytest 265 passed.
+- **Mapping in CLAUDE.md against `monitor/docs/INTEGRATION.md` §3 and §9:** matches.
+  - Twelve stages: the logger's roles are the §9 list. CLAUDE.md uses `chunk-start`, `edit`, `test`, `validate`, `completed-mark`, `land` (work item, stages 4 to 9) and `pre-push-suite`, `push`, `docs-scrub` (plan level). `scripts/wf_event.py` has `WORK_ITEM_STAGES` and `PLAN_STAGES` with exactly the twelve; plan-level calls are sent without `--work-item`, work-item calls get `--work-item/--repo/--branch` from git (§9: a plan stage sent inside a work item's trace is counted as Unstaged).
+  - `Work-Item:` trailer: `new_step_branch.py` makes 16 random bytes as 32 hex, writes the trailer in the branch's first own commit, and `wf_event.py` reads the newest trailer among commits not on `main` (§3). A work-item stage on a branch with no trailer exits 2.
+  - Outcomes `done|held|failed|blocked` and verdicts PASS/FAIL/LANDED match `events.py` (`OUTCOMES`, `VERDICTS`). The plan-level item id `phase1` and step item `phase1#<step>` match §3/§9.
+- Measurements: unchanged and all pass (below).
+
+### A. Conflicts (run 7)
+
+None.
+
+### B. Declared prototype shortcuts (run 7)
+
+Unchanged. No new shortcut.
+
+### C. Gaps (run 7)
+
+- CLAUDE.md's stage table lists nine of the twelve stages; `plan`, `plan-review` and `plan-land` are not listed (no plan stage is run by this workflow yet). Not a conflict; `wf_event.py` accepts them.
+- spec.md's file manifest lists only `scripts/trace_report.py`; the other scripts (`compliance_check.py`, `export_transcript.py`, now `wf_event.py`, `new_step_branch.py`) are not listed. This was already so before this step and the new files are workflow tooling outside the app architecture, so it is a gap, not a conflict.
+- `config/monitor.example.json` holds a Windows example path (`X:/Development/...`); the real `config/monitor.json` is git-ignored. Harmless.
+
+### D. Verified compliant (run 7)
+
+| Rule | Proof |
+|---|---|
+| DEP-03, NFR-01, intent "local only" | App code untouched; pytest-socket still blocks the network in the suite; the monitor server is bound to 127.0.0.1 and used only by dev tooling, never at app runtime; no `src/` reference to the monitor. |
+| CFG-01, intent "nothing hardcoded" | `compliance_check.py`: 0 hardcoded numbers in `design/` and `cost/`. |
+| Public clone installs, tests and runs | Empty-monitor copy: 264 passed, 1 skipped; compliance_check passes. |
+| Spec §2.2 import rules | Test still passes; the scripts are outside `src/`. |
+| Tooling lint | ruff passes; `monitor` is excluded in `pyproject.toml` (linted in its own repo). |
+
+### Measurements (run 7, sample order; `.venv/bin/python scripts/compliance_check.py`)
+
+pytest 265 passed (264 passed + 1 skipped without the monitor), ruff clean, traceability 80/94, 0 hardcoded numbers, design time 6 ms (UI-08 ok). 9 lines, 33 parts, 621.9 kg to 3 crates, 1058.9 kg, USD 6071.22. Every crate passes foam room 25 mm, DES-15 waste (0.00, 0.00, 0.06 against 0.15), DES-11 gross weight (within 0.06 kg), CST-08 exact, not on end. Same as the previous run's rules; all pass.
 
 ## Run 6 (2026-12-13)
 
@@ -356,3 +400,83 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 4 | 2026-12-14 | P0 + M0 + fixes, commit `53c3131` + uncommitted ([log #46](Phase_1_BUILD_LOG.md#entry-46) to [#48](Phase_1_BUILD_LOG.md#entry-48), test builder's 138 tests) | 1 new (A13); A12 fixed | CONFLICTS FOUND. Awaiting Maxine's approval to fix A13. Q-18 and Q-19 raised. |
 | 5 | 2026-12-14 | After the A13 fix, commit `53c3131` + uncommitted ([log #53](Phase_1_BUILD_LOG.md#entry-53), 180 tests) | 1 new (A14, DES-15(b)); A13 fixed | CONFLICTS FOUND. Awaiting Maxine's decision on Q-20 and Q-21. Q-19 is now a declared shortcut (B5). |
 | 6 | 2026-12-13 | A14 fix (Q-22 answered, [log #67](Phase_1_BUILD_LOG.md#entry-67)), commit `67dead2` + uncommitted, 197 tests | 0; A14 fixed | **COMPLIANT.** No open conflicts. Q-20 and Q-21 superseded by Q-22. |
+| 7 | 2026-12-15 | `phase1#monitor-integration` (workflow tooling, [log #82](Phase_1_BUILD_LOG.md#entry-82)), commit `177e46b` + uncommitted | 0 | **COMPLIANT.** App untouched; empty-monitor copy passes (264 passed, 1 skipped). No new questions. |
+
+## Run 8 (2026-12-15): `phase1#monitor-integration` after the log #84-#85 changes
+
+Branch `integrate-workflow-monitoring`, commit `177e46b` + uncommitted changes. Scope: stage 4 gaps 2-4 fixed (`scripts/wf_event.py`: first of several `Work-Item:` trailers plus a warning; `scripts/new_step_branch.py`: the new branch is removed when the first commit fails), F-42 applied (the chunk-start message is `Start <step>: <title> (phase1#<step>)`), and the new CLAUDE.md lines (`phase1#...` in that one commit only; a running stage shows only when it ends; one branch per work item, log #84).
+
+**Conflicts: 0.** No intent hard constraint is broken.
+
+| Check | Result |
+|---|---|
+| App untouched | `git status` shows nothing under `src/` or `config/crate_config.toml`; only `config/monitor.example.json` is new. |
+| Empty-monitor copy | Copy of the tree with an empty `monitor/`: 268 passed, 1 skipped (the submodule test). |
+| `compliance_check.py` (monitor present) | 269 passed; ruff ok; traceability 80/94; 0 hardcoded numbers; all three sample crates pass; design time 6 ms. |
+| `phase1#` in commits | `git log origin/fix/a14-waste-ratio..HEAD`: one commit (`177e46b`), 0 mentions. `.git/COMMIT_EDITMSG` (last message): 0 mentions. |
+| INTEGRATION.md section 3 | Id made once at branch creation, in the first commit as `Work-Item: <id>`; `wf_event.py` reads the trailer of the newest commit not on `main`. Consistent. |
+| INTEGRATION.md section 9 | A branch takes a plan's events when a commit message on it cites `<plan>#<step>`; the single chunk-start commit does that. Consistent with F-42. |
+| Intent / requirements / spec | Workflow tooling only; no row or spec section is touched. |
+
+**Gap, not a conflict:** this branch has no commit that cites `phase1#monitor-integration`, so the monitor will show that item's events as a legacy row of the plan, not under this branch. It follows the F-42 rule (no citing in other commits). Branches made by `new_step_branch.py` do not have the problem.
+
+**New questions:** none.
+
+| Run | Date | Step checked | Conflicts | Outcome |
+|---|---|---|---|---|
+| 8 | 2026-12-15 | `phase1#monitor-integration` after log #84-#85 (gaps 2-4, F-42), commit `177e46b` + uncommitted | 0 | **COMPLIANT.** App untouched; empty-monitor copy passes (268 passed, 1 skipped); `compliance_check.py` ok (269 passed). No commit or staged message cites `phase1#`. |
+
+## Run 9 (2026-12-15): `phase1#monitor-integration` against the walkthrough (log #89)
+
+Branch `integrate-workflow-monitoring`, commit `177e46b` + uncommitted changes. Scope: monitor pinned at `3e62455` (walkthrough "Adding the monitor to your app", steps 1-6 and Troubleshooting), step ids with a dash (`phase1#M-1`), the CLAUDE.md "Waiting on Maxine" rule and pin note, the new `tests/unit/test_monitor_briefs.py`, and the build log move (#87).
+
+**Conflicts: 0.** No intent hard constraint is broken.
+
+| Check | Result |
+|---|---|
+| App untouched | `git status` shows nothing under `src/` or `config/crate_config.toml`. |
+| Empty-monitor copy | Copy of the tree with an empty `monitor/`: 282 passed, 9 skipped (all monitor-dependent tests). |
+| `compliance_check.py` (monitor present) | 291 passed; ruff ok; traceability 80/94; 0 hardcoded numbers; 3 crates pass; design time 6 ms. |
+| Walkthrough step 1 (pin) | Gitlink is `3e62455`; CLAUDE.md names the same pin; `test_monitor_checkout_is_the_pinned_commit` checks it. Compliant. |
+| Step 2 (config) | `config/monitor.example.json`: repo `hadrian`, `landed_branch` main, `work_item_globs` feat/fix/docs/integrate-*. No `agent_name_pattern` (optional). Compliant. |
+| Step 3 (start) | CLAUDE.md and README give `monitor/bin/start --config`, the dashboard address, stop. `cutover_check` is not mentioned (gap). |
+| Step 4 (twelve stages) | CLAUDE.md maps 10 rows to roles chunk-start, edit, test, validate (x2), completed-mark, pre-push-suite, push, land, docs-scrub. `plan`, `plan-review`, `plan-land` have no logger (gap; plan.md exists already). Plan-level roles carry no work-item flags; work-item roles get them from `wf_event.py`. |
+| Step 5 (id and citation) | `new_step_branch.py` makes the id once, writes `Work-Item:` in the first commit, cites `phase1#M-1` there only (F-42), maps M1 to M-1. Consistent. |
+| Step 6 (briefs and test) | Three agent briefs have started/ended/decision lines; `test_monitor_briefs.py` runs every command against a scratch server, checks roles are among the twelve, work-item flags on stages 4-9 only, tree rows, and the pin. Deviation from the walkthrough's wording: briefs do not write `--work-item/--repo/--branch`; the wrapper adds them. Same result, not a conflict. |
+| Waiting on Maxine | CLAUDE.md: no handoff to a person, held + HELD decision. Consistent with the walkthrough (waits are timed). |
+| Build log (#87) | CLAUDE.md says `Agentic Workflow Monitoring Log.md` in two places and lists the three logs; HANDOFF.md line 89 agrees. **Inconsistency:** HANDOFF.md line 87 (Logging) still names `Phase_1_BUILD_LOG.md` as where each prompt is logged. Docs consistency only; no requirement is affected. Fix: change that line (editor's file, not mine). |
+| Intent / requirements / spec | Workflow tooling only; no row or spec section is touched. |
+
+**Gaps, not conflicts:** no commit on this branch cites `phase1#monitor-integration` (legacy row, as in run 8); plan-level stages 1-3 not logged; `cutover_check` not in the docs; HANDOFF.md line 87 as above.
+
+**New questions:** none.
+
+| Run | Date | Step checked | Conflicts | Outcome |
+|---|---|---|---|---|
+| 9 | 2026-12-15 | `phase1#monitor-integration` against walkthrough `3e62455` (log #89), commit `177e46b` + uncommitted | 0 | **COMPLIANT.** App untouched; empty-monitor copy passes (282 passed, 9 skipped); `compliance_check.py` ok (291 passed). One docs inconsistency noted (HANDOFF.md line 87). |
+
+## Run 10 (2026-12-15): `phase1#monitor-integration` after the log #90 fixes
+
+Branch `integrate-workflow-monitoring`, commit `177e46b` + uncommitted changes. Scope: `new_step_branch.py::create` restores a detached HEAD before deleting a half-made branch; new tests in `tests/unit/test_monitor_briefs.py` (owner table, real subprocess run) and `test_new_step_branch.py` (detached HEAD, third branch); HANDOFF.md logging line names `Agentic Workflow Monitoring Log.md`.
+
+**Conflicts: 0.** No intent hard constraint is broken.
+
+| Check | Result |
+|---|---|
+| App untouched | `git status` shows nothing under `src/` or `config/crate_config.toml`. |
+| Empty-monitor copy | Copy of the tree with an empty `monitor/`: 284 passed, 13 skipped (monitor-dependent tests). |
+| `compliance_check.py` | 297 passed; ruff ok; traceability 80/94; 0 hardcoded numbers; 3 crates pass; design time 6 ms. |
+| Pin | Staged gitlink `3e62455`; CLAUDE.md names the same pin. |
+| `phase1#` in commit messages | 0 on `origin/main..HEAD`. |
+| Step ids with a dash | CLAUDE.md uses `phase1#M-1` and says the monitor ignores `phase1#M1`. |
+| Waiting on Maxine | CLAUDE.md: no handoff to a person; held + HELD decision. Consistent. |
+| HANDOFF.md | Line 87 now names `Agentic Workflow Monitoring Log.md` (run 9 inconsistency fixed); line 89 agrees (next entry #91, next question Q-24). |
+| Intent / requirements / spec | Workflow tooling only; no row or spec section is touched. |
+
+**Gaps, not conflicts:** README.md line 92 lists only `Phase_1_BUILD_LOG.md` and `Planning_Build_LOG.md`, not the Agentic log (docs consistency; fix in README). No commit cites `phase1#monitor-integration` (legacy row); plan-level stages not logged; `cutover_check` not in the docs.
+
+**New questions:** none.
+
+| Run | Date | Step checked | Conflicts | Outcome |
+|---|---|---|---|---|
+| 10 | 2026-12-15 | `phase1#monitor-integration` after log #90 fixes, commit `177e46b` + uncommitted | 0 | **COMPLIANT.** App untouched; empty-monitor copy passes (284 passed, 13 skipped); `compliance_check.py` ok (297 passed). HANDOFF.md fixed; README.md log table still omits the Agentic log. |

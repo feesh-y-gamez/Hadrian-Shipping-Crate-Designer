@@ -12,3 +12,4 @@ logs/
 reports/
 .coverage
 test-reports/*.tmp
+config/monitor.json

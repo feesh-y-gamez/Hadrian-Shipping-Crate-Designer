@@ -17,3 +17,9 @@ You are the **requirements validator** for the Shipping Crate Designer. You run 
    - the new questions;
    - the report path;
    - and either **"COMPLIANT"** or **"CONFLICTS FOUND"**.
+
+**Report to the workflow monitor** (CLAUDE.md, "Workflow monitoring"; the brief names the item, e.g. `phase1#M-1`):
+- first: `python scripts/wf_event.py started <item> --role validate --agent requirements-validator --phase validating`;
+- last: `python scripts/wf_event.py ended <item> --role validate --agent requirements-validator --phase validating --outcome done` (`failed` when the stage fails);
+- and the verdict: `python scripts/wf_event.py decision <item> --role validate --agent requirements-validator --verdict <PASS or FAIL> --why "<one line>" --source agent`.
+A non-zero exit from these calls is reported in your hand-back but never stops your stage.

@@ -6,6 +6,24 @@
 
 ---
 
+## 00. Build and run locally on the PC, with the workflow monitor (Maxine, #92–#93)
+
+From #93 on, the work runs **in Claude Code on the Windows PC**, so the agents, the tests and the monitor all run there and the dashboard sees every stage. (#81–#92 ran in Claude's cloud workspace; their monitor events went to a test monitor there and are not on the PC.) In PowerShell, in the project folder (`X:\Development\python\Hadrian-Shipping-Crate-Designer`):
+
+```
+git fetch origin
+git switch integrate-workflow-monitoring          # or main, once its PR is merged
+git pull
+git submodule update --init monitor               # the private monitor; needs access to rockfish-devs
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pytest -q                 # expect 297 passed
+copy config\monitor.example.json config\monitor.json    # check "path" is this folder
+python monitor\bin\start --config config\monitor.json   # stop: python monitor\bin\stop
+```
+
+Open http://127.0.0.1:8765/ (the dashboard). Then start Claude Code in the project folder (`claude`) and say *"Read HANDOFF.md and continue."* The current build log is `Agentic Workflow Monitoring Log.md`; next entry and next question are in §4. Next work: the PR for `integrate-workflow-monitoring`, then **M1**, started with `python scripts\new_step_branch.py M1 config-model "Configuration and data model"` — the first work item measured for real.
+
 ## 0. Resume on the Windows PC in 5 minutes
 
 (The same steps, as Maxine saved them, are in [PC-handoff.txt](PC-handoff.txt).)
@@ -84,9 +102,9 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 - The agents never ask Maxine directly and never edit the logs.
 - If the named agents don't appear in the Agent tool, use `general-purpose` with `model: "sonnet"` and point it at the agent file and skill.
 
-**Logging (append only, never delete or rewrite):** one entry per prompt in [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) (prompt verbatim, steps matching the task list, files changed, response); questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
+**Logging (append only, never delete or rewrite):** one entry per prompt in the current build log, since #87 [Agentic Workflow Monitoring Log.md](Agentic%20Workflow%20Monitoring%20Log.md) (part 1: prompt verbatim, steps matching the task list, files changed, response; part 2: the chat word for word); [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) ends at #81; questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #82. Next question: Q-24.** (#80 re-logs the desktop-app chat messages first written as #64–#69 on `docs/sync-logs-64`, which is superseded.)
+**Next log entry: #94, in `Agentic Workflow Monitoring Log.md` (the current build log since #87; `Phase_1_BUILD_LOG.md` ends at #81). Next question: Q-24.**
 
 ## 5. What's next, in order
 

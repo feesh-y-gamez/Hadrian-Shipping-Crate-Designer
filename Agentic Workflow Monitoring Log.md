@@ -1,0 +1,510 @@
+# Agentic Workflow Monitoring Log
+
+The **build log of the agentic-dev-monitor integration** and the work after it (Maxine, entries #85 and #87). It takes the place of `Phase_1_BUILD_LOG.md` for this work: `Planning_Build_LOG.md` holds #1–#28 (closed), `Phase_1_BUILD_LOG.md` #29–#81, and this file #81 on. Numbering continues across the files and never restarts. **Append only** (Maxine's rule, log #19).
+
+- **Part 1, the entries:** the build-log format of CLAUDE.md, one entry per prompt: the prompt verbatim, the steps, the files changed, a short response.
+- **Part 2, the chat:** every exchange word for word, with Claude's final reply in full and what was run. It replaces `conversation_log/`, which the Claude desktop app doesn't write.
+
+# Part 1 — Entries
+
+> #81 is copied from `Phase_1_BUILD_LOG.md`, where it was pushed before this log existed. #82–#86 were first written to `Phase_1_BUILD_LOG.md` and moved here, unchanged, in #87.
+
+<a id="entry-81"></a>
+## #81 — Add the agentic-dev-monitor as a private submodule; branch for the integration · 2026-12-14 · ☐
+
+> Ok Claudette, the monitoring app is ready to integrate. you can find it here: https://github.com/rockfish-devs/agentic-dev-monitor.git
+>
+> add it as a submodule to this application. confirm tho since its private that anyone cloning the hadrian application ( since its public ) can't clone the monitor too.
+
+> its done. Create a branch for this work of our Shipping App Repo, call it "integrate workflow monitoring" you will find a document that describes the integration, docs/INTEGRATION.md
+
+**Steps**
+1. **Privacy check.** From a machine with no GitHub login: Hadrian answers (`git ls-remote` works, public); `agentic-dev-monitor` asks for a username and refuses (private). A Hadrian clone gets the app; `monitor/` stays empty, and `git submodule update` / `--recurse-submodules` fails for it with an auth error. Public metadata only: the monitor's URL in `.gitmodules` and the pinned commit id.
+2. **Access.** Maxine installed the Claude GitHub App on `rockfish-devs`; Claude can read the monitor repo.
+3. **Branch.** `integrate-workflow-monitoring` (git names can't hold spaces), from `fix/a14-waste-ratio` (PR #5), the newest work: it has the A14 fix, the Mac commits and logs up to #79.
+4. **Submodule.** `git submodule add https://github.com/rockfish-devs/agentic-dev-monitor.git monitor`, pinned at `033f940`. `pyproject.toml`: ruff excludes `monitor/` (pytest already collects only `tests/`). README: the submodule, its privacy, `git submodule update --init monitor`. Checked: 197 passed, ruff clean, all measurements pass.
+5. **Work item.** This branch's first own commit carries the trailer `Work-Item: dd591d3d2788d7800e44134cf953a364` (INTEGRATION.md §3), the id the monitor uses for this branch.
+6. **Read `monitor/docs/INTEGRATION.md`.** Integration plan proposed to Maxine (not built yet).
+
+**Files changed:** `.gitmodules`, `monitor` (submodule), `pyproject.toml`, `README.md`, `HANDOFF.md`, `Phase_1_BUILD_LOG.md`.
+
+**Response:** submodule added and privacy confirmed; proposed the integration plan and asked how to proceed.
+
+<a id="entry-82"></a>
+## #82 — Integrate the workflow monitor: wrapper, step-branch script, config, workflow rules; stages 3–5 · 2026-12-14 · ☐
+
+> it just runs locally
+
+> lets just start from here on, the old history isnt important, i want it working for the rest of phase 1 plan, when you have it integrated, we can start with M1. and see how it goes.
+
+**Steps**
+1. **Decisions.** The monitor runs locally on the PC (default ports, no token). No import of old history: reporting starts with this branch. No Claude Code hooks for now; the workflow instructions make each stage report. After this, M1.
+2. **Editor (stage 2).** `scripts/wf_event.py`: wrapper around `monitor/bin/log_workflow_event.py`; fills `--work-item/--repo hadrian/--branch` from git for the six work-item stages, sends the six plan-level stages without them; exits 2 on a wrong call, 0 with a note when `monitor/` is empty. `scripts/new_step_branch.py`: `feat/<step>-<name>` from `main`, empty first commit with the `Work-Item:` trailer, reports `created` + `chunk-start`. `config/monitor.example.json` (repo `hadrian`, validated by the monitor's own checker); `config/monitor.json` git-ignored. CLAUDE.md: new section "Workflow monitoring" (stage → role/agent/phase table). The three agent files: report started/ended/decision. README: "Workflow monitoring".
+3. **End-to-end check** against a real monitor server in the cloud workspace: the poller listed this branch as a work item from its trailer; the edit step, the handoff wait and a plan-level `pre-push-suite` landed in the right rows; a wrong role exited 2.
+4. **Test builder (stage 3):** 68 new tests (`tests/unit/test_wf_event.py`, `test_new_step_branch.py`), 265 total pass, coverage 99 % / 98 %. Report `test-reports/monitor-integration-tests.md`. READY FOR VALIDATION. Its wf_event calls reached the monitor.
+5. **Test validator (stage 4): GAPS FOUND, low severity.** Report `test-reports/monitor-integration-test-validation.md`. 13 mutations, 10 caught. Gaps: (1) which of `main` / `origin/main` wins when both exist is untested; (2) two `Work-Item:` trailers in one commit untested; (3) the logger's working folder is not asserted; (4) `create` leaves a branch without a trailer if the empty commit fails. Stopped for Maxine (CLAUDE.md).
+6. **Requirements validator (stage 5): COMPLIANT**, run 7 in `intent-requirements-spec-check-phase1.md`. App code untouched, network still blocked in tests; a copy with an empty `monitor/` installs, tests (264 passed, 1 skipped) and passes `compliance_check.py`. Gaps only: CLAUDE.md's table omits the plan stages 1–3; spec's file manifest doesn't list workflow scripts.
+
+**Files changed:** `scripts/wf_event.py`, `scripts/new_step_branch.py`, `config/monitor.example.json`, `.gitignore`, `CLAUDE.md`, `.claude/agents/*.md`, `README.md`, `tests/unit/test_wf_event.py`, `tests/unit/test_new_step_branch.py`, `test-reports/monitor-integration-*.md`, `intent-requirements-spec-check-phase1.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md`. Not committed yet.
+
+**Response:** stage 3 READY, stage 4 four small gaps, stage 5 COMPLIANT; asked Maxine whether to fix the gaps together with the F-42 change (#83).
+
+<a id="entry-83"></a>
+## #83 — Notes from the monitor's author (F-42, walkthrough, running stages) · 2026-12-14 · ☐
+
+> here is some instructions from the author of the dashboard app
+>
+> Good luck. Three things to know about the version you have (033f940 on GitHub):
+>
+> * The "add the monitor to your app" walkthrough isn't in it yet. It's in review now and I'll push it as soon as it lands. Until then, use docs/INTEGRATION.md, docs/ARCHITECTURE.md and the README.
+> * F-42 workaround: in that app's commit messages, write `<plan>#<step>` only in the chunk-start commit, so its work items stay under the right plan.
+> * Running stages: a stage shows only once it ends; the "in progress" rows come with C8.
+>
+> I'll tell you when the walkthrough is pushed. Send me anything that doesn't work and I'll turn it into a fix.
+
+**Steps**
+1. Walkthrough: none needed yet; INTEGRATION.md is the source. Noted in HANDOFF.md to update when it lands.
+2. F-42: to do — `new_step_branch.py` writes `phase1#<step>` in the chunk-start commit message; CLAUDE.md rule: no `phase1#…` in any other commit message. Checked: this branch's commits contain no `phase1#`. Waiting with stage 4's gaps for Maxine's go.
+3. Running stages: to note in CLAUDE.md (a running stage appears only when it ends, until the monitor's C8).
+
+**Files changed:** `Phase_1_BUILD_LOG.md`.
+
+**Response:** explained how each note applies; F-42 change queued.
+
+<a id="entry-84"></a>
+## #84 — Gap 1 accepted: one branch per work item · 2026-12-14 · ☐
+
+> we can assume there will be a branch for each work-item going foward Which `main` counts: if both `main` and `origin/main` exist, which one is used to find the branch's work-item id isn't tested.
+
+**Steps**
+1. Recorded Maxine's ruling on stage 4 gap 1: every work item has its own branch, started by `scripts/new_step_branch.py` with its `Work-Item:` trailer, so `wf_event.py` always finds that branch's own trailer first (newest first) whichever `main` it compares with. Accepted as is: no fix, no test.
+2. Gaps 2–4 and the F-42 change (#83) still wait for her go.
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (next log #85).
+
+**Response:** gap 1 accepted with the reason; asked for a go on gaps 2–4 + F-42.
+
+<a id="entry-85"></a>
+## #85 — Fix stage 4 gaps 2–4 and apply F-42; re-run stages 3–5 · 2026-12-14 · ☐
+
+> ya, do these require changes to the dashboard itself or our workflows ?
+
+> (btw are we logging this chat like we did in the past ? )
+
+**Steps**
+1. **Answered:** no change to the dashboard; all four are in Hadrian's workflow (`scripts/wf_event.py`, `scripts/new_step_branch.py`, tests, CLAUDE.md). F-42 is the monitor author's workaround for our commit messages.
+2. **Answered:** logging continues as before, one build-log entry per prompt (#80 on, this branch); `conversation_log/` is not written in this app (its hook runs only in Claude Code).
+3. **Editor fixes.** Gap 2: `work_item_id` returns the first of several trailers in one commit and warns on stderr. Gap 4: `create` removes the new branch and switches back when the first commit fails. F-42: the first commit's message is `Start <step>: <title> (phase1#<step>)`; CLAUDE.md: `phase1#…` in that commit only, a running stage shows only when it ends, one branch per work item. Gap 3 needs only a test. Existing 68 tests still pass; ruff clean.
+4. **Stage 3–5 re-run** (results to follow in this entry's next update).
+
+**Files changed:** `scripts/wf_event.py`, `scripts/new_step_branch.py`, `CLAUDE.md`, `Phase_1_BUILD_LOG.md`, `HANDOFF.md` (next log #86).
+5. **Logs.** Maxine asked for a chat log of this work: new `Agentic Workflow Monitoring Log.md` (her messages verbatim, Claude's replies in full, what was run), filled from #81 on; CLAUDE.md section "Agentic Workflow Monitoring Log" names the three logs (Planning #1–#28 closed, Phase 1 #29 on, the chat log beside it).
+6. **Stage 3 re-run: READY.** 269 passed; tests for gaps 2–4 and the F-42 message, each mutation-checked.
+7. **Stage 4 re-run: PASS** (gaps 2–4 and F-42 closed; 10 mutations, 9 caught). Two minor findings: (1) the failure test starts on `main`, so switching back to `base` instead of the previous branch goes unnoticed; (2) **defect**: if `create` starts from a detached HEAD and the first commit fails, it doesn't switch away, so `git branch -D` fails and a branch without a trailer is left. Low risk (stage 1 normally starts on a branch). Reported to Maxine.
+8. **Stage 5 re-run: COMPLIANT** (run 8). Empty-monitor copy 268 passed, 1 skipped. No commit on this branch cites `phase1#`; noted: this hand-made branch has no `phase1#…` commit, so in the plan view its events show as a separate row (new_step_branch.py branches won't).
+
+<a id="entry-86"></a>
+## #86 — Which logs are being kept · 2026-12-14 · ☐
+
+> whats this ? When they finish I'll add their results to both logs, then commit and push. and you didnt answer my question u are aware we were doing this logging correct ? Phase_1_BUILD_LOG.md. and we are doing the same thing for this monitor integration ?
+
+**Steps**
+1. Answered: "both logs" meant `Phase_1_BUILD_LOG.md` and the new `Agentic Workflow Monitoring Log.md`. The monitor integration is logged in `Phase_1_BUILD_LOG.md` the same way as all earlier work (#81–#86); the new file holds the word-for-word chat. Asked whether she wants the monitor work's entries in the new file instead.
+2. Still open: A or B for the detached-HEAD edge case (#85).
+
+**Files changed:** `Phase_1_BUILD_LOG.md`, `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next log #87).
+
+**Response:** yes, same logging in `Phase_1_BUILD_LOG.md` (#81–#86); explained the second file; asked which she wants.
+
+<a id="entry-87"></a>
+## #87 — Log the monitor work here, not in the Phase 1 build log · 2026-12-14 · ☐
+
+> thats my point, i do not want you to log to phase 1 right now, we should be logging to the agentic workflow monitoring log instead.
+
+**Steps**
+1. **Moved the entries.** #82–#86 were written to `Phase_1_BUILD_LOG.md` but never committed; they are moved here unchanged and `Phase_1_BUILD_LOG.md` is back to its pushed state, ending at #81. #81 was already pushed in `Phase_1_BUILD_LOG.md`, so it stays there and is copied here as the first entry of this log.
+2. **This file is now the build log for this work**: part 1 holds the entries in the build-log format (numbering continues from Phase 1: #81, #82, …), part 2 the chat word for word. CLAUDE.md updated ("Build log" and "Agentic Workflow Monitoring Log" sections). HANDOFF.md: next entry #88, in this file.
+3. Still open: A or B for the detached-HEAD edge case (#85).
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `Phase_1_BUILD_LOG.md` (restored to its pushed state), `CLAUDE.md`, `HANDOFF.md`.
+
+**Response:** moved #82–#86 here; this log is the build log for the monitor work from now on; asked again for A or B.
+
+<a id="entry-88"></a>
+## #88 — Explain options A and B · 2026-12-14 · ☐
+
+> explain Still open from before: A (fix the detached-HEAD case first) or B (accept it and push now)?
+
+**Steps**
+1. Explained the detached-HEAD edge case in `scripts/new_step_branch.py` (stage 4 re-run, finding 2) and what options A and B mean.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #89).
+
+**Response:** plain explanation of the edge case and of A vs B; recommended A.
+
+<a id="entry-89"></a>
+## #89 — Pull the monitor's walkthrough (3e62455); step ids with a dash; waiting on Maxine · 2026-12-14 · ☐
+
+> Ok you will have to update the dash a little :  here is a fix we did on the dashboard and the other app
+>
+> Will do. The fix will come with its own docs in the dashboard repo.
+>
+> * Doc: a "Waiting on a person" part in INTEGRATION.md's "Adding the monitor to your app", linked from the README. It covers the exact hand-off line agents log when they ask a person, what ends the wait, how it shows, and the config setting. A test runs its example.
+> * Not hard-coded to you: a config key, for example `humans: ["maxine"]`, lists who counts as a person. Your other app lists its own people.
+> * Push:
+>    * Already pushed: the walkthrough (3e62455).
+>    * C8 (in-progress rows, Hand-offs tab, plan-visibility and citation fixes): I push as soon as it lands.
+>    * C9 (this wait fix and the doc): I push when it lands after that. Your other app takes it then.
+>
+> ok should i tell other app to pull this ?
+> Yes, pull now. GitHub main 3e62455 has the "Adding the monitor to your app" walkthrough, which your other app should follow.
+>
+> * Now: the walkthrough covers the submodule, config, start, which agent logs each of the 12 stages, work item ids, plan citations and troubleshooting.
+> * Later: pull again after C8 (in-progress rows, Hand-offs tab, F-41, F-42) and C9 (waiting on a person, one agent name). I'll tell you each time I push.
+> * Until C9: don't add the "waiting on a person" hand-off to its briefs yet; today's dashboard would show it as an open wait.
+
+> the idea is to remove wait times from the agentic workflow measurments
+
+**Steps**
+1. **Pulled the monitor** to `3e62455` (the walkthrough "Adding the monitor to your app" in `monitor/docs/INTEGRATION.md`); submodule pin moved from `033f940`.
+2. **Compared with the walkthrough.** Found a real problem: the monitor reads `<plan>#<step>` citations only when the step has a dash (`STEP_ID`, e.g. `S-3`), so `phase1#M1` was ignored and M1's branch would not have been grouped under the plan. Fix: step ids `M-1`, `M-12`, `P-0`: `new_step_branch.py` `step_id()`, commit message `Start M1: <title> (phase1#M-1)`; CLAUDE.md, agent files and `wf_event.py` examples use `phase1#M-1`. Branch names stay `feat/m1-…`.
+3. **Waiting on Maxine** (her goal: wait times out of the workflow measurements, the author's C9): until C9, no `handoff` to Maxine; a stage that stops for her logs `ended --outcome held` + `decision --verdict HELD`, and her ruling is a `decision --source maxine --quote …`. Written into CLAUDE.md. Pin note: move the pin only when Maxine says so (C8, C9 to come).
+4. **Stage 3 re-run started:** update the commit-message test; tests for `step_id` and the monitor's own `REF` on our message; the walkthrough's step 6 test (every `wf_event.py` line in CLAUDE.md and the agent files run against a scratch server, stage rows read back, submodule at its pin). Stages 4–5 follow.
+5. Still open: A or B for the detached-HEAD case (#85, #88).
+
+**Files changed:** `monitor` (pin), `scripts/new_step_branch.py`, `scripts/wf_event.py`, `CLAUDE.md`, `.claude/agents/*.md`, `HANDOFF.md`, `Agentic Workflow Monitoring Log.md`.
+
+**Response:** pulled 3e62455; fixed the step-id citation problem; logged the waiting-on-Maxine rule; test builder running; A/B still open.
+
+6. **Stage 3: READY.** 291 passed; `step_id` tests, the monitor's `REF` on our commit message (`[("phase1", "M-1")]`), and the walkthrough's step 6 test `tests/unit/test_monitor_briefs.py` (9 brief commands run against a scratch server, stage rows read back, pin checked).
+7. **Stage 5: COMPLIANT** (run 9). Our integration checked against the walkthrough step by step; empty-`monitor/` copy 282 passed, 9 skipped. One doc inconsistency (HANDOFF.md still named `Phase_1_BUILD_LOG.md` as the log): fixed. Gaps only: `cutover_check` not mentioned; plan stages 1–3 have no logger line (we have no planning stage now).
+8. **Stage 4: GAPS FOUND.** (1) The briefs test takes each command's expected stage from its own `--role`, so a brief naming the wrong stage still passes (2 of 8 mutations missed). (2) It runs the commands in-process, so a wrong script path in a brief would go unnoticed. Optional: read back the decision verdict. Stopped for Maxine, together with A/B (#85).
+
+<a id="entry-90"></a>
+## #90 — Fix the two test gaps and the detached-HEAD case; is the dashboard running · 2026-12-14 · ☐
+
+> fix em, is the dashboard running yet ?
+
+**Steps**
+1. **Ruling logged** to the monitor: `decision --source maxine --quote "fix em"` (fix gaps 1–2 and A).
+2. **Dashboard:** only the test monitor in Claude's cloud workspace runs (the stages report to it; Maxine can't open it). On her PC it isn't running yet: after the PR, pull, copy `config/monitor.example.json` to `config/monitor.json`, `python monitor/bin/start --config config/monitor.json`.
+3. **Editor (A):** `new_step_branch.create` records the commit it started from; when the first commit fails on a detached HEAD it detaches at that commit again before deleting the new branch. Checked by hand: branch gone, HEAD detached at the same commit. Ruff clean.
+4. **Stage 3 re-run started:** owner table in the briefs test (gap 1), script path checked and one command run for real (gap 2), tests for the detached case and for returning to a third branch. Stages 4–5 follow, then commit, push and the PR link.
+
+**Files changed:** `scripts/new_step_branch.py`, `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #91).
+
+**Response:** fixing all three; the dashboard runs only in Claude's workspace for now, and the PC needs two commands after the PR.
+
+<a id="entry-91"></a>
+## #91 — Will the PC dashboard see work done in the cloud? · 2026-12-14 · ☐
+
+> when its running on my PC it will be monitoring our work here correct >? not in cloud ?
+
+**Steps**
+1. Checked the monitor: events go to the logger's endpoint (default 127.0.0.1:4318, the machine the agent runs on), and the poller reads only `refs/heads/` of the repo path in its config (`workitems.py`).
+2. Answered: no — work done in the cloud workspace reports to the cloud's own 127.0.0.1 (the test monitor here), not to the PC. The PC dashboard sees work run on the PC (Claude Code there), and branches only once they are local on the PC. Recommended: finish this branch here, merge, run M1 on the PC with the monitor running.
+3. Stage 5 run 10: COMPLIANT (empty-`monitor/` copy 284 passed, 13 skipped). Its one gap, README's log list, fixed (now names the Agentic Workflow Monitoring Log). Stage 4 still running.
+
+**Files changed:** `README.md`, `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #92).
+
+**Response:** the PC dashboard only sees work run on the PC; suggested running M1 there in Claude Code.
+
+<a id="entry-92"></a>
+## #92 — Switch to building and running locally · 2026-12-14 · ☐
+
+> i want to build and run locally can we switch to that ?
+
+**Steps**
+1. Checked the linked computer: this chat is linked to the Mac (`ganymede-local`), not the PC.
+2. Answered: yes; local = Claude Code on Maxine's machine, with the monitor running there. Asked which machine (Mac or PC). Plan: finish stage 4 here, commit and push the branch, write the local start-up steps into HANDOFF.md, then continue in Claude Code on that machine.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #93).
+
+**Response:** yes; asked Mac or PC; outlined the switch.
+
+<a id="entry-93"></a>
+## #93 — Build on the PC · 2026-12-14 · ☐
+
+> PC i am chatting to you in claude code on my PC right now
+
+**Steps**
+1. Explained: this session runs in Claude's cloud workspace (Linux shell, test monitor there), linked only to the Mac; nothing ran on the PC. A Claude Code session that runs on the PC is started there (`claude` in PowerShell in the project folder).
+2. **HANDOFF.md §00 "Build and run locally on the PC"**: fetch and switch to `integrate-workflow-monitoring`, `git submodule update --init monitor`, venv, pytest (297), `config\monitor.json`, `python monitor\bin\start`, the dashboard, `claude` + "Read HANDOFF.md and continue"; next: the PR, then M1 with `new_step_branch.py`.
+3. Waiting for stage 4; then commit, push, PR link.
+
+**Files changed:** `HANDOFF.md`, `Agentic Workflow Monitoring Log.md` (next entry #94).
+
+**Response:** this chat runs in the cloud; start `claude` on the PC; PC steps in HANDOFF.md §00; push after stage 4.
+
+4. **Stage 4: PASS** (gaps 1–2 and the detached-HEAD defect closed; 10 of 10 mutations caught; the copy in the subprocess test judged not a gap).
+5. **Pre-push suite** (`compliance_check.py`): 297 passed, ruff clean, all measurements pass; reported as `pre-push-suite`.
+6. **Committed and pushed** `integrate-workflow-monitoring`: the wrapper, the step-branch script, the monitor config, CLAUDE.md, the agent files, README, HANDOFF.md, the tests and reports, the compliance runs 7–10, the pin at `3e62455`, and this log. The commit message names no `phase1#` step (F-42). The PR is for Maxine to open (no GitHub login for `gh` here).
+
+# Part 2 — The chat, word for word
+
+---
+
+## 2026-12-14 · Entry #81 — the monitor as a private submodule
+
+**Maxine:**
+> Ok Claudette, the monitoring app is ready to integrate. you can find it here: https://github.com/rockfish-devs/agentic-dev-monitor.git
+>
+> add it as a submodule to this application. confirm tho since its private that anyone cloning the hadrian application ( since its public ) can't clone the monitor too.
+
+**What was run:** tried to attach `rockfish-devs/agentic-dev-monitor` (refused: no access); `git ls-remote` without a login from the Mac shell: the monitor asked for a username (private), Hadrian answered (public); listed the repos Claude can see (none matched).
+
+**Claude:**
+I can't add it yet, because I don't have access to the monitor repo. The Claude GitHub App you installed covers `feesh-y-gamez/Hadrian-Shipping-Crate-Designer`, but `rockfish-devs/agentic-dev-monitor` belongs to a different owner, `rockfish-devs`. Adding a submodule means cloning it once to pin a commit, so I'm blocked until the app is also installed there.
+
+To unblock: install the Claude GitHub App on the `rockfish-devs` account and give it access to `agentic-dev-monitor` (https://github.com/apps/claude/installations/select_target). Read access is enough for the submodule.
+
+Your privacy question: confirmed, people cloning Hadrian can't get the monitor. I tested from a machine with no GitHub login: `Hadrian-Shipping-Crate-Designer` answered straight away, so it's public; `agentic-dev-monitor` asked for a username and refused, so it's private. Once it's a submodule, anyone cloning Hadrian gets the full app normally, and the `monitor` folder stays empty. If they use `git clone --recurse-submodules` or `git submodule update`, the monitor step fails with an authentication error, while the rest of Hadrian is still fine. Only people with access to `rockfish-devs/agentic-dev-monitor` can fill it in. They will be able to see two things in Hadrian's public files: the monitor's URL and repo name, in `.gitmodules`, and the commit ID it's pinned to. That's metadata only, with no code. If even the name shouldn't be public, tell me before I add it.
+
+Plan once I have access: new branch `feat/monitor-submodule`; `git submodule add https://github.com/rockfish-devs/agentic-dev-monitor.git monitor`, pinned to its current `main`; a line in README and HANDOFF.md on how people with access fill it in (`git submodule update --init`); commit, push the branch, and give you the PR link. Tell me when the app is installed on `rockfish-devs`.
+
+---
+
+## 2026-12-14 · Entry #81 — the integration branch
+
+**Maxine:**
+> its done. Create a branch for this work of our Shipping App Repo, call it "integrate workflow monitoring" you will find a document that describes the integration, docs/INTEGRATION.md
+
+**What was run:** attached and cloned the monitor (`033f940`); read `docs/INTEGRATION.md`; found the PC's branch `fix/a14-waste-ratio` (PR #5) had logs up to #79 and had used #64 onward, clashing with `docs/sync-logs-64`; created `integrate-workflow-monitoring` from it; `git submodule add … monitor`; ruff exclude for `monitor/`; 197 passed, ruff clean, all measurements pass; re-logged the desktop-app messages as #80, this task as #81; README note; commit `177e46b` with trailer `Work-Item: dd591d3d2788d7800e44134cf953a364`; pushed the branch; read the logger's `--help`.
+
+**Claude:**
+The submodule is in. I've created `integrate-workflow-monitoring` (git branch names can't contain spaces, hence the dashes) and pushed it to GitHub.
+- Base: the PC's `fix/a14-waste-ratio` branch (PR #5), which is the newest work: it has the A14 fix and the log up to #79.
+- Submodule: `monitor/` points to the private repo, pinned at `033f940`. 197 tests pass, ruff is clean, and every measurement passes.
+- Privacy, confirmed: a public clone of Hadrian works and just leaves `monitor/` empty. Only people with access can fill it, with `git submodule update --init monitor`. The README says so.
+- Work item: the branch's first commit carries `Work-Item: dd591d3d…` (the monitor's id for this branch).
+- Log: your desktop-chat messages are now re-logged as #80, and this task is #81. The PC had already used #64–#79, so my earlier `docs/sync-logs-64` branch is superseded. You can close it without merging.
+
+Proposed integration, based on INTEGRATION.md — how our six stages map onto the monitor's twelve: 1 pick step/branch → `chunk-start` (main session; mints the `Work-Item:` id); 2 editor → `edit`; 3 test builder → `test`; 4 test validator → `validate` (PASS/FAIL decision); 5 requirements validator → `validate` (COMPLIANT/CONFLICTS decision); plan step ☑ → `completed-mark`; compliance check before push → `pre-push-suite`; 6 push, then PR merge → `push`, then `land`; HANDOFF and log updates → `docs-scrub`. The plan is `phase1`, each step `phase1#M1` etc., with `handoff` events between stages and a `decision` with source `maxine` when you rule.
+
+What I'd build: (1) `scripts/wf_event.py`, a thin wrapper around `monitor/bin/log_workflow_event.py` that fills in repo, branch and work-item id from git, and does nothing or saves events when the monitor is empty or down; (2) `scripts/new_step_branch.py` for `feat/<step>-<name>` with the trailer; (3) workflow instructions in CLAUDE.md and the agent and skill files; (4) a monitor `config.json` example adding Hadrian to its `repos`; (5) tests, through stages 3–5, then a PR.
+
+Before I build it: (1) where will the monitor server run — your Windows PC, locally, default ports, or somewhere needing a token? (2) Import the old history (build log #29–#81), or start from this branch onward? (3) Automatic Claude Code hooks, or instructions only?
+
+---
+
+## 2026-12-14 · Entry #82 — it runs locally
+
+**Maxine:**
+> it just runs locally
+
+**What was run:** read the logger and config sources; wrote `scripts/wf_event.py`, `scripts/new_step_branch.py`, `config/monitor.example.json` (validated by the monitor's own `--check`); CLAUDE.md "Workflow monitoring"; the three agent files; started a real monitor server in the cloud workspace for an end-to-end check.
+
+**Maxine (during the turn):**
+> lets just start from here on, the old history isnt important, i want it working for the rest of phase 1 plan, when you have it integrated, we can start with M1. and see how it goes.
+
+**What was run (continued):** sent `started`/`ended` edit, a handoff and a plan-level `pre-push-suite` through `wf_event.py`; the poller listed `hadrian integrate-workflow-monitoring` as a work item from its trailer, and the tree showed `Edit · editor`, the wait for the test builder and the plan rows; a wrong role exited 2; README "Workflow monitoring"; ruff fixes; stage 3 test builder started.
+
+**Claude:**
+The wrapper, the branch script, the monitor config and the workflow instructions are written. In the end-to-end check, the branch and its steps showed up correctly on a live monitor. The test builder is now writing tests for the two new scripts, and it reports its own start and end to the monitor as it goes. After that come the test validator and the requirements check, then I'll commit and push for your PR, and we can start M1.
+
+---
+
+## 2026-12-14 · Entry #83 — notes from the monitor's author
+
+**Maxine:**
+> here is some instructions from the author of the dashboard app
+>
+> Good luck. Three things to know about the version you have (033f940 on GitHub):
+>
+> * The "add the monitor to your app" walkthrough isn't in it yet. It's in review now and I'll push it as soon as it lands. Until then, use docs/INTEGRATION.md, docs/ARCHITECTURE.md and the README.
+> * F-42 workaround: in that app's commit messages, write `<plan>#<step>` only in the chunk-start commit, so its work items stay under the right plan.
+> * Running stages: a stage shows only once it ends; the "in progress" rows come with C8.
+>
+> I'll tell you when the walkthrough is pushed. Send me anything that doesn't work and I'll turn it into a fix.
+
+**What was run:** stage 3 had finished (68 tests, 265 total, READY); stages 4 and 5 were running.
+
+**Claude:**
+Thanks, that's useful. Here's how each note affects us: (1) Walkthrough not out yet — I'm already working from `docs/INTEGRATION.md`, so nothing changes; I'll note in HANDOFF.md that the walkthrough is on its way. (2) F-42 workaround — this needs a small change: the commit that starts a step's branch should carry `phase1#<step>` in its message, and no other commit should; `new_step_branch.py` will write "Start M1: … (phase1#M1)", and CLAUDE.md will say never to write `phase1#…` in any other commit message; our current branch's commits don't contain `phase1#` anywhere, so they're safe. (3) Running stages only show once they end, so a stage under way won't appear until it finishes; I'll note that in CLAUDE.md. The two checks are still running on the current files, so I'll make change 2 once they finish, then re-run the test builder and the checks on that change before committing.
+
+**What was run (after the reply):** stage 5 COMPLIANT (run 7; empty-monitor copy 264 passed, 1 skipped); stage 4 GAPS FOUND, low severity (13 mutations, 10 caught); logged #82–#83.
+
+**Claude:**
+All three checks have finished. The monitor integration is ready apart from four small gaps the test validator found, and the project rules say I ask you before fixing them. Nothing is committed yet. Test builder: ready, 68 new tests, 265 in total. Test validator: 4 small gaps. Requirements check: compliant; the app code is untouched, and a clone with an empty `monitor/` still installs, tests and runs. Each agent also sent its own start, end and verdict to the test monitor.
+
+The 4 gaps: (1) which of `main` / `origin/main` is used to find the work-item id isn't tested; (2) a commit with two `Work-Item:` lines isn't tested; (3) the logger's working folder isn't checked; (4) if the branch's first commit fails, `new_step_branch.py` leaves a branch with no id behind. My suggestion: fix all four and make the F-42 change in the same pass, re-run the three checks, then commit and push for your PR, and start M1. Shall I go ahead?
+
+---
+
+## 2026-12-14 · Entry #84 — gap 1 accepted
+
+**Maxine:**
+> we can assume there will be a branch for each work-item going foward Which `main` counts: if both `main` and `origin/main` exist, which one is used to find the branch's work-item id isn't tested.
+
+**Claude:**
+Agreed: I'll accept gap 1 as it is, with no fix and no test. The work-item id is read from the branch's own commits, starting with the newest. Every work item gets its own branch from `new_step_branch.py`, with the id in its first commit, so the branch's own id is always found first, whether that's compared against `main` or `origin/main`. The only way to get a wrong id would be a branch with no id of its own, and your rule means that won't happen. That leaves gap 2 (two ids in one commit), gap 3 (the logger's working folder), gap 4 (clean up a half-made branch) and the F-42 change. Shall I do those, re-run the three checks, then commit and push for your PR?
+
+---
+
+## 2026-12-14 · Entry #85 — fix gaps 2–4 and F-42
+
+**Maxine:**
+> ya, do these require changes to the dashboard itself or our workflows ?
+
+**Claude (first reply):**
+None of them touch the dashboard. All four are on our side, in Hadrian's own workflow scripts and rules: `scripts/wf_event.py`, `scripts/new_step_branch.py`, their tests and CLAUDE.md. The monitor app stays exactly as its author pushed it. F-42 is the author's own workaround: it only changes what we write in our commit messages, until a later monitor version fixes it.
+
+**What was run:** `work_item_id` returns the first of several trailers and warns; `create` writes `Start <step>: <title> (phase1#<step>)` and removes the branch if its first commit fails; CLAUDE.md: F-42 rule, running stages, one branch per work item; 68 tests still pass, ruff clean.
+
+**Maxine (during the turn):**
+> (btw are we logging this chat like we did in the past ? )
+
+**Claude:**
+Yes, the same way as before. Each of your messages gets an entry in `Phase_1_BUILD_LOG.md`: your words verbatim, the steps, the files changed and a short summary of my reply. This branch has #80–#84 so far, and this request will be #85. As before, the word-for-word `conversation_log/` isn't written here, because its hook only runs in Claude Code.
+
+**What was run (continued):** editor `ended` + handoff to the test builder; stage 3 re-run: 269 passed, gaps 2–4 and the F-42 message tested, each mutation-checked; stages 4 and 5 re-run started.
+
+**Maxine (during the turn):**
+> we should be doing logging of all our chats, like before you can call this "Agentic Workflow Monitoring Log.md"
+
+**Claude:**
+Understood. I'll start `Agentic Workflow Monitoring Log.md` as the chat log for this monitoring work. For each exchange it will hold your message word for word, my reply in full, and what was run. That replaces the automatic `conversation_log/`, which can't run here. I'll fill it from the start of the monitoring task and keep adding to it every turn, while the two checks run.
+
+**Maxine (during the turn):**
+> u are aware of the old ones correct ? ( phase 1 and planning ? )
+
+**Claude:**
+Yes, I know both of them: `Planning_Build_LOG.md` holds #1–#28, the closed planning history, and nothing gets added to it; `Phase_1_BUILD_LOG.md` holds #29 onward, the current build log, and I'm still adding an entry to it for every message (#80–#85 so far on this branch). A third record, `conversation_log/`, is the word-for-word chat that Claude Code writes automatically, and it doesn't run here. The new `Agentic Workflow Monitoring Log.md` takes that place for this work: the full chat, beside the build log, not instead of it. I'll write that into CLAUDE.md so every session knows.
+
+**What was run:** CLAUDE.md: new section "Agentic Workflow Monitoring Log", naming the three logs and how they fit together.
+
+**What was run (continued):** stage 5 re-run COMPLIANT (run 8; empty-monitor copy 268 passed, 1 skipped; no `phase1#` in this branch's commits); stage 4 re-run PASS (9 of 10 mutations caught) with two minor findings, one a real defect with a detached HEAD; both logs updated.
+
+**Claude:**
+The re-runs passed. All three checks are green apart from one small edge case, which needs your call. Test builder: ready, 269 tests passing. Test validator: PASS; gaps 2, 3, 4 and the F-42 change are closed, and 9 of 10 deliberate breaks were caught. Requirements check: compliant; the app is untouched, and a clone with an empty `monitor/` still works. Each agent reported to the test monitor again.
+
+The edge case is a real but unlikely bug. If you start a step's branch from a detached HEAD (not from a branch), and the branch's first commit then fails, `new_step_branch.py` can't clean up and leaves a branch with no work-item id. Normally stage 1 starts from a branch, so it's unlikely. The fix is two lines (move to `main` before deleting the half-made branch), plus a test that starts from a third branch, which the validator also asked for. One note from the requirements check: this branch was made by hand, before the script existed, so on the dashboard's plan view its events show as their own row; its own tree is complete, and M1's branch won't have this.
+
+Options: (A) fix it now, re-run the checks (about 10 minutes), then commit, push, PR; (B) accept it as is, note it in HANDOFF.md, and commit, push and give you the PR link right away. Then we start M1. Which do you want, A or B?
+
+---
+
+## 2026-12-14 · Entry #86 — which logs are being kept
+
+**Maxine:**
+> whats this ? When they finish I'll add their results to both logs, then commit and push. and you didnt answer my question u are aware we were doing this logging correct ? Phase_1_BUILD_LOG.md. and we are doing the same thing for this monitor integration ?
+
+**What was run:** build log entry #86; HANDOFF next log #87.
+
+**Claude:**
+Yes. I know about `Phase_1_BUILD_LOG.md`, and the monitor integration is being logged there exactly as before: every message you've sent since the monitor task started has its own entry, #81 to #86 (this one), with your words verbatim, the steps, the files and a summary of my reply. "Both logs" was my unclear wording. I meant `Phase_1_BUILD_LOG.md`, the same build log as always, and `Agentic Workflow Monitoring Log.md`, the new file from your last request, where I've put the full chat for the monitor work. The question is whether you wanted that new file in addition to `Phase_1_BUILD_LOG.md` (what I've done), or as the build log for the monitor work instead, with entries #81–#86 moved there. And still open: A (fix the detached-HEAD case first) or B (accept it and push now)?
+
+---
+
+## 2026-12-14 · Entry #87 — log the monitor work here
+
+**Maxine:**
+> thats my point, i do not want you to log to phase 1 right now, we should be logging to the agentic workflow monitoring log instead.
+
+**What was run:** moved #82–#86 here from `Phase_1_BUILD_LOG.md` (never committed); restored `Phase_1_BUILD_LOG.md` to its pushed state (ends at #81); rebuilt this file as part 1 entries and part 2 chat; CLAUDE.md and HANDOFF.md updated.
+
+**Claude:**
+Understood: for this work, the build-log entries go in `Agentic Workflow Monitoring Log.md`, not in `Phase_1_BUILD_LOG.md`. `Phase_1_BUILD_LOG.md` is back to how it was on GitHub: it ends at #81, which was already pushed, so it stays. Entries #82–#86, never committed, are now in the new log, along with this message as #87. The new log has two parts: part 1 is the build log for this work, in the same format as before, and part 2 is the full chat word for word. CLAUDE.md and HANDOFF.md now point there, and the next entry is #88. Still open from before: A (fix the detached-HEAD case first) or B (accept it and push now)?
+
+---
+
+## 2026-12-14 · Entry #88 — explain A and B
+
+**Maxine:**
+> explain Still open from before: A (fix the detached-HEAD case first) or B (accept it and push now)?
+
+**Claude:**
+It's about one rare situation in the new script that starts each step's branch, `new_step_branch.py`.
+
+What the script does: it creates the step's branch (for example `feat/m1-config-model`) and immediately makes a first commit on it holding the work-item id (`Work-Item: …`). The monitor needs that id to know which work item the branch is.
+
+What can go wrong: if that first commit fails (for example, git doesn't know your name and email on a new machine), the script is meant to clean up: go back to where you were and delete the half-made branch, so you never have a branch without an id. That works when you start from a normal branch, like `main`. The test validator found that it doesn't work if you start from a "detached HEAD": git checked out at one commit rather than on a branch, which happens after `git checkout <commit>` or `git checkout factory-build-phase`. In that case the script doesn't move away from the new branch, git won't delete a branch you're standing on, and the half-made branch is left behind. If you then ran the script again, it would stop with "branch already exists" until you deleted it by hand.
+
+How likely: low. You'd have to be on a detached HEAD and have the commit fail. Normally you start a step from `main`.
+
+The options: A, fix it now: the script moves to `main` before deleting the half-made branch, plus a test for that case and one that starts from a third branch; then the test builder, test validator and requirements check run again (about 10 minutes); then I commit, push and give you the PR link. B, accept it: no code change; I note it in HANDOFF.md as a known limitation, then commit, push and give you the PR link right away; it can be fixed later.
+
+My recommendation is A. It's small, and it means M1's branch, the first one the script will create for real, starts from fully checked tooling.
+
+---
+
+## 2026-12-14 · Entry #89 — the walkthrough, step ids, waiting on Maxine
+
+**Maxine:**
+> Ok you will have to update the dash a little :  here is a fix we did on the dashboard and the other app
+>
+> Will do. The fix will come with its own docs in the dashboard repo.
+>
+> * Doc: a "Waiting on a person" part in INTEGRATION.md's "Adding the monitor to your app", linked from the README. It covers the exact hand-off line agents log when they ask a person, what ends the wait, how it shows, and the config setting. A test runs its example.
+> * Not hard-coded to you: a config key, for example `humans: ["maxine"]`, lists who counts as a person. Your other app lists its own people.
+> * Push:
+>    * Already pushed: the walkthrough (3e62455).
+>    * C8 (in-progress rows, Hand-offs tab, plan-visibility and citation fixes): I push as soon as it lands.
+>    * C9 (this wait fix and the doc): I push when it lands after that. Your other app takes it then.
+>
+> ok should i tell other app to pull this ?
+> Yes, pull now. GitHub main 3e62455 has the "Adding the monitor to your app" walkthrough, which your other app should follow.
+>
+> * Now: the walkthrough covers the submodule, config, start, which agent logs each of the 12 stages, work item ids, plan citations and troubleshooting.
+> * Later: pull again after C8 (in-progress rows, Hand-offs tab, F-41, F-42) and C9 (waiting on a person, one agent name). I'll tell you each time I push.
+> * Until C9: don't add the "waiting on a person" hand-off to its briefs yet; today's dashboard would show it as an open wait.
+
+> the idea is to remove wait times from the agentic workflow measurments
+
+**What was run:** submodule to `3e62455`; read the walkthrough; checked the monitor's citation regex (`REF.findall`): `phase1#M1` gives nothing, `phase1#M-1` gives `('phase1', 'M-1')`; `step_id()` in `new_step_branch.py`; CLAUDE.md (step ids, pin, waiting on Maxine), agent files, `wf_event.py` examples; ruff clean (one test fails on the old message, as expected); restarted the test monitor on the new pin and flushed one spooled event; stage 3 started.
+
+**Claude:**
+I've moved the monitor to the walkthrough version (`3e62455`) and checked our integration against it. Most of it already matched: the submodule, the config, the twelve stages, the `Work-Item:` trailer and the logging lines. But it showed one real problem, now fixed. The monitor only recognises step citations with a dash (like `S-3` or `M-1`), so `phase1#M1` was being ignored, and M1's branch would have shown up outside the plan. Steps are now cited as `phase1#M-1`, `phase1#M-12`, `phase1#P-0`; branch names stay `feat/m1-…`. On wait times: that's what the author's C9 fixes. Until it lands, no hand-off to you gets logged; when a stage stops for you, it logs "held" and a HELD decision, and your answer is logged as your decision. That keeps waiting on you out of the measured times. It's in CLAUDE.md now. The test builder is updating the tests, including the walkthrough's own recommended check: every logging command in our instructions is run against a scratch monitor and must land in its stage row. Then the test validator and the requirements check run. Still open: A or B for the detached-HEAD case. If you say A, I'll include that fix in this same round.
+
+**What was run (continued):** stage 3 READY (291 passed); stage 5 COMPLIANT (run 9); HANDOFF.md logging line fixed; stage 4 GAPS FOUND (2 gaps).
+
+**Claude:**
+Both checks are done. Test builder: ready, 291 tests passing, including the walkthrough's recommended check. Requirements check: compliant; it went through the walkthrough step by step and found everything in place. Test validator: 2 more test gaps, both in the new walkthrough check. (1) The check confirms each logging command lands in the stage row the command names, but it doesn't check the command names the *right* stage. If the test-builder instructions said `--role validate` instead of `--role test`, the check would still pass. The fix is a fixed table in the test: test-builder logs `test`, the two validators log `validate`, the example logs `edit`. (2) It runs each command inside Python rather than exactly as written, so a typo in the script path in an instruction file wouldn't be caught. The fix is to check the path and run one command for real. Both are test-only changes, no code. Two decisions for you: the two gaps — fix (recommended) or accept; and the detached-HEAD case — A, fix, or B, accept. My suggestion: fix all three in one round. That's one more pass of the three checks, about 10 minutes, then I commit, push and give you the PR link, and we start M1.
+
+---
+
+## 2026-12-14 · Entry #90 — fix them; is the dashboard running
+
+**Maxine:**
+> fix em, is the dashboard running yet ?
+
+**What was run:** Maxine's ruling sent to the monitor as a decision; detached-HEAD fix in `new_step_branch.create`, checked by hand in a temp repo; stage 3 re-run started.
+
+**Claude:**
+I'll fix all three. On the dashboard: the only one running is my test monitor here in the cloud workspace, which the checks report to. You can't open it, because it's inside my workspace. On your PC it isn't running yet. Once this branch is on GitHub and you've pulled it, it's two commands; I'll give them with the PR link. The detached-HEAD fix is in and works: starting from a detached HEAD, a failed first commit now leaves no half-made branch, and git ends up back where it was. The test builder is now adding the owner table, the real-run check and tests for this case; after it, the test validator and the requirements check, then commit, push and the PR link.
+
+---
+
+## 2026-12-14 · Entry #91 — PC dashboard vs cloud work
+
+**Maxine:**
+> when its running on my PC it will be monitoring our work here correct >? not in cloud ?
+
+**What was run:** read how the monitor gets its data (`workitems.py` reads `refs/heads/` only; events go to 127.0.0.1:4318 by default); stage 5 run 10 COMPLIANT; README log list fixed.
+
+**Claude:**
+No, not as it's set up now. The monitor on your PC only hears from things running on your PC. Two parts feed it. (1) The events (each agent's start, end, hand-offs, verdicts) are sent to 127.0.0.1, which means "this machine". When I run here in the cloud, 127.0.0.1 is my cloud workspace, so everything goes to the test monitor here and never reaches your PC. That's why my checks report to a test monitor here. (2) The branch tracking reads the git repo on your PC, and only its local branches. A branch I push from the cloud appears on your dashboard only once it's a local branch on your PC (`git switch <branch>` after a pull), and even then with no stage times, because those come from the events. So to have your PC dashboard monitor our work, the work has to run on your PC: in Claude Code on the PC, the agents and `wf_event.py` run there, and everything lands on your dashboard. That's what this integration was built for (the PC entries in CLAUDE.md and README). Reaching your PC from the cloud would mean exposing the monitor beyond your machine with a token and a tunnel, which I wouldn't recommend for a local tool, and my workspace's network rules would likely block it anyway. My suggestion: finish this branch here (it's nearly done), you merge the PR, and we run M1 on your PC in Claude Code with the monitor running, so M1 is the first work item measured for real.
+
+---
+
+## 2026-12-14 · Entry #92 — build and run locally
+
+**Maxine:**
+> i want to build and run locally can we switch to that ?
+
+**What was run:** read the linked device's info: macOS, `ganymede-local`.
+
+**Claude:**
+Yes. Building and running locally means doing the work in Claude Code on your computer instead of here, so the agents, the tests and the monitor all run on your machine and your dashboard sees everything. One thing to settle first: this chat is linked to your Mac (ganymede), not the PC, and the steps differ a little between them. Which machine do you want to build on, the Mac or the Windows PC? Either way, the switch goes like this. I finish here: the test validator is the last check still running; then I commit and push `integrate-workflow-monitoring` and give you the PR link. Then on your machine: get the branch with its private monitor (`git fetch`, `git switch integrate-workflow-monitoring`, `git submodule update --init monitor`); set up Python; start the monitor (copy `config/monitor.example.json` to `config/monitor.json`, set "path" to the project folder, `python monitor/bin/start --config config/monitor.json`, open http://127.0.0.1:8765/); then open Claude Code in the project folder and say "Read HANDOFF.md and continue". It picks up the PR, then M1, with every stage on your dashboard. I'll put the exact commands for your machine in HANDOFF.md before I push.
+
+---
+
+## 2026-12-14 · Entry #93 — build on the PC
+
+**Maxine:**
+> PC i am chatting to you in claude code on my PC right now
+
+**What was run:** HANDOFF.md new section §00 with the PC steps.
+
+**Claude:**
+Got it, the PC. One thing that explains the confusion: you're typing on your PC, but this session doesn't run on it. I run in Anthropic's cloud workspace: my files, my shell (Linux) and the test monitor are all there, and the only computer this chat is linked to is your Mac (ganymede). Nothing I've run has touched your PC. That's why your PC's dashboard wouldn't see any of this work. To build and run on the PC, you need a Claude Code session that runs on the PC itself: open PowerShell in the project folder and type `claude`. A session started from the cloud or remote option runs in the cloud, like this one. I've written the PC steps into HANDOFF.md, in a new section at the top: get the branch and the private monitor, set up Python, check 297 tests pass, copy and start the monitor config, open http://127.0.0.1:8765/, then start `claude` there and say "Read HANDOFF.md and continue". It continues with the PR and then M1, the first work item measured for real on your dashboard. What's left for me here: the test validator is still running. When it finishes, I commit and push the branch and give you the PR link, and you can switch.

@@ -17,3 +17,8 @@ You are the **test builder** for the Shipping Crate Designer. You run in Sonnet;
    - the "not covered" items;
    - bugs found and fixed;
    - and either **"READY FOR VALIDATION"** or **"STAGE FAILED: <reason>"**.
+
+**Report to the workflow monitor** (CLAUDE.md, "Workflow monitoring"; the brief names the item, e.g. `phase1#M-1`):
+- first: `python scripts/wf_event.py started <item> --role test --agent test-builder --phase test_writing`;
+- last: `python scripts/wf_event.py ended <item> --role test --agent test-builder --phase test_writing --outcome done` (`failed` when the stage fails).
+A non-zero exit from these calls is reported in your hand-back but never stops your stage.

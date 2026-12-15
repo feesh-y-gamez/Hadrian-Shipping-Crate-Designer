@@ -15,3 +15,9 @@ You are the **test validator** for the Shipping Crate Designer. You run in Sonne
    - the mutation-check results;
    - coverage;
    - the report path.
+
+**Report to the workflow monitor** (CLAUDE.md, "Workflow monitoring"; the brief names the item, e.g. `phase1#M-1`):
+- first: `python scripts/wf_event.py started <item> --role validate --agent test-validator --phase reviewing`;
+- last: `python scripts/wf_event.py ended <item> --role validate --agent test-validator --phase reviewing --outcome done` (`failed` when the stage fails);
+- and the verdict: `python scripts/wf_event.py decision <item> --role validate --agent test-validator --verdict <PASS or FAIL> --why "<one line>" --source agent`.
+A non-zero exit from these calls is reported in your hand-back but never stops your stage.

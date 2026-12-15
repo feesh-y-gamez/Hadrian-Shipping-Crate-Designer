@@ -75,8 +75,13 @@
       <td>{{ x.unit_inside }}</td><td>{{ x.unit_outer }}<br><span class="small">double-wall corrugated</span></td></tr>
 </table>
 
-<h3>Foam (estimate)</h3>
-<p>{{ settings.packaging.foam_type }}: about {{ "%.3f"|format(c.foam_volume_m3) }} m³ in about {{ c.foam_blocks_est }} blocks. Leave at least {{ settings.packaging.foam_min_wall_mm|int }} mm of foam between every box and the walls and lid. <span class="small">The labelled foam cut list comes in M5.</span></p>
+<h3>Foam cut list</h3>
+<p>{{ settings.packaging.foam_type }}: {{ c.foam_blocks|length }} blocks, {{ "%.3f"|format(c.foam_volume_m3) }} m³ in total. Sizes are cut sizes: rounded up to {{ settings.packaging.foam_cut_increment_mm|int }} mm plus {{ settings.packaging.foam_oversize_mm|int }} mm for a snug fit. Position = min corner inside the crate (x along the length, y across, z up, mm).</p>
+<table>
+  <tr><th>Label</th><th class="n">L</th><th class="n">W</th><th class="n">H</th><th class="n">x</th><th class="n">y</th><th class="n">z</th></tr>
+  {% for f in c.foam_blocks %}<tr><td>{{ f.label }}</td><td class="n">{{ f.l|int }}</td><td class="n">{{ f.w|int }}</td><td class="n">{{ f.h|int }}</td>
+    <td class="n">{{ f.box.x0|int }}</td><td class="n">{{ f.box.y0|int }}</td><td class="n">{{ f.box.z0|int }}</td></tr>{% endfor %}
+</table>
 
 <h3>Cut list</h3>
 <table>
@@ -105,7 +110,7 @@
   <li>Fasten the floor bearers B1 across the deck, one pair under each row of boxes.</li>
   <li>Put {{ settings.packaging.foam_min_wall_mm|int }} mm of foam along the inside edges, then set the boxes on the bearers as the plan view shows.</li>
   {% if x.heavy %}<li>Screw the blocking (K) to the deck on all four sides of every box. These parts are over {{ settings.packaging.foam_only_max_kg|int }} kg.</li>{% endif %}
-  <li>Fill every gap with foam blocks cut to fit. No box may move.</li>
+  <li>Cut the foam blocks F1–F{{ c.foam_blocks|length }} from the foam cut list and fit each at its position. No box may move.</li>
   <li>Fasten the side panels, then the end panels, with their cleats outside.</li>
   <li>Lay foam on top{% if x.heavy %}, fit the hold-downs (T) across it{% endif %}, and fasten the lid.</li>
 </ol>

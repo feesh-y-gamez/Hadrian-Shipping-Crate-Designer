@@ -15,7 +15,7 @@ import math
 from dataclasses import dataclass, replace
 
 from ..config import Settings
-from ..model.design import Box3, CutPiece, Fastener, Lift, Member, Placement, Restraint
+from ..model.design import Box3, CutPiece, Fastener, FoamBlock, Lift, Member, Placement, Restraint
 
 EPS = 1e-6
 Range = tuple[float, float]
@@ -463,13 +463,16 @@ _FACES = (("+x", 0, 1), ("-x", 0, -1), ("+y", 1, 1), ("-y", 1, -1), ("+z", 2, 1)
 
 
 def restraints(
-    placements: list[Placement], members: list[Member], settings: Settings
+    placements: list[Placement],
+    members: list[Member],
+    settings: Settings,
+    foam_blocks: list[FoamBlock] = (),
 ) -> list[Restraint]:
     """What stops each unit moving in each of the six directions (DES-07): the label of a
-    member or a neighbouring unit within `max_free_gap_mm`, else "foam" (foam blocks get
-    their own labels in M5). Down: a bearer. Up: an intermediate deck or a hold-down.
-    Up: a hold-down counts through the top foam (up to `foam_min_wall_mm` away).
-    Sideways: blocking, then a touching unit."""
+    member, a neighbouring unit or a foam block within `max_free_gap_mm`. Down: a bearer.
+    Up: an intermediate deck or a hold-down (through the top foam, up to
+    `foam_min_wall_mm` away). Sideways: blocking, then a touching unit. Otherwise the foam
+    block with the largest contact area (DES-18, M5); "none" if nothing is there."""
     gap = settings.packaging.max_free_gap_mm
     room = max(gap, settings.packaging.foam_min_wall_mm)
     pools = {
@@ -514,12 +517,21 @@ def restraints(
                     ),
                     None,
                 )
+            if by is None:
+                best = 0.0
+                for f in foam_blocks:
+                    if touches(p, axis, sign, lambda i, f=f: span_of(f.box, i)):
+                        area = math.prod(
+                            overlap(*rng(p, i), *span_of(f.box, i)) for i in range(3) if i != axis
+                        )
+                        if area > best + EPS:
+                            best, by = area, f.label
             out.append(
                 Restraint(
                     part_id=p.part_id,
                     instance_no=p.instance_no,
                     direction=direction,
-                    by=by or "foam",
+                    by=by or "none",
                 )
             )
     return out

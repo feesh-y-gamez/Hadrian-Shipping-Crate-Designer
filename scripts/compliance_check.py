@@ -49,6 +49,38 @@ def hardcoded() -> list[str]:
     return found
 
 
+def _faces_closed(c, gap: float, n: int = 5) -> bool:
+    """True if every unit face has something solid within `gap` at every sample point."""
+    L, W, H = c.interior
+    solids = [
+        (p.x, p.y, p.z, p.x + p.size[0], p.y + p.size[1], p.z + p.size[2]) for p in c.placements
+    ]
+    solids += [(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1) for b in (m.box for m in c.members)]
+    solids += [(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1) for b in (f.box for f in c.foam_blocks)]
+    tol = 1e-6
+
+    def solid(pt) -> bool:
+        if not all(-tol < pt[i] < (L, W, H)[i] + tol for i in range(3)):
+            return True  # beyond the interior: the wall, floor or lid
+        return any(all(s[i] - tol <= pt[i] <= s[i + 3] + tol for i in range(3)) for s in solids)
+
+    for p in c.placements:
+        lo = (p.x, p.y, p.z)
+        hi = (p.x + p.size[0], p.y + p.size[1], p.z + p.size[2])
+        for axis in range(3):
+            a, b = (i for i in range(3) if i != axis)
+            for face, sign in ((lo[axis], -1), (hi[axis], 1)):
+                for ia in range(n):
+                    for ib in range(n):
+                        pt = [0.0, 0.0, 0.0]
+                        pt[axis] = face + sign * gap
+                        pt[a] = lo[a] + (ia + 0.5) / n * (hi[a] - lo[a])
+                        pt[b] = lo[b] + (ib + 0.5) / n * (hi[b] - lo[b])
+                        if not solid(pt):
+                            return False
+    return True
+
+
 def main() -> int:
     py = sys.executable
     lines = ["# Compliance measurements", ""]
@@ -94,8 +126,9 @@ def main() -> int:
         f"| Foam room (≥ {s.packaging.foam_min_wall_mm:.0f}) "
         "| Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) "
         "| Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) "
-        "| Fasteners (DES-02) | Restraints (DES-07) | Cut list = lumber (BLP-06) |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Fasteners (DES-02) | Restraints (DES-07) | Cut lists = volumes (BLP-06) "
+        "| Foam blocks, faces closed (DES-07/18) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     fw = s.packaging.foam_min_wall_mm
     for c in design.crates:
@@ -174,7 +207,14 @@ def main() -> int:
         )
         # BLP-06: the cut list's lumber volume equals the members' volume within 1 %
         cut_m3 = sum(p.length_mm * p.width_mm * p.thickness_mm * p.qty for p in c.cut_list) / 1e9
-        blp06 = abs(cut_m3 - c.lumber_volume_m3) <= 0.01 * c.lumber_volume_m3
+        foam_m3 = sum(f.volume_m3 for f in c.foam_blocks)
+        blp06 = abs(cut_m3 - c.lumber_volume_m3) <= 0.01 * c.lumber_volume_m3 and abs(
+            foam_m3 - c.foam_volume_m3
+        ) <= 0.01 * max(c.foam_volume_m3, 1e-9)
+        # DES-07/DES-18: points just outside every unit face, max_free_gap_mm away, must be
+        # inside something solid (a unit, a member, a foam block, or the wall beyond the
+        # interior). Sampled on a 5 x 5 grid per face, independently of the designer.
+        gap_ok = _faces_closed(c, s.packaging.max_free_gap_mm)
         delta = c.gross_kg - (
             c.parts_mass_kg + c.lumber_mass_kg + c.fastener_mass_kg + c.packaging_mass_kg
         )
@@ -209,6 +249,7 @@ def main() -> int:
             "DES-02": des02,
             "DES-07": des07,
             "DES-10": des10,
+            "DES-18": gap_ok and bool(c.foam_blocks),
             "BLP-06": blp06,
             "CST-06": (k_.oversize > 0) == ("oversize" in sur)
             and (k_.overweight > 0) == ("overweight" in sur),
@@ -226,7 +267,8 @@ def main() -> int:
             f"{len(c.members)}{mark['DES-01']} | {len(c.strength_checks)}{mark['DES-10']} | "
             f"{sum(f.count for f in c.fasteners)}{mark['DES-02']} | "
             f"{'yes' if des07 else 'no'}{mark['DES-07']} | "
-            f"{'yes' if blp06 else 'no'}{mark['BLP-06']} |"
+            f"{'yes' if blp06 else 'no'}{mark['BLP-06']} | "
+            f"{len(c.foam_blocks)}{mark['DES-18']} |"
         )
     lines += [
         "",

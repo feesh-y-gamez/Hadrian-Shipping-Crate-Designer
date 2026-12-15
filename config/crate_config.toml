@@ -59,8 +59,6 @@ handhold_length_mm = 300
 blocking_item = "1x4"               # on edge between and around heavy boxes (DES-07)
 hold_down_item = "1x4"              # laid flat across the top foam, inside the foam room (Q-27)
 skid_support_span_mm = 1220         # DES-10: span a skid must bridge when lifted or set on two timbers (Q-28)
-foam_blocks_per_unit = 4            # foam block estimate until M5 (DES-18)
-foam_blocks_per_crate = 6
 
 [fasteners]
 # Fastener schedule rules (DES-02, BLP-07). Only types in materials.fastener_types are used.

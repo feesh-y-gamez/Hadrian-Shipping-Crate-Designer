@@ -2,7 +2,7 @@
 
 Derived from [spec.md](spec.md), which is derived from [requirements.md](requirements.md). Written in [Log #26](Planning_Build_LOG.md#entry-26).
 
-**How to use it.** Build the milestones in order. Each one ends with `pytest` and `ruff` green, and goes through the **editor workflow** in CLAUDE.md (log #37). It's one branch and one PR per step: editor → `test-builder` → `test-validator` → `validate-intent-requirements-spec`. Any failure stops the work and goes to Maxine. Every test carries `@pytest.mark.req(...)` with the requirement IDs it proves, so `scripts/trace_report.py` can show coverage as we go (NFR-03). Tick the box when a milestone is merged.
+**How to use it.** Build the milestones in order. Each one ends with `pytest` and `ruff` green, and goes through the **editor workflow** in CLAUDE.md (log #37). It's one branch and one PR per step: editor → `test-builder` → `test-validator` → `validate-intent-requirements-spec`. Any failure stops the work and goes to Maxine. Every test carries `@pytest.mark.req(...)` with the requirement IDs it proves, so `scripts/trace_report.py` can show coverage as we go (NFR-03). The **requirements validator** ticks the box (☑) when it finds the step compliant (Maxine, log #109); the PR is merged after that.
 
 **Order of work.** The pipeline is built from the inside out: data types → intake → design → cost → checker → blueprint → storage → web. Each step can be tested on its own, with no server, before the next one needs it. The checker is built **after** the design code but from the requirements, not by reading `design/`, so it stays independent (DES-12).
 
@@ -40,7 +40,7 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 
 Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:8080. Sample result: 3 crates, ≈ 1,114 kg gross, ≈ $6,104 at placeholder prices. After the compliance fixes (log #36): ≈ 978 kg, ≈ $5,812.
 
-## M1 — Configuration and data model ☑
+## M1 — Configuration and data model ☑ *(validated in run 7, 2026-12-14)*
 
 - `config/crate_config.toml` with every key from requirements Appendix A and the spec §4.1 extras, including `[packaging]` and `lumber_catalog`.
 - `config.py`: load and validate (pydantic), `CRATE_CONFIG` override, paths relative to the config file, `config_hash`, `assumed_values()`.
@@ -49,7 +49,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** a bad key or value stops start-up with `config error: <key>: <reason>`; the hash is stable.
 **Requirements:** CFG-01…06, DEP-05.
 
-## M2 — Order intake and geometry ☑
+## M2 — Order intake and geometry ☑ *(validated in run 8, 2026-12-15)*
 
 - `scripts/make_fixtures.py`: synthetic GLBs and manifests (long, heavy, tiny, cube, wrong scale, missing list, bad fields, `../` path, `<script>` name).
 - `intake/manifest_file.py`: parts.json → `Order`; validation errors name the part and field; path confinement; order lines; stable `order_id`.
@@ -58,7 +58,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** the sample manifest loads as **9 lines, 33 parts, 621.9 kg**, and every bad fixture fails with a clear error.
 **Requirements:** ORD-01…09, NFR-07 (clear errors).
 
-## M3 — Packaging and packing one crate ☑
+## M3 — Packaging and packing one crate ☑ *(validated in run 9, 2026-12-15)*
 
 - `design/packaging.py`: part → `PackedUnit` (envelope + 34 mm per axis); parts over 30 kg are rejected.
 - `design/orient.py`: the 6 axis-aligned orientations.

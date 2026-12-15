@@ -25,12 +25,12 @@ Start the dashboard **in its own PowerShell window** and leave it open (Ctrl+C s
 
 ```
 cd X:\Development\python\Hadrian-Shipping-Crate-Designer
-$env:PYTHONPATH = "monitor\src"; python -m agentic_dev_monitor.server --config config\monitor.json
+python monitor\bin\start --config config\monitor.json
 ```
 
-On Windows, don't use `monitor\bin\start` / `bin\stop` (#98): its "already running" check calls `os.kill(pid, 0)`, which on Windows ends the process instead of testing it, and its machine sampler expects Linux or macOS. Running the server directly gives the workflow panels; the machine panels stay empty. Reported to the monitor's author.
+Since monitor `eb2b3aa` (#101) `bin\start` and `bin\stop` work on Windows: they run the server and the sampler in the background, and the machine panels (CPU, memory, disk) fill. (Until #101 the server had to be run directly and the machine panels stayed empty.) A further dashboard pull is coming (Maxine, #101). **#105:** `bin\start` used `DETACHED_PROCESS`, so every git poll flashed a console window; patched locally in `monitor/` to `CREATE_NO_WINDOW` (uncommitted) — it must reach the monitor repo, or the next pull brings the flashing back.
 
-Open http://127.0.0.1:8765/ (the dashboard). Then start Claude Code in the project folder (`claude`) and say *"Read HANDOFF.md and continue."* The current build log is `phase1-continued-with-monitoring-log.md`; next entry and next question are in §4. Next work: the PR for `integrate-workflow-monitoring`, then **M1**, started with `python scripts\new_step_branch.py M1 config-model "Configuration and data model"` — the first work item measured for real.
+Open http://127.0.0.1:8765/ (the dashboard). Then start Claude Code in the project folder (`claude`) and say *"Read HANDOFF.md and continue."* The current build log is `Agentic Workflow Monitoring Log.md` until M1 starts, then `phase1-continued-with-monitoring-log.md` (#104); next entry and next question are in §4. Next work: the PR for `integrate-workflow-monitoring`, then **M1**, started with `python scripts\new_step_branch.py M1 config-model "Configuration and data model"` — the first work item measured for real.
 
 ## 0. Resume on the Windows PC in 5 minutes
 
@@ -110,9 +110,9 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 - The agents never ask Maxine directly and never edit the logs.
 - If the named agents don't appear in the Agent tool, use `general-purpose` with `model: "sonnet"` and point it at the agent file and skill.
 
-**Logging (append only, never delete or rewrite):** one entry per prompt in the current build log, since #99 [phase1-continued-with-monitoring-log.md](phase1-continued-with-monitoring-log.md) (part 1: prompt verbatim, steps matching the task list, files changed, response; part 2: the chat word for word when the Stop hook doesn't run); closed: [Agentic Workflow Monitoring Log.md](Agentic%20Workflow%20Monitoring%20Log.md) #81–#98, [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) #29–#81; questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
+**Logging (append only, never delete or rewrite):** one entry per prompt in the current build log: [Agentic Workflow Monitoring Log.md](Agentic%20Workflow%20Monitoring%20Log.md) (#81 on) until M1 starts, then [phase1-continued-with-monitoring-log.md](phase1-continued-with-monitoring-log.md) (#104) (part 1: prompt verbatim, steps matching the task list, files changed, response; part 2: the chat word for word when the Stop hook doesn't run); closed: [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) #29–#81; questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #101, in `phase1-continued-with-monitoring-log.md` (the current build log since #99; `Agentic Workflow Monitoring Log.md` holds #81–#98, `Phase_1_BUILD_LOG.md` #29–#81). Next question: Q-24.**
+**Next log entry: #109, in `Agentic Workflow Monitoring Log.md` (current until M1 starts; #99–#103 were moved there from `phase1-continued-with-monitoring-log.md` in #104, Maxine). `phase1-continued-with-monitoring-log.md` starts with the first M1 prompt. Next question: Q-26.** (Q-25: the remote has the other chat's #101–#102, which clash.)
 
 ## 5. What's next, in order
 

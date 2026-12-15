@@ -308,6 +308,143 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 
 **Response:** the PC is ready; two PowerShell commands for Maxine; a note for the monitor's author.
 
+> #99–#103 were first written to `phase1-continued-with-monitoring-log.md` and moved here, unchanged, in #104 (Maxine: phase 1 with monitoring hasn't started yet, so this is still the current log).
+
+<a id="entry-99"></a>
+## #99 — Dashboard up on the PC; start this log · 2026-12-14 · ☐
+
+> i see waiting for data
+
+**Steps**
+1. **Dashboard running on the PC.** Maxine ran `git submodule update --init monitor` and started the server directly in PowerShell; the dashboard shows "waiting for data". Checked through the link: `monitor/` on the PC is at the pin `3e62455`. Expected: the machine panels stay empty on Windows (no sampler); the workflow panels fill once stages are logged on the PC; the Work items tab lists the branch from the poller.
+2. **Start phase1-continued-with-monitoring-log.md.** This file; `Agentic Workflow Monitoring Log.md` closes at #98. CLAUDE.md, HANDOFF.md and README point here. Pushed and pulled onto the PC.
+
+**Files changed:** `phase1-continued-with-monitoring-log.md` (new), `Agentic Workflow Monitoring Log.md` (closing note), `CLAUDE.md`, `HANDOFF.md`, `README.md`.
+
+**Response:** "waiting for data" is expected until stages are logged on the PC; this log started; next: merge the PRs, then M1 in Claude Code on the PC.
+
+<a id="entry-100"></a>
+## #100 — Why the machine panels stay empty on Windows · 2026-12-14 · ☐
+
+> why not ? Machine panels (CPU, disk, load) stay empty on Windows, because we're not running the sampler.
+
+**Steps**
+1. Read the monitor's sampler (`sampler/sampler.py`, `sampler/attribution.py`): it uses `os.getloadavg()` (absent on Windows: the first sample fails), `df -k`, `iostat`, `ps -axww` (Unix commands) and `memory_pressure` (macOS only).
+2. Answered: the sampler is macOS-only, so it can't run on Windows at all. Options: leave the panels empty (not needed for the workflow timings), and/or ask the author for Windows support (e.g. psutil); drafted a note for the author.
+
+**Files changed:** `phase1-continued-with-monitoring-log.md`, `HANDOFF.md` (next entry #101).
+
+**Response:** the sampler is macOS-only; leave the panels empty for now and ask the author for Windows support.
+
+<a id="entry-101"></a>
+## #101 — Pull the latest monitor and run it on Windows · 2026-12-14 · ☐
+
+> Yes, bascially i have updated the monitor to work on windows, we should be logging our chats to get the monitor working here: Agentic Workflow Monitoring Log.md . Lets pull the latest monitor code and get it running, then we will work on executing our phase 1 plan.
+
+**Steps**
+1. **Read the handoff doc and current state.** `MONITOR_WINDOWS_HANDOFF.md` describes the Windows-support work on the monitor; it is already done: `origin/windows-support` is merged into the monitor's `main` (`eb2b3aa`), together with C8 and C9. Logged here, not in `Agentic Workflow Monitoring Log.md`: that log is closed at #98, and this one is current (log #99).
+2. **Pull the latest monitor code.** In `monitor/`: `git fetch`, checked out `eb2b3aa` (pin moved from `3e62455`, at Maxine's request; not committed yet). The Windows tests pass on the PC: `test_sampler_windows_real.py`, `test_sampler_platforms.py`, `test_runtime_imports.py`: 90 passed, 3 skipped.
+3. **Configure and start the monitor server.** With Maxine's OK, stopped the old server (PID 8092, old code) and started the new one with `python monitor/bin/start --config config/monitor.json` (sampler and server in the background). `config/monitor.json` unchanged.
+4. **Check events reach the dashboard.** `/api/v1/machine/latest` returns Windows samples (load1/5, mem_free_pct, disk_free_gb, disk_mb_s): the machine panels now fill on the PC (answers log #100).
+5. **Log this turn in the build log.** This entry. Wrote question [Q-24](Questions%20for%20Maxine.md#q-24) (C9 landed: drop the "until C9" workarounds?).
+
+**Files changed:** `monitor` (submodule pointer → `eb2b3aa`), `phase1-continued-with-monitoring-log.md`, `Questions for Maxine.md`. Still to do: Maxine is pulling more dashboard code, so the pin will move again; then commit the pin; then phase 1 (M1). `MONITOR_WINDOWS_HANDOFF.md` is not committed (as it asks).
+
+**Response:** the monitor is at `eb2b3aa` and running on the PC with Windows machine samples; standing by for the next dashboard pull.
+
+<a id="entry-102"></a>
+## #102 — Explain the last reply in plain words · 2026-12-14 · ☐
+
+> i dont understand what this is ? (followed by Claude's reply to #101, pasted)
+
+**Steps**
+1. Re-explained the #101 reply in plain words: what the handoff file was, what "the pin" is, why the server was restarted, which log is current, and what Q-24 asks. Noted that the pasted Q-24 link had become a claude.ai address; the real file is `Questions for Maxine.md`.
+
+**Files changed:** `phase1-continued-with-monitoring-log.md`.
+
+**Response:** a plain-words version of #101; asked which part is still unclear.
+
+<a id="entry-103"></a>
+## #103 — How many messages are in this log · 2026-12-14 · ☐
+
+> how many messages are in this one ? phase1-continued-with-monitoring-log.md
+
+**Steps**
+1. Counted the entries: before this one, the log held 4 (#99–#102), each with its Part 2 chat record. Found that two earlier prompts in this session were never logged: "I believe we have a Handoff Document to start…" and "I am fine with the bedrock use… is this running on my PC…" (answered: it runs locally on the PC, not in a Linux VM).
+
+**Files changed:** `phase1-continued-with-monitoring-log.md`.
+
+**Response:** 4 messages before this one (#99–#102), now 5; two earlier prompts from this session are missing.
+
+<a id="entry-104"></a>
+## #104 — Move #99–#103 back into this log · 2026-12-14 · ☐
+
+> move all the messages in that file to Agentic Workflow Monitoring Log.md as we have not started the phase 1 implementation with monitoring, the agentic workflow monitoring log is still where we are
+
+**Steps**
+1. **Look at both logs and what links to them.** `phase1-continued-with-monitoring-log.md` held #99–#103 (Part 1 entries and Part 2 chat). It is named as the current log in CLAUDE.md, HANDOFF.md, README and Q-24.
+2. **Move entries #99–#103 into the Agentic log.** Part 1 entries went in before Part 2, with a note saying they were moved. The Part 2 chat records went after the #98 closing note, under "Reopened at #104". All text unchanged. `phase1-continued-with-monitoring-log.md` keeps only its header and says it starts with the first M1 prompt. Q-24's link now points here.
+3. **Update CLAUDE.md, HANDOFF.md, README pointers.** This log is current until M1 starts, and the phase-1 log takes over from M1. Also updated: the monitor pin is now `eb2b3aa`, and `bin\start`/`bin\stop` work on Windows (the old "don't use bin/start on Windows" text is gone). Next entry #105, next question Q-25.
+4. **Log this move as #104.** This entry.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `phase1-continued-with-monitoring-log.md`, `CLAUDE.md`, `HANDOFF.md`, `README.md`, `Questions for Maxine.md`. Nothing committed.
+
+**Response:** #99–#103 are now in this log, which stays current until M1. The phase-1 log is empty until then, and the docs point here.
+
+<a id="entry-105"></a>
+## #105 — Stop the windows flashing up on Windows · 2026-12-14 · ☐
+
+> can you tell me why i keep seeing windows flash up ( maybe terminals ) here on windows ? does it have something to do with the monitoring ? it keeps happening and it need to be fixed NOW
+
+**Steps**
+1. **Find which process spawns the flashing windows.** It was the monitor, since the restart with `bin\start` in #101. `ctl.py` launches the server and the sampler with `DETACHED_PROCESS` (no console at all), so Windows opens a new console window for every console program they run: `git` from the poller, every 30 s. Before #101 the server ran in Maxine's own PowerShell window, and git reused that console.
+2. **Stop the flashing now.** Stopped the monitor with `bin\stop`. Then patched `monitor/src/agentic_dev_monitor/ctl.py` (`detach_options`): `CREATE_NO_WINDOW` instead of `DETACHED_PROCESS`, which gives the processes a hidden console that git shares. Updated the matching test in `monitor/tests/test_sampler_platforms.py`. Windows tests: 51 passed, 3 skipped. Restarted with `bin\start` and watched for 75 s: no git run opened a console of its own, server and sampler have no visible window, and samples are arriving. The patch is in the `monitor/` working copy only, not committed or pushed.
+3. **Log this in the build log.** This entry.
+
+**Files changed:** `monitor/src/agentic_dev_monitor/ctl.py`, `monitor/tests/test_sampler_platforms.py` (uncommitted, in the submodule), `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #106). Still to do: get the fix into the monitor repo, or the next pull brings the flashing back.
+
+**Response:** the flashing came from the monitor's git polls (no console → a new window per git run). It's fixed locally with `CREATE_NO_WINDOW` and the monitor is running again; the fix needs to go upstream.
+
+<a id="entry-106"></a>
+## #106 — Is the dashboard work on a branch? · 2026-12-14 · ☐
+
+> is this dashboard integration work on a branch ?
+
+**Steps**
+1. Checked: Hadrian is on `integrate-workflow-monitoring` (not `main`), and the work since #101 is uncommitted there. `monitor/` is on no branch (detached at `eb2b3aa`), with the #105 fix uncommitted. Found 2 commits on `origin/integrate-workflow-monitoring` that the PC doesn't have: "Log #101" and "Log #102" from the other chat, a number clash. Wrote question [Q-25](Questions%20for%20Maxine.md#q-25).
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `Questions for Maxine.md`, `HANDOFF.md` (next entry #107, next question Q-26).
+
+**Response:** yes for Hadrian (`integrate-workflow-monitoring`, uncommitted), no for the monitor fix (detached HEAD). The remote has the other chat's #101–#102, which clash with the PC's numbers (Q-25).
+
+<a id="entry-107"></a>
+## #107 — Is the monitoring on main? · 2026-12-14 · ☐
+
+> I need to understand 1 thing, not a wall of text is the stuff on MAIN on git, does it include the monitoring stuff or NOT
+
+**Steps**
+1. Checked `origin/main` (`67dead2`, the PR #4 merge): no `monitor/` and no `scripts/wf_event.py`. The monitoring is only on `integrate-workflow-monitoring`.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #108).
+
+**Response:** No. Main doesn't have the monitoring; it's only on `integrate-workflow-monitoring`.
+
+<a id="entry-108"></a>
+## #108 — Push the integration branch; back to main on the PC · 2026-12-14 · ☐
+
+> ok u can push this branch, DO NOT Merge to main. then i want to baseline here on my PC onto MAIN again and we are going to start the work on the app tonight.
+
+**Steps**
+1. **Save the monitor fix on a local branch.** In `monitor/`: branch `fix/windows-no-console-flash`, commit `b4a7808` (the #105 fix). Not pushed. Hadrian's pin is committed as `eb2b3aa` (pushed upstream), not `b4a7808`.
+2. **Log this turn and commit the branch.** This entry. Committed #101–#108, the pin `3e62455` → `eb2b3aa`, CLAUDE.md, HANDOFF.md, README, the questions and `conversation_log/` on `integrate-workflow-monitoring`. Not committed: `MONITOR_WINDOWS_HANDOFF.md`, `how_to_read.txt`.
+3. **Merge in the remote's two commits.** `915d153` and `8175153` (the other chat's #101–#102, Q-25) merged in. Their entries are kept word for word in `phase1-continued-with-monitoring-log.md`, under a note, until Q-25 is answered.
+4. **Push integrate-workflow-monitoring.** Pushed. Not merged to `main` (Maxine).
+5. **Switch the PC to an up-to-date main.** `git switch main`, `git pull`.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `phase1-continued-with-monitoring-log.md`, `HANDOFF.md` (next entry #109).
+
+**Response:** branch pushed, not merged; the PC is on `main`. `main` has no monitoring scripts, so work started from `main` isn't measured.
+
 # Part 2 — The chat, word for word
 
 ---
@@ -650,3 +787,101 @@ Your PC is ready, apart from two commands that need your own GitHub login and Wi
 ---
 
 **This log is closed at #98.** The build log continues in [phase1-continued-with-monitoring-log.md](phase1-continued-with-monitoring-log.md) from #99 (Maxine, #98).
+
+**Reopened at #104 (Maxine):** phase 1 with monitoring hasn't started, so this log stays current. #99–#103 below were moved here from `phase1-continued-with-monitoring-log.md`.
+
+---
+
+## 2026-12-14 · Entry #99 — waiting for data
+
+**Maxine:**
+> i see waiting for data
+
+**What was run:** on the PC, `monitor/` at `3e62455` and `git submodule status`; created this log; CLAUDE.md, HANDOFF.md, README and the closing note of the Agentic Workflow Monitoring Log; pushed; pulled onto the PC.
+
+**Claude:**
+The monitor is in place on your PC at the pinned version (`3e62455`), and the server is running. "Waiting for data" is expected for now. The machine panels (CPU, disk, load) stay empty on Windows, because we're not running the sampler. The workflow panels fill in once stages are logged on the PC; nothing has been logged there yet, since everything so far ran in my cloud workspace. Within about 30 seconds, the Work items tab should list `hadrian integrate-workflow-monitoring`: that's the poller reading your PC's git branches. The first real timings arrive when M1 starts: in Claude Code on your PC, `new_step_branch.py` logs the first `chunk-start`. `phase1-continued-with-monitoring-log.md` is started as the current build log from #99 on; `Agentic Workflow Monitoring Log.md` closes at #98, and CLAUDE.md, HANDOFF.md and the README point to the new file. It's pushed and already on your PC. To start phase 1 again: (1) merge PR #5 (`fix/a14-waste-ratio`) on GitHub; (2) merge `integrate-workflow-monitoring`: https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/compare/main...integrate-workflow-monitoring; (3) in PowerShell, in the project folder: `git switch main`, `git pull`, then `claude`, and say "Read HANDOFF.md and continue with M1". It creates M1's branch with `new_step_branch.py`, and M1 appears on your dashboard as the first measured work item, under the plan `phase1`.
+
+## 2026-12-14 · Entry #100 — why no machine panels
+
+**Maxine:**
+> why not ? Machine panels (CPU, disk, load) stay empty on Windows, because we're not running the sampler.
+
+**What was run:** read `monitor/src/agentic_dev_monitor/sampler/sampler.py` and `attribution.py`.
+
+**Claude:**
+Because the sampler is written for macOS, so on Windows it can't take a single reading. I checked its code (`monitor/src/agentic_dev_monitor/sampler/sampler.py`). For each sample it calls: `os.getloadavg()` for the load, which doesn't exist on Windows, so the sampler stops with an error on its first sample; `df -k` for free disk, `iostat` for disk speed and `ps -axww` for CPU and memory per process, which are Unix commands Windows doesn't have; and `memory_pressure` for free memory, which is macOS only. So it isn't a switch we left off: the sampler needs a Windows version before those panels can fill. Your options: (1) leave the machine panels empty; they're not needed for the workflow timings, which is what we're measuring; (2) ask the monitor's author for Windows support in the sampler, for example using `psutil`, which reads the same numbers on Windows, Mac and Linux. That fits their "send me anything that doesn't work". You could send: "On Windows the sampler can't run: `os.getloadavg()` doesn't exist there, and `df`, `iostat`, `ps` and `memory_pressure` aren't available. Could the sampler support Windows (e.g. via psutil)? Also, bin/start's `os.kill(pid, 0)` check terminates the process on Windows." My suggestion: (1) for now, plus send (2), so it arrives with a later pin.
+
+## 2026-12-14 · Entry #101 — pull the latest monitor and run it on Windows
+
+**Maxine:**
+> Yes, bascially i have updated the monitor to work on windows, we should be logging our chats to get the monitor working here: Agentic Workflow Monitoring Log.md . Lets pull the latest monitor code and get it running, then we will work on executing our phase 1 plan.
+
+(Mid-turn: "we are going to need to pull again the dashboard code, standby".)
+
+**What was run:** `git fetch` and `git checkout eb2b3aa` in `monitor/`; the monitor's Windows tests (90 passed, 3 skipped); stopped PID 8092; `python monitor/bin/start --config config/monitor.json`; `GET /api/v1/machine/latest`.
+
+**Claude:** see `conversation_log/` for the full final reply (summary: monitor at `eb2b3aa`, running with Windows samples, standing by for the next pull).
+
+## 2026-12-14 · Entry #102 — explain the last reply
+
+**Maxine:**
+> i dont understand what this is ? (followed by Claude's reply to #101, pasted)
+
+**What was run:** nothing; added this entry.
+
+**Claude:** see `conversation_log/` for the full reply (a plain-words version of #101).
+
+## 2026-12-14 · Entry #103 — how many messages
+
+**Maxine:**
+> how many messages are in this one ? phase1-continued-with-monitoring-log.md
+
+**What was run:** counted the entry headings in this file.
+
+**Claude:** 4 before this one (#99–#102), 5 with it; two earlier prompts from this session were not logged.
+
+## 2026-12-14 · Entry #104 — move the messages back
+
+**Maxine:**
+> move all the messages in that file to Agentic Workflow Monitoring Log.md as we have not started the phase 1 implementation with monitoring, the agentic workflow monitoring log is still where we are
+
+**What was run:** moved #99–#103 here (text unchanged); emptied `phase1-continued-with-monitoring-log.md` down to its header; updated CLAUDE.md, HANDOFF.md, README and Q-24.
+
+**Claude:** see `conversation_log/` for the full reply (summary: moved; this log is current until M1).
+
+## 2026-12-14 · Entry #105 — windows flashing up
+
+**Maxine:**
+> can you tell me why i keep seeing windows flash up ( maybe terminals ) here on windows ? does it have something to do with the monitoring ? it keeps happening and it need to be fixed NOW
+
+**What was run:** `grep` for subprocess calls in `monitor/src`; `bin\stop`; patched `ctl.py` and its test; Windows tests; `bin\start`; a 75 s watch for new console windows.
+
+**Claude:** see `conversation_log/` for the full reply (summary: the monitor's git polls opened a window each; fixed locally with `CREATE_NO_WINDOW`).
+
+## 2026-12-14 · Entry #106 — is it on a branch
+
+**Maxine:**
+> is this dashboard integration work on a branch ?
+
+**What was run:** `git status` in Hadrian and `monitor/`; `git fetch` of `integrate-workflow-monitoring`; `git show --stat` of the 2 remote commits.
+
+**Claude:** see `conversation_log/` for the full reply.
+
+## 2026-12-14 · Entry #107 — is it on main
+
+**Maxine:**
+> I need to understand 1 thing, not a wall of text is the stuff on MAIN on git, does it include the monitoring stuff or NOT
+
+**What was run:** `git ls-tree origin/main monitor scripts/wf_event.py` (nothing).
+
+**Claude:** No. Main doesn't have the monitoring; it's only on `integrate-workflow-monitoring`.
+
+## 2026-12-14 · Entry #108 — push, then back to main
+
+**Maxine:**
+> ok u can push this branch, DO NOT Merge to main. then i want to baseline here on my PC onto MAIN again and we are going to start the work on the app tonight.
+
+**What was run:** commit in `monitor/` on a local branch; commit, merge of `origin/integrate-workflow-monitoring`, push; `git switch main`, `git pull`.
+
+**Claude:** see `conversation_log/` for the full reply.

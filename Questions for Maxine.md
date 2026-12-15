@@ -272,3 +272,24 @@ Questions Claude raised while building. Each one says where it came from (the bu
   - (c) Another rule you prefer.
   - Prevention: only one machine works on the project at a time, and pull before the first prompt.
 - **Default until answered:** (a).
+
+<a id="q-24"></a>
+## Q-24 — The monitor's C9 has landed: drop the "until C9" workarounds?
+
+- **Status:** Open
+- **Raised in:** [Log #101](Agentic%20Workflow%20Monitoring%20Log.md#entry-101)
+- **Context:** `monitor/` now points at `eb2b3aa` (Windows support, C8 and C9). CLAUDE.md has two temporary rules that wait for C9: (1) don't log a `handoff` to Maxine, and log `ended --outcome held` + `decision --verdict HELD` instead; (2) F-42, write `phase1#…` in one commit message only. C9 (S-37) now treats a wait on a person as idle time, and the `--source` flag takes a person.
+- **Question:** Switch CLAUDE.md to C9's way of logging a wait on Maxine, and check whether F-42 is fixed?
+- **Default until answered:** keep both workarounds as written. A dashboard pull is still coming (Maxine, log #101), so this waits until the pin is final.
+
+<a id="q-25"></a>
+## Q-25 — Log numbers #101 and #102 used twice again (PC and the other chat)
+
+- **Status:** Open
+- **Raised in:** [Log #106](Agentic%20Workflow%20Monitoring%20Log.md#entry-106)
+- **Context:** `origin/integrate-workflow-monitoring` has two commits that this PC doesn't have yet: `915d153` "Log #101" and `8175153` "Log #102", both from the other chat (the Windows-support chat). They write #101 and #102 into `phase1-continued-with-monitoring-log.md`. This PC wrote its own #101–#106 into `Agentic Workflow Monitoring Log.md` (#99–#103 moved there in #104). Same problem as Q-23: two sessions working at once.
+- **Question:** When the branches are merged, how should the duplicates be numbered?
+  - (a) Keep the remote's #101–#102 as they are, and renumber the PC's entries to follow them (a one-off exception, as in Q-23).
+  - (b) Keep both series and call the remote's "chat #101–#102".
+  - (c) Something else.
+- **Default until answered:** nothing is pulled or merged; the PC's entries keep their numbers.

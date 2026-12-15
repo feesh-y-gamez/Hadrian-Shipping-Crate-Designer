@@ -293,6 +293,21 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 
 3. Maxine then shared the project folder on the PC. Read-only look: the PC's repo is on `fix/a14-waste-ratio` at `843ff97` (PR #5), with uncommitted changes in `conversation_log/2026-12-12_92a707a0.md` and `conversation_log/INDEX.md` (from the PC's Claude Code hook) and an untracked `how_to_read.txt`; `integrate-workflow-monitoring` isn't there yet and `monitor/` doesn't exist. Nothing changed.
 
+<a id="entry-98"></a>
+## #98 — Get the dashboard running on the PC; plan the new log · 2026-12-14 · ☐
+
+> ya lets get the dashboard running. i want to get ready to start working phase 1 again, once we are ready, lets tart a new log file called phase1-continued-with-monitoring-log.md
+
+**Steps**
+1. **Save the PC's conversation_log changes to PR #5.** Staged the PC's `conversation_log/2026-12-12_92a707a0.md` and `INDEX.md` (written by its Claude Code hook), committed on `fix/a14-waste-ratio` (`94b8b2c`), pushed; merged into `integrate-workflow-monitoring` (`e072f83`), pushed.
+2. **Put the PC's copy on integrate-workflow-monitoring.** Delete permission granted for git's lock files. On the PC: fetch, discard the two now-saved files, fast-forward `fix/a14-waste-ratio`, switch to `integrate-workflow-monitoring` (git run with `core.autocrlf=true`, as Windows git: without it every file looked changed by line endings). Clean; `how_to_read.txt` untouched. Wrote `config/monitor.json` (path `X:/Development/python/Hadrian-Shipping-Crate-Designer`; git-ignored).
+3. **Dashboard running on the PC.** Found: `monitor/bin/start` isn't safe on Windows (`ctl.py` checks a running server with `os.kill(pid, 0)`, which on Windows terminates it; the sampler expects Linux/macOS). HANDOFF.md §00, CLAUDE.md and README now start the server directly in its own PowerShell window. Waiting for Maxine: `git submodule update --init monitor` (needs her GitHub login) and the start command.
+4. **Start phase1-continued-with-monitoring-log.md:** once the dashboard is up.
+
+**Files changed:** `HANDOFF.md`, `CLAUDE.md`, `README.md`, `Agentic Workflow Monitoring Log.md`; on the PC: `config/monitor.json` (ignored); on GitHub: `fix/a14-waste-ratio`.
+
+**Response:** the PC is ready; two PowerShell commands for Maxine; a note for the monitor's author.
+
 # Part 2 — The chat, word for word
 
 ---
@@ -619,3 +634,15 @@ Yes, half of it. This chat is now linked to your PC: the computer it reaches is 
 
 **Claude:**
 Now you've fixed both parts: this chat is linked to your PC, and the project folder is shared, so I can see your PC's copy of the project. Here's how it stands. It's on `fix/a14-waste-ratio` (PR #5), at `843ff97`. It has uncommitted changes in two `conversation_log/` files, written by your Claude Code sessions on the PC, and one new file, `how_to_read.txt`. It doesn't have `integrate-workflow-monitoring` or the `monitor/` folder yet. I haven't changed anything. Next, if you want it, I can get the PC ready: commit those two log files on `fix/a14-waste-ratio` so they aren't lost (and push them to PR #5), then fetch `integrate-workflow-monitoring` and switch to it, and fetch the private monitor into `monitor/`. Python and starting the monitor are Windows steps, so those you'd run in PowerShell (HANDOFF.md §00). Shall I do those three git steps on your PC? I'd leave `how_to_read.txt` alone.
+
+---
+
+## 2026-12-14 · Entry #98 — the dashboard on the PC
+
+**Maxine:**
+> ya lets get the dashboard running. i want to get ready to start working phase 1 again, once we are ready, lets tart a new log file called phase1-continued-with-monitoring-log.md
+
+**What was run:** staged the PC's two conversation-log files, committed them on `fix/a14-waste-ratio` and merged into this branch, pushed both; delete permission on the PC folder; on the PC: fetch, switch to `integrate-workflow-monitoring` (with `core.autocrlf=true`), wrote `config/monitor.json`; read `monitor/.../ctl.py` (Windows problem); HANDOFF, CLAUDE.md and README updated.
+
+**Claude:**
+Your PC is ready, apart from two commands that need your own GitHub login and Windows itself. Done from here: (1) your PC's two `conversation_log/` files, written by your Claude Code sessions there, are saved on GitHub in PR #5 and merged into `integrate-workflow-monitoring`; (2) your PC's copy is now on `integrate-workflow-monitoring`, up to date and clean (your `how_to_read.txt` is untouched); (3) `config\monitor.json` is written, pointing at your project folder; git ignores it. One find on the way: the monitor's `bin/start` isn't safe on Windows (its "already running" check uses `os.kill(pid, 0)`, which on Windows ends the process instead of testing it, and its machine sampler expects Linux or macOS). So on Windows you run the dashboard server directly. You'll get the workflow panels; the machine panels (CPU, disk) stay empty. HANDOFF.md, CLAUDE.md and README now say so. Your two commands, in PowerShell: first fetch the private monitor (uses your GitHub login): `cd X:\Development\python\Hadrian-Shipping-Crate-Designer` then `git submodule update --init monitor`. Then, in a new PowerShell window you leave open: `cd X:\Development\python\Hadrian-Shipping-Crate-Designer` then `$env:PYTHONPATH = "monitor\src"; python -m agentic_dev_monitor.server --config config\monitor.json`, and open http://127.0.0.1:8765/. Tell me when it's up (or paste any error), and I'll check it from here and start `phase1-continued-with-monitoring-log.md`. For the monitor's author, if you want to pass it on: on Windows, `bin/start`'s running check `os.kill(pid, 0)` (ctl.py) terminates the process, and the sampler assumes Linux/macOS; running `agentic_dev_monitor.server` directly works.

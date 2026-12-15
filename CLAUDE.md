@@ -81,7 +81,7 @@ Every stage reports to the local **agentic-dev-monitor** (the private submodule 
 
 Example: `python scripts/wf_event.py handoff phase1#M-1 --role edit --from editor --to test-builder --what "M1 code ready"`.
 The main session sends the events for stages 1, 2 and 6 and the plan-level rows; each subagent sends its own `started`, `ended` and `decision`.
-Start the monitor on the PC with `python monitor/bin/start --config config/monitor.json` (copy `config/monitor.example.json` and set the path); the dashboard is http://127.0.0.1:8765/.
+Start the monitor on the PC in its own PowerShell window: `$env:PYTHONPATH = "monitor\src"; python -m agentic_dev_monitor.server --config config\monitor.json` (copy `config/monitor.example.json` and set the path; on macOS/Linux `monitor/bin/start --config config/monitor.json` also works — on Windows don't use `bin/start`, see HANDOFF.md §00). The dashboard is http://127.0.0.1:8765/.
 
 ## Git rules
 - Never commit straight to `main`. Ask Maxine before committing, pushing or opening a PR, unless she has already asked for it in this request.

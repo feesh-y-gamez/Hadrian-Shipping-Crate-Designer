@@ -19,8 +19,16 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 .venv\Scripts\python -m pytest -q                 # expect 297 passed
 copy config\monitor.example.json config\monitor.json    # check "path" is this folder
-python monitor\bin\start --config config\monitor.json   # stop: python monitor\bin\stop
 ```
+
+Start the dashboard **in its own PowerShell window** and leave it open (Ctrl+C stops it):
+
+```
+cd X:\Development\python\Hadrian-Shipping-Crate-Designer
+$env:PYTHONPATH = "monitor\src"; python -m agentic_dev_monitor.server --config config\monitor.json
+```
+
+On Windows, don't use `monitor\bin\start` / `bin\stop` (#98): its "already running" check calls `os.kill(pid, 0)`, which on Windows ends the process instead of testing it, and its machine sampler expects Linux or macOS. Running the server directly gives the workflow panels; the machine panels stay empty. Reported to the monitor's author.
 
 Open http://127.0.0.1:8765/ (the dashboard). Then start Claude Code in the project folder (`claude`) and say *"Read HANDOFF.md and continue."* The current build log is `Agentic Workflow Monitoring Log.md`; next entry and next question are in §4. Next work: the PR for `integrate-workflow-monitoring`, then **M1**, started with `python scripts\new_step_branch.py M1 config-model "Configuration and data model"` — the first work item measured for real.
 
@@ -104,7 +112,7 @@ Hadrian ships precision metal parts in custom wooden crates. **Shipping Crate De
 
 **Logging (append only, never delete or rewrite):** one entry per prompt in the current build log, since #87 [Agentic Workflow Monitoring Log.md](Agentic%20Workflow%20Monitoring%20Log.md) (part 1: prompt verbatim, steps matching the task list, files changed, response; part 2: the chat word for word); [Phase_1_BUILD_LOG.md](Phase_1_BUILD_LOG.md) ends at #81; questions in [Questions for Maxine.md](Questions%20for%20Maxine.md) as Q-n with a default; `conversation_log/` is written by the Stop hook in Claude Code and committed with every commit.
 
-**Next log entry: #98, in `Agentic Workflow Monitoring Log.md` (the current build log since #87; `Phase_1_BUILD_LOG.md` ends at #81). Next question: Q-24.**
+**Next log entry: #99, in `Agentic Workflow Monitoring Log.md` (the current build log since #87; `Phase_1_BUILD_LOG.md` ends at #81). Next question: Q-24.**
 
 ## 5. What's next, in order
 

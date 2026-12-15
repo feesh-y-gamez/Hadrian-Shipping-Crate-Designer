@@ -75,7 +75,7 @@ The agentic workflow (CLAUDE.md) reports each stage to the local **agentic-dev-m
 
 ```
 copy config\monitor.example.json config\monitor.json     (set "path" to this folder)
-python monitor\bin\start --config config\monitor.json   (stop: python monitor\bin\stop)
+$env:PYTHONPATH = "monitor\src"; python -m agentic_dev_monitor.server --config config\monitor.json   (own window; Ctrl+C stops it)
 ```
 
 Open http://127.0.0.1:8765/. Each plan step's branch is one work item (`python scripts\new_step_branch.py M1 config-model "Configuration and data model"` starts one), and `scripts/wf_event.py` sends the stage events (CLAUDE.md, "Workflow monitoring").

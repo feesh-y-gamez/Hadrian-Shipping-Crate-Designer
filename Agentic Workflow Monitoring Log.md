@@ -278,6 +278,19 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 
 **Response:** cleared up the confusion; only the two merges are left for her.
 
+<a id="entry-97"></a>
+## #97 — Is this chat linked to the PC now? · 2026-12-14 · ☐
+
+> did i just fix it ?
+
+**Steps**
+1. Checked: the linked computer is now the PC (`rommel`, Windows); no folder shared yet; `X:\Development\python\Hadrian-Shipping-Crate-Designer` is visible by name. On GitHub, PR #5 and this branch are not merged yet (`main` = `67dead2`).
+2. Answered: linked, yes; folder access and the merges still to do; linking gives file access on the PC, not dashboard timings. Asked whether to request access to the project folder.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #98).
+
+**Response:** half fixed: chat linked to the PC; offered to request the project folder.
+
 # Part 2 — The chat, word for word
 
 ---
@@ -587,3 +600,15 @@ So my suggestion: keep this chat as the place we talk things through; it stays i
 
 **Claude:**
 Fair, I can see why that's confusing. Here's what happened, in order. Earlier, I asked you to run `git push` (and the tag commands) in Terminal on your Mac, the computer this chat is linked to. My only way onto the Mac was a sandbox that's allowed to download from GitHub but not upload, so you ran those pushes yourself, on the Mac, outside this chat. Then you installed the Claude GitHub App. Since then I push branches myself, from my cloud workspace, which is how `integrate-workflow-monitoring` got to GitHub without you running anything. Tags are still blocked from here, which is why you ran the tag commands. So the commands I gave you always ran on your own machine, typed by you; my own work runs in the cloud. Nothing has run on the PC yet. For now you only have the two merges to do on GitHub; no commands to type.
+
+---
+
+## 2026-12-14 · Entry #97 — did I just fix it
+
+**Maxine:**
+> did i just fix it ?
+
+**What was run:** device info: Windows, `rommel`, no shared folders; listed `X:\Development\python` by name; checked GitHub: `main` at `67dead2`, PRs not merged.
+
+**Claude:**
+Yes, half of it. This chat is now linked to your PC: the computer it reaches is `rommel`, running Windows, instead of the Mac. That's the "continue this chat on my PC" part, done. And I can see your project there, in `X:\Development\python\Hadrian-Shipping-Crate-Designer`. Not done yet: no folder is shared with this chat, so I can see folder names but not open anything; and the two PRs aren't merged yet (`main` is still at the PR #4 merge). What linking does and doesn't change: with the project folder shared, I can work on your PC's copy of the project directly, for example fetch `integrate-workflow-monitoring` into it so it's ready for you. But my commands still run in the cloud and in a small sandbox on the PC, not in Windows itself, so the agents' timings still won't reach a dashboard running on your PC. For measured builds, Claude Code on the PC (`claude` in PowerShell) is still the way. Shall I ask for access to `X:\Development\python\Hadrian-Shipping-Crate-Designer`? You'll get a prompt to approve.

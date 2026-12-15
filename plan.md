@@ -67,7 +67,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** each sample part's packed size is correct; no overlaps; the chosen layout is never larger than the baseline; the same input gives the same layout.
 **Requirements:** DES-03, DES-04, DES-05, DES-06 (tiers), DES-15, DES-17.
 
-## M4 — Crate structure, strength and weight ☑
+## M4 — Crate structure, strength and weight ☑ *(validated in run 10, 2026-12-15)*
 
 - `design/structure.py`: skids or runners and handholds, floor deck and bearers, walls, ends, lid, intermediate decks, **wooden blocking and hold-downs for units over 15 kg** (Q-11, Q-13), fasteners.
 - `design/strength.py`: the simple beam rule; stronger member or extra member on failure; infeasible otherwise.
@@ -76,7 +76,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** a heavy crate gets fork openings and a light one gets handholds; every member comes from the catalog; the sample brackets and shafts get blocking.
 **Requirements:** DES-01, DES-02, DES-06, DES-07 (blocking part), DES-08, DES-09, DES-10, DES-11.
 
-## M5 — Foam fill ☑
+## M5 — Foam fill ☑ *(validated in run 11, 2026-12-15)*
 
 - `design/foam.py`: grid decomposition of the empty space, greedy merge into blocks, rounding to 5 mm + 3 mm oversize, labels F1…Fn, volume and mass.
 

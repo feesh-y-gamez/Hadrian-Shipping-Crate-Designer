@@ -71,6 +71,7 @@ def test_error_message_format_for_manifest_level_error(tmp_path, settings_defaul
 def test_duplicate_id_error_names_the_duplicate(tmp_path, settings_default):
     """When two parts have the same id, the error names that id."""
     from tests.unit.helpers import write_glb
+
     write_glb(tmp_path / "DUP.glb", (0.1, 0.08, 0.06))
     path = write_manifest(tmp_path, [manifest_part("DUP"), manifest_part("DUP")])
     with pytest.raises(IntakeError) as info:

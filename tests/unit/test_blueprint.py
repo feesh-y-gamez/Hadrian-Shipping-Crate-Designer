@@ -164,6 +164,30 @@ def test_blocking_step_only_for_heavy_crates(built):
     assert "PROTOTYPE" in html
 
 
+@pytest.mark.req("BLP-09", "DES-18")
+def test_foam_cut_list_and_assembly_steps(built):
+    """M5: blueprint has foam cut list table with all blocks (label, L, W, H, x, y, z),
+    and assembly steps name F1–F<n>."""
+    _, design, html = built
+    # Case 1: Foam cut list section and table header
+    assert "Foam cut list" in html, "Foam cut list section missing"
+    assert "<th>Label</th>" in html and '<th class="n">L</th>' in html
+    assert '<th class="n">W</th>' in html and '<th class="n">H</th>' in html
+
+    # Case 2: Every foam block appears in the table with its label
+    for crate in design.crates:
+        for block in crate.foam_blocks:
+            assert f"<td>{block.label}</td>" in html, f"Foam block {block.label} missing from table"
+            # Check that L, W, H are in the row (as integers)
+            assert f'<td class="n">{int(block.l)}</td>' in html
+
+    # Case 3: Assembly steps name F1–F<n> (not "foam blocks cut to fit")
+    for crate in design.crates:
+        if crate.foam_blocks:
+            n = len(crate.foam_blocks)
+            assert f"F1–F{n}" in html or f"F1-F{n}" in html, f"Assembly step F1–F{n} missing"
+
+
 @pytest.mark.req("BLP-05")
 def test_blueprint_shows_waste_ratio_line(settings_default):
     """The blueprint displays 'Waste beyond padding: N% (limit M%)' in the inside-size row."""

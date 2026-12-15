@@ -40,6 +40,7 @@ def test_make_fixtures_is_deterministic(tmp_path):
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
     try:
         import make_fixtures as mf
+
         # Test that the helper functions are deterministic
         # _glb writes a trimesh box, which should be deterministic
         glb1 = tmp_path / "run1" / "test.glb"
@@ -112,8 +113,9 @@ def test_all_bad_fixtures_have_valid_expect_json():
         assert "part_id" in expect, f"{fixture_dir.name}: expect.json missing 'part_id'"
         assert "field" in expect, f"{fixture_dir.name}: expect.json missing 'field'"
         # part_id can be None (for manifest-level errors) or a string
-        assert expect["part_id"] is None or isinstance(expect["part_id"], str), \
+        assert expect["part_id"] is None or isinstance(expect["part_id"], str), (
             f"{fixture_dir.name}: part_id is not None or string"
+        )
         assert isinstance(expect["field"], str), f"{fixture_dir.name}: field is not a string"
 
 

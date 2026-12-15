@@ -437,7 +437,7 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 **Steps**
 1. **Save the monitor fix on a local branch.** In `monitor/`: branch `fix/windows-no-console-flash`, commit `b4a7808` (the #105 fix). Not pushed. Hadrian's pin is committed as `eb2b3aa` (pushed upstream), not `b4a7808`.
 2. **Log this turn and commit the branch.** This entry. Committed #101–#108, the pin `3e62455` → `eb2b3aa`, CLAUDE.md, HANDOFF.md, README, the questions and `conversation_log/` on `integrate-workflow-monitoring`. Not committed: `MONITOR_WINDOWS_HANDOFF.md`, `how_to_read.txt`.
-3. **Merge in the remote's two commits.** `915d153` and `8175153` (the other chat's #101–#102, Q-25) merged in. Their entries are kept word for word in `phase1-continued-with-monitoring-log.md`, under a note, until Q-25 is answered.
+3. **Merge in the remote's two commits.** `915d153` and `8175153` (the other chat's #101–#102, Q-25) merged in. Their entries are copied word for word into this log, before Part 2 and at its end, under a "From the other chat" note. Their anchors are `entry-chat-101`/`entry-chat-102`, and their numbers wait for Q-25. `phase1-continued-with-monitoring-log.md` stays header-only.
 4. **Push integrate-workflow-monitoring.** Pushed. Not merged to `main` (Maxine).
 5. **Switch the PC to an up-to-date main.** `git switch main`, `git pull`.
 

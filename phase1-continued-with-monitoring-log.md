@@ -28,6 +28,19 @@ The **current build log** of the Shipping Crate Designer from **#99** on (Maxine
 
 **Response:** "waiting for data" is expected until stages are logged on the PC; this log started; next: merge the PRs, then M1 in Claude Code on the PC.
 
+<a id="entry-100"></a>
+## #100 — Why the machine panels stay empty on Windows · 2026-12-14 · ☐
+
+> why not ? Machine panels (CPU, disk, load) stay empty on Windows, because we're not running the sampler.
+
+**Steps**
+1. Read the monitor's sampler (`sampler/sampler.py`, `sampler/attribution.py`): it uses `os.getloadavg()` (absent on Windows: the first sample fails), `df -k`, `iostat`, `ps -axww` (Unix commands) and `memory_pressure` (macOS only).
+2. Answered: the sampler is macOS-only, so it can't run on Windows at all. Options: leave the panels empty (not needed for the workflow timings), and/or ask the author for Windows support (e.g. psutil); drafted a note for the author.
+
+**Files changed:** `phase1-continued-with-monitoring-log.md`, `HANDOFF.md` (next entry #101).
+
+**Response:** the sampler is macOS-only; leave the panels empty for now and ask the author for Windows support.
+
 # Part 2 — The chat, word for word
 
 ## 2026-12-14 · Entry #99 — waiting for data
@@ -39,3 +52,13 @@ The **current build log** of the Shipping Crate Designer from **#99** on (Maxine
 
 **Claude:**
 The monitor is in place on your PC at the pinned version (`3e62455`), and the server is running. "Waiting for data" is expected for now. The machine panels (CPU, disk, load) stay empty on Windows, because we're not running the sampler. The workflow panels fill in once stages are logged on the PC; nothing has been logged there yet, since everything so far ran in my cloud workspace. Within about 30 seconds, the Work items tab should list `hadrian integrate-workflow-monitoring`: that's the poller reading your PC's git branches. The first real timings arrive when M1 starts: in Claude Code on your PC, `new_step_branch.py` logs the first `chunk-start`. `phase1-continued-with-monitoring-log.md` is started as the current build log from #99 on; `Agentic Workflow Monitoring Log.md` closes at #98, and CLAUDE.md, HANDOFF.md and the README point to the new file. It's pushed and already on your PC. To start phase 1 again: (1) merge PR #5 (`fix/a14-waste-ratio`) on GitHub; (2) merge `integrate-workflow-monitoring`: https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/compare/main...integrate-workflow-monitoring; (3) in PowerShell, in the project folder: `git switch main`, `git pull`, then `claude`, and say "Read HANDOFF.md and continue with M1". It creates M1's branch with `new_step_branch.py`, and M1 appears on your dashboard as the first measured work item, under the plan `phase1`.
+
+## 2026-12-14 · Entry #100 — why no machine panels
+
+**Maxine:**
+> why not ? Machine panels (CPU, disk, load) stay empty on Windows, because we're not running the sampler.
+
+**What was run:** read `monitor/src/agentic_dev_monitor/sampler/sampler.py` and `attribution.py`.
+
+**Claude:**
+Because the sampler is written for macOS, so on Windows it can't take a single reading. I checked its code (`monitor/src/agentic_dev_monitor/sampler/sampler.py`). For each sample it calls: `os.getloadavg()` for the load, which doesn't exist on Windows, so the sampler stops with an error on its first sample; `df -k` for free disk, `iostat` for disk speed and `ps -axww` for CPU and memory per process, which are Unix commands Windows doesn't have; and `memory_pressure` for free memory, which is macOS only. So it isn't a switch we left off: the sampler needs a Windows version before those panels can fill. Your options: (1) leave the machine panels empty; they're not needed for the workflow timings, which is what we're measuring; (2) ask the monitor's author for Windows support in the sampler, for example using `psutil`, which reads the same numbers on Windows, Mac and Linux. That fits their "send me anything that doesn't work". You could send: "On Windows the sampler can't run: `os.getloadavg()` doesn't exist there, and `df`, `iostat`, `ps` and `memory_pressure` aren't available. Could the sampler support Windows (e.g. via psutil)? Also, bin/start's `os.kill(pid, 0)` check terminates the process on Windows." My suggestion: (1) for now, plus send (2), so it arrives with a later pin.

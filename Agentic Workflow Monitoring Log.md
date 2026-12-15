@@ -253,6 +253,19 @@ The **build log of the agentic-dev-monitor integration** and the work after it (
 
 **Response:** no question pending; explained cloud vs local and how to check.
 
+<a id="entry-95"></a>
+## #95 — Keep this chat; continue it on the PC · 2026-12-14 · ☐
+
+> 1./ i do not want to lose this chat 2/ i want to continue this chat on my PC how do i do it
+
+**Steps**
+1. Answered (1): the chat is saved in Maxine's Claude account and opens from any device; its content from #81 on is also in this log on GitHub.
+2. Answered (2): open this chat in the Claude desktop app on the PC; to give it the PC's files, "Add folder" from the + menu (project folder). Limit: this chat's work still runs in the cloud, so the PC dashboard can't measure it; measured builds run in Claude Code on the PC (`claude`), which continues from HANDOFF.md and this log at #96.
+
+**Files changed:** `Agentic Workflow Monitoring Log.md`, `HANDOFF.md` (next entry #96).
+
+**Response:** the chat isn't lost; how to open it on the PC and link the PC's folder; measured builds need Claude Code on the PC.
+
 # Part 2 — The chat, word for word
 
 ---
@@ -538,3 +551,17 @@ Got it, the PC. You're typing on your PC, but this session doesn't run on it: I 
 
 **Claude:**
 I'm not asking you anything that needs an answer. Sorry, that came out confusing. You only need to do two things on GitHub: merge PR #5, then open and merge the PR for `integrate-workflow-monitoring`. The other point is just how things are wired, and it matters for the dashboard. The window you're typing in is on your PC, but the tools I run on are not: my commands run in a Linux machine named `vm`, in the folder `/home/claude/hadrian-shipping-crate-designer`, and the only computer this chat can reach is your Mac (ganymede). That usually means the session was started as a cloud or remote session. Its window can be on your PC while the work happens in the cloud. Quick check, if you like: in PowerShell on the PC, run `git -C X:\Development\python\Hadrian-Shipping-Crate-Designer branch`. If `integrate-workflow-monitoring` isn't listed, nothing from this chat has reached your PC, which confirms it. Why it matters: the dashboard on your PC only sees work done on your PC. To get that, start a new Claude Code session that runs locally, by typing `claude` in PowerShell in the project folder, and follow HANDOFF.md §00. If you're happy to keep working here instead, we can: everything still gets built, tested and pushed, only the stage timings land on my test monitor rather than your dashboard.
+
+---
+
+## 2026-12-14 · Entry #95 — keep this chat; continue it on the PC
+
+**Maxine:**
+> 1./ i do not want to lose this chat 2/ i want to continue this chat on my PC how do i do it
+
+**Claude:**
+1. You won't lose this chat. It's saved in your Claude account, not on any one computer, so you can open it from the Claude app or claude.ai on your PC, Mac or phone and keep typing in it. On top of that, everything we did is on GitHub: `Agentic Workflow Monitoring Log.md` has this chat from #81 on, your messages word for word and my replies in full, plus HANDOFF.md, the code and the reports, on `integrate-workflow-monitoring`.
+
+2. To continue this chat on the PC: open the Claude desktop app on the PC and find this chat in your chat list. You can keep talking to me there, exactly as now. To let me work on your PC's files, in this chat in the desktop app on the PC, use the + menu, choose "Add folder" and pick `X:\Development\python\Hadrian-Shipping-Crate-Designer`. Then my file tools reach your PC instead of the Mac. The limit: even linked, my work still runs in the cloud, through a small sandbox on your PC at most. Your PC's dashboard only measures agents that run on the PC itself, so this chat can't feed it. For that, the build has to run in Claude Code on the PC (`claude` in PowerShell in the project folder). That session starts fresh, but nothing is lost: it reads HANDOFF.md and the log, which hold everything from this chat, and carries on at #95.
+
+So my suggestion: keep this chat as the place we talk things through; it stays in your account. Do the building in Claude Code on the PC, so M1 shows up on your dashboard. Either way, merge the two PRs first.

@@ -85,6 +85,7 @@ def test_wrong_scale_rejected_in_sorted_check(tmp_path, settings_default):
     """
     # Write a GLB with the wrong scale: mm instead of metres
     import trimesh
+
     trimesh.creation.box(extents=[100.0, 80.0, 60.0]).export(str(tmp_path / "D.glb"))
     path = write_manifest(tmp_path, [manifest_part("D", dims=(100.0, 80.0, 60.0))])
     with pytest.raises(IntakeError) as info:

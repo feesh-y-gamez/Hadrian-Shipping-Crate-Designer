@@ -273,9 +273,9 @@ def test_candidates():
             break
     else:
         # M3 may choose a different layout for cost reasons; verify 2x2 exists
-        assert any(
-            lay.nx == 2 and lay.ny == 2 for lay in layouts_2x2
-        ), "No 2x2 grid in 4-slot layouts"
+        assert any(lay.nx == 2 and lay.ny == 2 for lay in layouts_2x2), (
+            "No 2x2 grid in 4-slot layouts"
+        )
 
     # Case 17: long shaft lies flat (old test_long_shaft_lies_flat)
     # 1564x206x206 box: longest side 1564 horizontal, interior ~(1614, 256, 269)

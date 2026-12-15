@@ -1184,3 +1184,74 @@ From Maxine's start prompt (2026-12-14 23:30:44 PT) to M6's last commit (2026-12
 **Files changed:** this log; `feat/m6-cost`: `presentation/phase-1-part-2/` (7 pages), BLOCKERS.md, HANDOFF.md, `Questions for Maxine.md` (Q-31); main tree: the test-builder skill.
 **Still to do:** Maxine to decide on PRs and merging (B-1, B-3, B-9), Q-31 and B-8. Next build step: M7.
 **Response:** On plan, 98% coverage, 85/94, 1 h 58 min. The presentation "Phase 1 part 2 (½-way point analysis)" with the test plan is in `presentation/phase-1-part-2/`. All six branches are pushed, none merged.
+
+<a id="entry-111"></a>
+## #111 — Merge request, stopped; local folder switched to feat/m6-cost · 2026-12-15 · ☑
+
+> i do not see the new presentation folder in /presentation
+
+> marge everything please into main
+
+> thats because you skipped the PRs
+
+> stop / STOP
+
+> lets just use the branch version  make sure its pushed. can you update the local folder to that branch plz
+
+> m6 i mean
+
+**Steps:**
+1. **Where the folder is.** The presentation is on `feat/m6-cost`, which was checked out in the `../hadrian-m6` worktree. The main folder was on `feat/m1-config-model`, so the folder wasn't there. Gave the path and the GitHub link.
+2. **Merge into main, then stopped.** Planned PR #5, then one PR per step for M1–M6, merged in order. Maxine is right that stage 6, the PRs, had been held the whole run. The first command, `gh pr merge 5 --merge`, **ran before Maxine stopped it: PR #5 (the A14 fix, `fix/a14-waste-ratio`) is merged into `main`** (2026-12-15 09:52:58 UTC). Nothing else was merged, and no M1–M6 PRs were opened.
+3. **Local folder on the M6 branch.** Checked `feat/m6-cost` = `origin/feat/m6-cost` = `9021099` (pushed). Detached the `../hadrian-m6` worktree, which keeps the same commit, so the branch could be checked out here. The main folder is now on `feat/m6-cost`, and `presentation/phase-1-part-2/` is in it.
+
+**Files changed:** this log, not committed yet. The conversation log is also uncommitted.
+**Still to do:** Maxine decides whether to keep PR #5 on main or revert it, and when to open PRs for M1–M6.
+**Response:** PR #5 had already merged when the stop came; nothing else touched main. The folder is now on `feat/m6-cost`, which is pushed and has the presentation.
+
+<a id="entry-112"></a>
+## #112 — Build timeline tab · 2026-12-15 · ☐
+
+> dont mess this up be careful
+
+> the new presentation stuff is missing the build timeline tab
+
+**Steps:**
+1. **Look at how the pages show build time.** The build-time table only sat inside page 5, "How we got here". It had no tab of its own.
+2. **Write the build timeline page.** Added `presentation/phase-1-part-2/7_build_timeline.html`, in the same CSS and layout as the other pages.
+   - **Summary tiles:** 1 h 58 min, 20 agent runs, 7 send-backs, 3 agents at once from 00:46.
+   - **Gantt chart, 23:30–01:30 PT:** an editor bar and a stages 3–5 bar per step, an orange marker for each send-back, and the done time.
+   - **Per-step table:** from log #110.
+   - **Every event with its time:** every agent start, send-back, re-run and rule change, read from the session transcript.
+3. **Add the tab to every page and the index.** A "7 Build timeline" tab in the nav of all 8 pages, a card on the index, and the test plan's footer now leads on to page 7.
+4. **Check it in the browser.** Used a temporary local static server, stopped afterwards; the temporary `launch.json` entry was reverted.
+   - **Checked:** the chart renders; all 8 pages have the tab; the footers chain 6 → 7; the index card is there; no console errors.
+   - **Fixed:** the first draft lacked the M1 and M2 send-back markers (23:49, report files). I added them, so the chart shows 7.
+5. **Log it; ask before commit and push.** Not committed or pushed yet. That waits for Maxine's OK.
+
+**Files changed:** `presentation/phase-1-part-2/` (new `7_build_timeline.html`, plus the nav on the 7 existing pages), this log.
+**Response:** Added the Build timeline tab and page, checked it in the browser, and asked before committing and pushing to `feat/m6-cost`.
+
+<a id="entry-113"></a>
+## #113 — Part 2 tabs: How we started, Build timeline, Test plan · 2026-12-15 · ☐
+
+> it seems the problem is we have a "how we got here" tab in both presentation and the phase 1 part 2 stuff. but they are the same, what we need is the build timeline added to this in the phase 1 part2 stuff. i think our build timeline replaces "how we got here" in the phase 1 part 2 stuff. make sense
+
+> ?
+
+> acatually keep both tabs but name how we got here to "how we started" then do "build timeline"
+
+> ( this is in phase 1 - part 2 only ! )
+
+**Steps:**
+1. **Find every link to How we got here.** In the part 2 set, only the nav, the index card and the footers link to it.
+2. **Make the build timeline page 5.** First draft: the build timeline replaced "How we got here". Then Maxine changed it to keep both. This replaces the "7 Build timeline" tab of #112.
+3. **Update tabs, index card and footers.** **Only in `presentation/phase-1-part-2/`.** The earlier set in `presentation/` is not touched (checked with `git status`).
+   - The nav on all 8 pages now reads: Index, 1 Architecture, 2 Agentic workflow, 3 Current state, 4 What is left, **5 How we started** (`3_how_we_got_here.html`, restored from the commit and renamed in its title and heading), **6 Build timeline** (`3_build_timeline.html`, replacing `7_build_timeline.html`), **7 Test plan**, then the earlier set.
+   - The index cards match: 5 How we started, 6 Build timeline, 7 Test plan.
+   - The footers chain 4 → 5 → 6 → 7.
+4. **Check it in the browser.** Each page highlights its own tab, which fixed one miss in the first draft: the build timeline's own tab was not highlighted. The footers chain correctly, there are no broken links, and there are no console errors. The temporary server was stopped and `launch.json` reverted.
+5. **Log it; ask before commit and push.** Not committed or pushed. That waits for Maxine's OK.
+
+**Files changed:** `presentation/phase-1-part-2/`: all 7 pages' nav, the new `3_build_timeline.html`; this log.
+**Response:** Both tabs kept in part 2: "5 How we started", then "6 Build timeline", then "7 Test plan". Checked in the browser; nothing committed yet.

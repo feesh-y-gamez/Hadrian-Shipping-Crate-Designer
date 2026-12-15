@@ -1,6 +1,8 @@
 """design_order(order, settings) -> Design.
 
 M3: each crate's layout is the cheapest of the packer's candidates (tiers, MaxRects).
+M4: each crate is built from positioned catalog members and strengthened until every
+member carries its load (DES-10); a layout no structure can carry is skipped.
 PROTOTYPE: one crate per part ID (M8 replaces this with the cost-based splitter),
 foam as an estimated volume (M5 adds the real foam cut list).
 """
@@ -12,19 +14,19 @@ from decimal import Decimal
 
 from ..config import Settings
 from ..cost.calculator import cost_crate
-from ..model.design import CrateDesign, Design, Lift, PackedUnit, Placement, SplitOption
+from ..errors import DesignError
+from ..model.design import CrateDesign, Design, PackedUnit, Placement, SplitOption
 from ..model.order import Order
-from . import structure
+from . import strength, structure
 from .orient import orientation_of
 from .packaging import pack_part
 from .packer import Item, Layout, candidates
 
 PROTOTYPE_NOTES = [
     "PROTOTYPE: one crate per part ID; the cost-based split comes in M8.",
-    "PROTOTYPE: foam is an estimated volume, not a cut list; the cut list comes in M5.",
-    "PROTOTYPE: no strength check and no independent checker yet (M4, M7).",
-    "PROTOTYPE: simplified design data: no member positions, fastener schedule or "
-    "six-direction securing table yet (M4, M9).",
+    "PROTOTYPE: foam is an estimated volume, not a cut list; the cut list comes in M5. "
+    'Until then the securing table says "foam" where a foam block holds a box.',
+    "PROTOTYPE: no independent checker yet (M7).",
     "PROTOTYPE: a positive max_crate_gross_kg is loaded but not enforced yet; "
     "the per-crate weight cap comes in M8 (Q-19).",
 ]
@@ -36,36 +38,48 @@ def _crate(
     unit: PackedUnit,
     grid: Layout,
     placements: list[Placement],
-    heavy: bool,
     forklift: bool,
     settings: Settings,
 ) -> CrateDesign:
+    """Build, lengthen (DES-05b) and strengthen (DES-10) one crate until it passes.
+    Raises DesignError (DES-10) if no catalog item or extra member makes it strong enough."""
     p, d = settings.packaging, settings.design
     n = len(placements)
-    pieces, outer, lift = structure.build(grid, heavy, forklift, settings)
-    # DES-05(b), Q-18: a crate is never on end. If the best fit would be as tall as it
-    # is long (inside or outside), lengthen it with foam at both ends until it is not.
-    # Each pass adds at least the shortfall to the length and none to the height, so it ends.
-    extra = 0.0
-    while (short_by := max(outer[2] - outer[0], grid.interior[2] - grid.interior[0])) >= 0:
-        step = short_by + p.foam_cut_increment_mm
-        extra += step
-        ix, iy, iz = grid.interior
-        grid = replace(grid, interior=(round(ix + step, 3), iy, iz))
-        pieces, outer, lift = structure.build(grid, heavy, forklift, settings)
-    if extra:
-        placements = [pl.model_copy(update={"x": pl.x + extra / 2}) for pl in placements]
-    lumber_kg = structure.lumber_mass_kg(pieces, settings)
-    lumber_m3 = structure.piece_volume_m3(pieces)
-    inside_m3 = grid.volume_mm3 / 1e9
-    boxes_m3 = sum(pl.size[0] * pl.size[1] * pl.size[2] for pl in placements) / 1e9
-    taken_m3 = boxes_m3 + structure.piece_volume_m3(pieces, {"floor_bearer", "blocking", "support"})
-    foam_m3 = max(inside_m3 - taken_m3, 0.0)
-    ol, ow, oh = (x / 1000 for x in outer)
-    fastener_kg = 2 * (ol * ow + ol * oh + ow * oh) * d.fastener_mass_kg_per_crate_m2
-    parts_kg = unit.part_mass_kg * n
-    pack_kg = unit.packaging_mass_kg * n + foam_m3 * p.foam_density_kg_m3
-    gross = parts_kg + pack_kg + lumber_kg + fastener_kg  # DES-11
+    tier_z0 = [t.z0 for t in grid.tiers]
+    choice = structure.initial_choice(settings, forklift)
+    original, extra = placements, 0.0
+    while True:
+        frame = structure.build(grid.interior, placements, tier_z0, forklift, choice, settings)
+        outer = frame.outer
+        # DES-05(b), Q-18: a crate is never on end. If the best fit would be as tall as it
+        # is long (inside or outside), lengthen it with foam at both ends until it is not.
+        # Each pass adds at least the shortfall to the length and none to the height.
+        short_by = max(outer[2] - outer[0], grid.interior[2] - grid.interior[0])
+        if short_by >= 0:
+            step = short_by + p.foam_cut_increment_mm
+            extra += step
+            ix, iy, iz = grid.interior
+            grid = replace(grid, interior=(round(ix + step, 3), iy, iz))
+            placements = [pl.model_copy(update={"x": pl.x + extra / 2}) for pl in original]
+            continue
+        members = frame.members
+        lumber_kg = structure.lumber_mass_kg(members, settings)
+        inside_m3 = grid.volume_mm3 / 1e9
+        boxes_m3 = sum(pl.size[0] * pl.size[1] * pl.size[2] for pl in placements) / 1e9
+        taken_m3 = boxes_m3 + structure.volume_m3(members, grid.interior)
+        foam_m3 = max(inside_m3 - taken_m3, 0.0)
+        ol, ow, oh = (x / 1000 for x in outer)
+        fastener_kg = 2 * (ol * ow + ol * oh + ow * oh) * d.fastener_mass_kg_per_crate_m2
+        parts_kg = unit.part_mass_kg * n
+        pack_kg = unit.packaging_mass_kg * n + foam_m3 * p.foam_density_kg_m3
+        gross = parts_kg + pack_kg + lumber_kg + fastener_kg  # DES-11
+        checks = strength.check(
+            frame, placements, [unit.mass_kg] * n, grid.interior, gross, settings
+        )
+        failed = [c for c in checks if not c.ok]
+        if not failed:
+            break
+        choice = strength.strengthen(frame, failed[0], placements, grid.interior, settings)
     crate = CrateDesign(
         crate_no=crate_no,
         contents=label,
@@ -73,9 +87,13 @@ def _crate(
         outer=outer,
         placements=placements,
         units=[unit] * n,
-        cut_list=pieces,
-        lift=Lift(kind="forklift" if forklift else "handholds", details=lift),
-        lumber_volume_m3=round(lumber_m3, 4),
+        members=members,
+        cut_list=structure.cut_list(members, settings),
+        fasteners=structure.fasteners(members, settings),
+        restraints=structure.restraints(placements, members, settings),
+        strength_checks=checks,
+        lift=frame.lift,
+        lumber_volume_m3=round(structure.volume_m3(members), 4),
         lumber_mass_kg=round(lumber_kg, 1),
         fastener_mass_kg=round(fastener_kg, 2),
         packaging_mass_kg=round(pack_kg, 1),
@@ -113,7 +131,7 @@ def design_order(order: Order, settings: Settings) -> Design:
         layouts = candidates(items, wall, gap, base_h, tier_step, settings.design.max_waste_ratio)
         # Spec §4.3 step 5: score each layout by the finished crate's cost. Not-on-end
         # layouts first (DES-05b), then the lowest cost, the smaller interior, the fixed order.
-        best = None
+        best, failure = None, None
         for index, layout in enumerate(layouts):
             placements = [
                 Placement(
@@ -130,23 +148,37 @@ def design_order(order: Order, settings: Settings) -> Design:
                 )
                 for no, slot in enumerate(layout.slots, 1)
             ]
-            # DES-08/09: decide the lift from the finished crate's gross weight.
+            # DES-08/09: decide the lift from the finished crate's gross weight. A layout
+            # no structure can carry (DES-10) is skipped; the splitter avoids it (M8).
+            crate = None
             for forklift in (False, True):
-                crate = _crate(
-                    len(crates) + 1,
-                    f"{n} × {part.name} ({part_id})",
-                    unit,
-                    layout,
-                    placements,
-                    heavy,
-                    forklift,
-                    settings,
-                )
-                if forklift or crate.gross_kg <= settings.design.person_lift_max_kg:
+                try:
+                    built = _crate(
+                        len(crates) + 1,
+                        f"{n} × {part.name} ({part_id})",
+                        unit,
+                        layout,
+                        placements,
+                        forklift,
+                        settings,
+                    )
+                except DesignError as exc:
+                    failure = exc
+                    continue
+                if forklift or built.gross_kg <= settings.design.person_lift_max_kg:
+                    crate = built
                     break
+            if crate is None:
+                continue
             score = (layout.on_end, crate.cost.total, layout.volume_mm3, index)
             if best is None or score < best[0]:
                 best = (score, crate)
+        if best is None:
+            raise DesignError(
+                f"part {part_id}: no crate layout passes the strength rules: {failure.message}",
+                part_id=part_id,
+                rule="DES-10",
+            )
         chosen = best[1]
         crates.append(chosen)
     split = SplitOption(  # PROTOTYPE: the only split until M8 (SPL-06 alternatives)

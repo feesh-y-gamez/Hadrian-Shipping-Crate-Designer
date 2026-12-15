@@ -74,7 +74,7 @@ Runtime dependency list (complete): `fastapi`, `uvicorn`, `jinja2`, `pydantic`, 
 - `model/` imports nothing from the app. Everything else may import `model/` and `config.py`.
 - `checker/` imports **only** `model/` and `config.py`. In particular it never imports `design/` or `cost/` (DES-12 independence). `tests/test_architecture.py` walks the imports with `ast` and fails on any violation.
 - `design/` does not import `intake/`, `blueprint/`, `storage/` or `web/`. It only sees an `Order` (ORD-10).
-- `blueprint/` renders from the `Design` data only (BLP-16).
+- `blueprint/` renders from the `Design` data only (BLP-16). It and `web/` may call the cost component's display helpers (`cost.calculator.display_lines`, `total_of`): formatting and summing of the stored costs only, never a recalculation (CST-07, CST-10; M6).
 - `web/` is the only package that knows about HTTP.
 
 ### 2.3 Run flow (one click)
@@ -274,6 +274,7 @@ A pure function `cost_crate(crate: CrateDesign, settings) -> CrateCost`, all in 
 - Oversize if longest outer dimension (ft) **>** `oversize_length_ft`. Overweight if gross lb **>** `overweight_lb` (CST-06).
 - Unit constants (mm→in, kg→lb, mm²→ft²) are physical constants in `units.py`, not business values.
 - Values are rounded with `ROUND_HALF_UP` to 0.01 only when formatted (CST-08).
+- **Display (CST-07, M6).** `total_of(costs)` is the exact line-by-line order total. `display_lines(cost)` gives each line rounded to the cent, then moves at most one cent on the lines that rounding moved furthest (ties in line order) so the shown lines add up to the shown total (Q-30). The blueprint shows every line per crate, and an order table with one column per crate plus the total; the page shows the same table. Each column adds up to its total; across a row the crate amounts may differ from the total by a cent.
 
 ### 4.5 Checker (`checker/`) — DES-12
 

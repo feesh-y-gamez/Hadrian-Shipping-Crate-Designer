@@ -33,7 +33,7 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Weight cap | `max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53) | M8 |
 | Structure | ~~fixed member choices, blocking round the group, no strength check~~ M4: positioned catalog members (sheets and boards cut to stock size), bearers under every unit, blocking round every heavy unit, hold-downs, the fastener schedule, the six-direction restraint table (foam named `foam` until M5), simple-beam strength checks with stronger item or extra member, else DES-10 | M4 (done) |
 | Foam | ~~an estimated volume and block count, no cut list~~ M5: grid decomposition, greedy merge, cut sizes, F1…Fn foam cut list on the blueprint, restraint table names the blocks | M5 (done) |
-| Cost | the full formula, not yet checked against a hand calculation | M6 |
+| Cost | ~~the full formula, not yet checked against a hand calculation~~ M6: every line per crate and in total on the blueprint and the page, shown lines add up to the shown total (CST-07); hand calculation in the M6 tests | M6 (done) |
 | Checker | not wired in | M7 |
 | Blueprint | views, packing list, cut list, steps, cost, assumed values; marked PROTOTYPE | M9 |
 | Storage, web | working; no logging file, minimal error tests | M10, M11 |
@@ -49,7 +49,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** a bad key or value stops start-up with `config error: <key>: <reason>`; the hash is stable.
 **Requirements:** CFG-01…06, DEP-05.
 
-## M2 — Order intake and geometry ☐
+## M2 — Order intake and geometry ☑ *(validated in run 8, 2026-12-15)*
 
 - `scripts/make_fixtures.py`: synthetic GLBs and manifests (long, heavy, tiny, cube, wrong scale, missing list, bad fields, `../` path, `<script>` name).
 - `intake/manifest_file.py`: parts.json → `Order`; validation errors name the part and field; path confinement; order lines; stable `order_id`.
@@ -58,7 +58,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** the sample manifest loads as **9 lines, 33 parts, 621.9 kg**, and every bad fixture fails with a clear error.
 **Requirements:** ORD-01…09, NFR-07 (clear errors).
 
-## M3 — Packaging and packing one crate ☐
+## M3 — Packaging and packing one crate ☑ *(validated in run 9, 2026-12-15)*
 
 - `design/packaging.py`: part → `PackedUnit` (envelope + 34 mm per axis); parts over 30 kg are rejected.
 - `design/orient.py`: the 6 axis-aligned orientations.
@@ -83,7 +83,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** every unit face has a gap of ≤ 3 mm to a unit, member or foam block; same input gives the same blocks.
 **Requirements:** DES-07 (gaps), DES-18.
 
-## M6 — Cost ☐
+## M6 — Cost ☑ *(validated in run 12, 2026-12-15)*
 
 - `cost/calculator.py`: material, fastener allowance, labor, freight (dimensional weight), packaging, oversize and overweight surcharges, all in `Decimal`.
 

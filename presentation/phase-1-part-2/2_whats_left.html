@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phase 1 part 2 (½-way point analysis): what is left</title><style>
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#14181f;--mute:#4a5565;--line:#d5dae2;--accent:#1f5fbf;--ok:#17803d;--warn:#b45309;--bad:#b42318;--grey:#8a94a4;--okbg:#e3f5ea;--warnbg:#fdf0dc;--badbg:#fde8e6;--greybg:#eceff3;--accbg:#e6eefb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--card:#171d27;--ink:#eef1f6;--mute:#aab3c2;--line:#2c3544;--accent:#6aa3ff;--ok:#4cd07f;--warn:#f0a24a;--bad:#ff7b6e;--grey:#8590a3;--okbg:#12301f;--warnbg:#3a2a10;--badbg:#3d1815;--greybg:#222a37;--accbg:#16263f}}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:1.2rem 1.4rem 4rem}
+nav.top{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+nav.top a{padding:.35rem .8rem;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.8rem;font-weight:600}
+nav.top a.here{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-size:2.4rem;line-height:1.15;margin:.2rem 0 .4rem}
+h2{font-size:1.7rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:3px solid var(--accent)}
+h3{font-size:1.2rem;margin:1.2rem 0 .3rem}
+p.lead{font-size:1.15rem;color:var(--mute);margin:.2rem 0 1rem}
+a{color:var(--accent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.kpi .n{font-size:2.3rem;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--mute);font-size:.8rem}
+ul{padding-left:1.2rem;margin:.4rem 0}li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.78rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--greybg)}
+.pill{display:inline-block;padding:.05rem .6rem;border-radius:999px;font-weight:700;font-size:.72rem;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-grey{background:var(--greybg);color:var(--mute)}.p-acc{background:var(--accbg);color:var(--accent)}
+.bar{height:2.2rem;background:var(--greybg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;padding-left:.8rem;white-space:nowrap}
+.barlabel{display:flex;justify-content:space-between;font-weight:700;margin:.8rem 0 .2rem}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin:.8rem 0}
+.tile{border-radius:10px;padding:.5rem .2rem;text-align:center;font-weight:800;font-size:.9rem;border:2px solid var(--line)}
+.t-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.t-grey{background:var(--greybg);color:var(--mute)}
+.src{color:var(--mute);font-size:.68rem;margin:.3rem 0 0}
+.src a{color:var(--mute)}
+.quote{border-left:5px solid var(--accent);padding:.1rem .8rem;margin:.4rem 0;color:var(--ink);font-style:italic;font-size:.85rem}
+.timeline{position:relative;margin:1rem 0 1rem 1rem;padding-left:1.6rem;border-left:5px solid var(--accent)}
+.ms{position:relative;margin-bottom:1.4rem}
+.ms::before{content:attr(data-n);position:absolute;left:-2.95rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg)}
+.ms .meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.75rem;color:var(--mute)}
+.ms h3{font-size:1.4rem;margin:.1rem 0 .3rem}
+.chip{display:inline-block;padding:.05rem .55rem;border-radius:8px;background:var(--accbg);font-size:.72rem}
+.foot{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1rem;border-top:2px solid var(--line);font-weight:700}
+.note{background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:.6rem 1rem;margin:1rem 0;font-size:.8rem}
+.hbar{display:flex;align-items:center;gap:.6rem;margin:.25rem 0;font-size:.8rem}
+.hbar .lab{width:6.5rem;flex:none;color:var(--mute)}
+.hbar .b{height:1.2rem;background:var(--accent);border-radius:6px;min-width:3px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media print{body{background:#fff}.wrap{padding:0}}
+</style></head><body><div class="wrap"><nav class="top"><a href="index.html">Index</a><a href="4_architecture.html">1 Architecture</a><a href="5_agentic_workflow.html">2 Agentic workflow</a><a href="1_current_state.html">3 Current state</a><a href="2_whats_left.html" class="here">4 What is left (phase 1)</a><a href="3_how_we_got_here.html">5 How we started</a><a href="3_build_timeline.html">6 Build timeline</a><a href="6_test_plan.html">7 Test plan</a><a href="../index.html">Earlier set (phase 1 part 1)</a></nav>
+<h1>4. What is left in phase 1</h1>
+<p class="lead">Phase 1 part 2 (½-way point analysis). Six milestones (M7 to M12), no open conflicts, seven new open questions, and six branches to push and merge. Nothing is blocked today: every question has a default in use.</p>
+
+<h2>Key gaps, most important first</h2>
+<p class="note"><b>Closed since the last version (M1 to M6):</b> per-key config tests and strength ratings (M1); <code>schema_version</code> check and bad-input fixtures (M2); tiers and MaxRects (M3); strength check, fastener schedule, blocking and hold-downs (M4, DES-10); foam blocks and the foam cut list (M5, DES-18); cost proven by hand calculation, and every line on the page and the blueprint (M6, CST-01 to CST-11). Runs 7 to 12 found 0 conflicts.</p>
+<p>Ranked against the plan, requirements and spec. Maxine's rule: gaps are fine; going against intent, requirements or spec is not (<a href="../../Phase_1_BUILD_LOG.md#entry-34">#34</a>).</p>
+<table><tr><th>#</th><th>Gap</th><th>Where it comes from</th></tr>
+<tr><td><b>1</b></td><td><b>Nothing from M1 to M6 is merged</b><br>Six stacked branches, pushed to GitHub on 2026-12-15 with no PRs yet. PR #5 (the A14 fix, which M1 is built on) is still open. PRs and merges need Maxine's OK.</td><td class="src" style="font-size:.7rem"><a href="../../BLOCKERS.md">BLOCKERS</a> B-1, B-3, B-9; log #110</td></tr>
+<tr><td><b>2</b></td><td><b>No independent checker (DES-12)</b><br>Blueprints are published unchecked. Planned in M7 and M10.</td><td class="src" style="font-size:.7rem">compliance run 12, B4; plan.md M7</td></tr>
+<tr><td><b>3</b></td><td><b>No order splitting; weight cap not enforced</b><br>One crate per part ID, no cost-based split (SPL-03 to 06). A positive <code>max_crate_gross_kg</code> is ignored (DES-16). <code>alternatives[]</code> is empty. Planned in M8, which also carries the speed risk below.</td><td class="src" style="font-size:.7rem">compliance run 12, B1, B5, B8; <a href="../../Questions%20for%20Maxine.md#q-19">Q-19</a></td></tr>
+<tr><td><b>4</b></td><td><b>Blueprint pieces missing</b><br>Front view (BLP-04), the six-direction securing table on the blueprint (BLP-09; the restraint data exists since M4), split rationale (SPL-06), PDF print test (BLP-01), re-render from JSON (BLP-16). Planned in M9.</td><td class="src" style="font-size:.7rem">plan.md M9; compliance run 12, C</td></tr>
+<tr><td><b>5</b></td><td><b>Run log, UI columns, end-to-end test, README</b><br>NFR-05 JSON-lines log (M10); line mass and packed-size columns (UI-02, M11); real-server test (NFR-02, M12).</td><td class="src" style="font-size:.7rem">compliance run 12, C</td></tr>
+<tr><td><b>6</b></td><td><b>Placeholder values</b><br>Strength ratings, skid span, hold-down size and all prices are assumed values in the config. Real values need no code change. Each is a phase 2 candidate in Q-31.</td><td class="src" style="font-size:.7rem"><a href="../../Questions%20for%20Maxine.md#q-27">Q-27</a>–<a href="../../Questions%20for%20Maxine.md#q-29">Q-29</a>, <a href="../../Questions%20for%20Maxine.md#q-31">Q-31</a>; plan.md notes</td></tr>
+<tr><td><b>7</b></td><td><b>Test gaps</b><br>9 of 94 requirement IDs have no test: DEP-02, NFR-02, NFR-05, NFR-06, NFR-09, SPL-03, SPL-04, SPL-05, SPL-07. <code>strength.py</code> at 93%. Many old <code>render()</code> tests not folded (B-8). M1 and M2 tests predate Q-26 (B-5). The two P0 boundary tests are not recorded as decided.</td><td class="src" style="font-size:.7rem">log #110; <a href="../../BLOCKERS.md">BLOCKERS</a> B-5, B-8</td></tr>
+</table>
+<p class="src">Source: <a href="../../intent-requirements-spec-check-phase1.md">compliance report (runs 7 to 12)</a>; <a href="../../BLOCKERS.md">BLOCKERS.md</a>; <a href="../../plan.md">plan.md</a>; log <a href="../../Phase_1_BUILD_LOG.md#entry-110">#110</a></p>
+
+<h2>Key open questions</h2>
+<p>New since the last version first, then the questions still open from before. The default is what the code does now. Answered since the last version: <a href="../../Questions%20for%20Maxine.md#q-26">Q-26</a> (one test function per code function, with the cases inside it).</p>
+<table><tr><th>Q</th><th>Question</th><th>Default in use</th><th>Note</th></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-31">Q-31</a></td><td><b>Which halfway-analysis candidates move to phase 2?</b> Real strength values, real skid and fork spacing, bigger hold-downs, foam limited to stock plank sizes, speed for big orders.</td><td>Listed in the build log only; the phase 2 doc is not changed.</td><td>Raised in log #110.</td></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-29">Q-29</a></td><td><b>Simple strength rules chosen for M4</b></td><td>As written in spec §4.3 Strength.</td><td>Raised in M4.</td></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-28">Q-28</a></td><td><b>What span must a skid carry?</b></td><td><code>skid_support_span_mm</code> = 1220 mm.</td><td>Raised in M4.</td></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-27">Q-27</a></td><td><b>Hold-downs must fit inside the 25 mm top foam room</b></td><td>1x4 laid flat; upgrade to 1x6 or add hold-downs.</td><td>Raised in M4.</td></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-30">Q-30</a></td><td><b>Shown cost lines must add up to the shown total</b></td><td>Adjust within each column (largest remainder); across a row a cent may differ.</td><td>Raised in M6.</td></tr>
+<tr><td>Q-24</td><td><b>The monitor's C9 has landed: drop the "until C9" workarounds?</b></td><td>Keep both workarounds.</td><td>On branch <code>integrate-workflow-monitoring</code>, not in this branch's questions file.</td></tr>
+<tr><td>Q-25</td><td><b>Log numbers #101 and #102 used twice again</b></td><td>Nothing pulled or merged; the PC's entries keep their numbers.</td><td>Same branch as Q-24.</td></tr>
+<tr><td colspan="4">Still open from before, unchanged: <a href="../../Questions%20for%20Maxine.md#q-16">Q-16</a> (blocking on all four sides, built), <a href="../../Questions%20for%20Maxine.md#q-12">Q-12</a> (web-sourced packaging prices adopted), <a href="../../Questions%20for%20Maxine.md#q-5">Q-5</a> (PDF print test, decided before M9 closes), <a href="../../Questions%20for%20Maxine.md#q-8">Q-8</a> (review only), <a href="../../Questions%20for%20Maxine.md#q-2">Q-2</a>, <a href="../../Questions%20for%20Maxine.md#q-3">Q-3</a>, <a href="../../Questions%20for%20Maxine.md#q-4">Q-4</a> (changes already made, please confirm), <a href="../../Questions%20for%20Maxine.md#q-6">Q-6</a>, <a href="../../Questions%20for%20Maxine.md#q-7">Q-7</a>, <a href="../../Questions%20for%20Maxine.md#q-14">Q-14</a>.</td></tr></table>
+<p class="src">Source: <a href="../../Questions%20for%20Maxine.md">Questions for Maxine.md</a>; <a href="../../HANDOFF.md">HANDOFF.md, "Now"</a>. Q-24 and Q-25: <code>Questions for Maxine.md</code> on branch <code>integrate-workflow-monitoring</code>.</p>
+<p class="note">Also waiting for Maxine, in <a href="../../BLOCKERS.md">BLOCKERS.md</a>: B-4 (the catalog now counts as assumed values; confirm), B-5 (consolidate the M1/M2 tests under Q-26?), B-8 (fold the old <code>render()</code> tests into one?).</p>
+
+<h2>Plan to finish phase 1</h2>
+<p>Every build step runs the same stages (see page 2). Effort and dates are not estimated in the logs. For scale, M1 to M6 took 1 h 58 min in one run (page 5).</p>
+<table><tr><th>#</th><th>Step and what it needs</th><th>Blocker or risk</th></tr>
+<tr><td><b>&#10003;</b></td><td><s>Push and open the PR for <code>feat/m0-skeleton</code></s><br>Done: PR #4 merged into <code>main</code> (<a href="../../Phase_1_BUILD_LOG.md#entry-64">#64</a>).</td><td>Done.</td></tr>
+<tr><td><b>&#10003;</b></td><td><s>Decide Q-20 and Q-21, then fix A14</s><br>Done: Q-22 (a), 15% waste beyond padding (<a href="../../Phase_1_BUILD_LOG.md#entry-66">#66</a>–<a href="../../Phase_1_BUILD_LOG.md#entry-68">#68</a>). In PR #5.</td><td>Done.</td></tr>
+<tr><td><b>&#10003;</b></td><td><s>M1 to M6</s><br>Done: built and validated, runs 7 to 12, 0 conflicts (<a href="../../Phase_1_BUILD_LOG.md#entry-109">#109</a>).</td><td>Done.</td></tr>
+<tr><td><b>1</b></td><td><b>Merge PR #5, then push the six branches</b><br>Six stacked PRs, or one PR from <code>feat/m6-cost</code>.</td><td>Blocker: Maxine's OK (B-1, B-3, B-9).</td></tr>
+<tr><td><b>2</b></td><td><b>Decide the test clean-ups</b><br>B-5, B-8 and the two P0 boundary tests.</td><td>Blocker: Maxine's decision.</td></tr>
+<tr><td><b>3</b></td><td><b>M7: independent checker</b><br>New branch from <code>feat/m6-cost</code>. Every rule in spec §4.5, re-implemented from the requirements with its own voxel grid; one bad design per rule.</td><td>Risk: a big step, because it re-implements every rule (log #110).</td></tr>
+<tr><td><b>4</b></td><td><b>M8: splitting and full design</b><br>Cost-based split, weight cap (DES-16), 10 runs give identical JSON.</td><td>Risk: speed (B-7), see below.</td></tr>
+<tr><td><b>5</b></td><td><b>M9: blueprint</b><br>Front view, securing table, split rationale; prints on Letter and A4.</td><td>Needs <a href="../../Questions%20for%20Maxine.md#q-5">Q-5</a> decided before it closes.</td></tr>
+<tr><td><b>6</b></td><td><b>M10: storage, pipeline, logging</b><br>A failing check writes nothing; JSON-lines run log.</td><td>Needs M7.</td></tr>
+<tr><td><b>7</b></td><td><b>M11: web app</b><br>Progress indicator, line mass and packed-size columns, error panel, restart finds the last blueprint.</td><td>None named.</td></tr>
+<tr><td><b>8</b></td><td><b>M12: end-to-end test, README, demo</b><br>Real server test under 30 s; trace report fails on any gap; demo to Maxine.</td><td>Blocker: Maxine sees a real blueprint.</td></tr></table>
+<div class="note"><b>Risk for M8: speed (BLOCKERS B-7).</b> A 60-unit crate takes 4–7 s to design (structure, strength, foam). M8's splitter will design many candidate crates per order, and UI-08 allows 30 s in total. M4 and M5 were already sped up from 23–28 s (id maps, a pre-filter, foam cut once per layout, restraints only for the kept crate). The sample order takes about 150 ms today. Decide in M8 whether a time limit or fewer candidates is acceptable (Q-31 item 5).</div>
+<p class="src">Source: <a href="../../HANDOFF.md">HANDOFF.md</a>; <a href="../../BLOCKERS.md">BLOCKERS.md</a>; <a href="../../plan.md">plan.md milestones and notes</a>; log <a href="../../Phase_1_BUILD_LOG.md#entry-110">#110</a></p>
+<div class="foot"><a href="1_current_state.html">← 3 Current state</a><a href="index.html">Index</a><a href="3_how_we_got_here.html">5 How we started →</a></div></div></body></html>

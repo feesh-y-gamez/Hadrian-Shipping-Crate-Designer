@@ -1,6 +1,6 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 11 (M5 — Foam fill). Commit `652ba60` + uncommitted test files (284 tests). Step checked: M5 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 10 and older sections).
+**Latest run:** 2026-12-15, run 12 (M6 — Cost). Commit `58afd39` + uncommitted test files (279 tests). Step checked: M6 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 11 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
 **How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 284 passed, ruff clean, traceability 84/94, 0 hardcoded numbers), check the intent's hard constraints.
 
@@ -11,6 +11,126 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 12 (M6) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `58afd39` (branch `feat/m6-cost`, M6 worktree), + uncommitted test files (stage 3)  
+**Step checked:** M6 — Cost (stage 5 of the editor workflow)  
+**Against:** [intent.md](../Hadrian-Shipping-Crate-Designer/intent.md), [requirements.md](../Hadrian-Shipping-Crate-Designer/requirements.md) (P1 and F rows, focus: CST-01…CST-11), [spec.md](../Hadrian-Shipping-Crate-Designer/spec.md) (focus: §2.2 dependency rules, §4.4 Cost and Display rule), [plan.md](../Hadrian-Shipping-Crate-Designer/plan.md) P0 table Cost row and M6 "Done when".
+
+### Summary (run 12)
+
+- **0 conflicts.** M6 is COMPLIANT.
+- **Intent:** the eight hard constraints are **not broken**. Packaging is modeled (cost included). No requirement is contradicted.
+- **Focus requirements:** CST-01 (cost = sum of all lines), CST-02 (material), CST-03 (fastener allowance), CST-04 (labor), CST-05 (freight with dimensional weight), CST-06 (surcharges strictly > limits), CST-07 (every line per crate and in total on blueprint and page, shown lines add up to shown total), CST-08 (exact decimal, rounded to cent only for display), CST-09 (cost parameters labeled as assumed), CST-10 (separate component), CST-11 (packaging cost: boxes + wrap + foam + packing labor). All verified compliant.
+- **Documents:** spec §4.4 Cost section matches the code. spec §2.2 allows blueprint and web to call only display_lines and total_of (formatting and summing, never recalculation). plan.md P0 table Cost row says "M6 (done)". Q-30's default (adjust within each column, largest remainder) is implemented and working.
+- **Prototype shortcuts:** B1-B5 unchanged. B6-B7 closed in M4-M5. **B3 closed in M6:** cost formula verified against hand calculation to the cent. B8 (`alternatives[]`) remains for M8.
+- **All measurements pass:** pytest 279 passed, ruff clean, traceability 85/94 (+1 from run 11: CST-11 now tested), 0 hardcoded numbers, sample order 3 crates / 1069.8 kg / **USD 6,210.58** / 149 ms (UI-08 ≤ 30 s: ok). Every cost line shown per crate and in total; shown columns add up to shown totals.
+- **Questions:** No new questions raised. Q-30 (shown lines must add up) is implemented with the default (adjust within each column).
+
+### A. Conflicts (run 12)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 12)
+
+B1-B2, B4-B5 as in run 11, unchanged. B6-B7 were closed in M4-M5. **B3 is now closed in M6:**
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (Foam): ~~estimated~~ **Closed in M5:** real foam blocks F1…Fn.
+- **B3 (Cost, closed in M6):** the full formula, verified against a hand calculation to the cent (CST-01, CST-11; plan.md M6 "Done when").
+- B4 (Checker): not wired in (M7).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- B6 (closed in M4): `CrateDesign.members[]`, `fasteners[]`, `restraints[]` filled.
+- B7 (closed in M5): `CrateDesign.foam_blocks[]` filled with `FoamBlock` objects labeled F1…Fn.
+- B8: `Design.alternatives[]` empty until M8.
+- B9 (closed in M3): `Placement.tier` is not 0 for all placements.
+
+### C. Gaps (run 12)
+
+As in run 11, minus the one M6 closed. M6 closed:
+- CST-01 (cost = sum): `cost_crate` lines 64: `total = material + fasteners + labor + packaging + freight + oversize + overweight`. Test verifies the hand calculation.
+- CST-02 (material): lines 38-39: computes area in sqft, multiplies by rate.
+- CST-03 (fastener allowance): line 40: `pct / 100 × material`.
+- CST-04 (labor): line 41: `pieces × minutes ÷ 60 × rate`.
+- CST-05 (freight): lines 56-59: `max(actual lb, dimensional lb) × rate`. Tests verify dense and bulky crates.
+- CST-06 (surcharges): lines 60-62: **strictly >** the configured limits. Tests verify boundary cases at exactly the limit, just under and just over.
+- CST-07 (display): `display_lines` and `total_of` called by blueprint renderer (line 58, 70) and web routes (lines 54-55, 88-90). Blueprint template shows the cost lines table per crate and in total (lines 58-62 and 128-130). Page shows the same. Each shown column adds up to its total (Q-30's default: adjust within column, largest remainder).
+- CST-08 (exact decimal): all calculations use `Decimal`. `money()` rounds to cent only for display with `ROUND_HALF_UP`. Test verifies no drift with many small lines.
+- CST-09 (assumed): cost parameters labeled as assumed in blueprint. `config.assumed_values()` lines 239-249 include the "cost" section. Blueprint template line 138-140 shows the assumed values table.
+- CST-10 (separate component): `cost/calculator.py` is a separate module. Spec §2.2 allows blueprint and web to call only `display_lines` and `total_of` (formatting and summing), never to recalculate. Architecture test enforces this.
+- CST-11 (packaging): lines 43-54: boxes (area × rate + per-box) + wrap (area × layers × rate) + foam (volume × rate) + packing labor (parts × minutes + blocks × minutes). Test verifies the hand calculation for a single-part crate.
+
+Remaining gaps (M7-M12):
+- DES-12 (independent checker, M7) will re-verify DES-01…11, DES-17, DES-18
+- DES-13, DES-14 (designer, splitter determinism end-to-end), DES-16 (M8)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- Storage, web, logging, e2e test (M10-M12)
+
+### Documents against each other and against the code (run 12)
+
+| Check | Result |
+|---|---|
+| intent, requirements, spec | Consistent. requirements.md CST-01…CST-11 unchanged (M6 implements existing requirements). spec §4.4 Cost section matches the code. spec §4.4 Display rule (line 277) implemented by `display_lines` (Q-30's default). spec §2.2 (line 77) allows blueprint and web to call `display_lines` and `total_of` only. |
+| plan.md P0 table | Cost row says "M6 (done)" in Replaced column. M6 heading is ☑ *(validated in run 12, 2026-12-15)*. |
+| Config keys | `[cost]`: all keys present (currency, material_cost_per_sqft, fastener_allowance_pct, labor_rate_per_hour, labor_minutes_per_piece, freight_rate_per_lb, dim_weight_divisor, oversize_length_ft, oversize_surcharge, overweight_lb, overweight_surcharge). All match spec §4.1. `[packaging]`: packaging cost keys present (box_cost_per_m2, box_cost_per_box, wrap_cost_per_m2, foam_cost_per_m3, pack_minutes_per_part, foam_minutes_per_block). |
+| CST-01 (sum) | `calculator.py` line 64: `total = material + fasteners + labor + packaging + freight + oversize + overweight`. Test `test_cost_crate` lines 209-219 verify the sum equals the hand calculation. |
+| CST-02 (material) | Lines 38-39: `sqft = sum(mm2_to_sqft(pc.length_mm * pc.width_mm) * pc.qty ...)`, then `material = sqft * rate`. Test verifies. |
+| CST-03 (fastener) | Line 40: `fasteners = material * pct / 100`. Test verifies. |
+| CST-04 (labor) | Line 41: `labor = pieces * minutes / 60 * rate`. Test verifies. |
+| CST-05 (freight) | Lines 56-59: `gross_lb = kg_to_lb(crate.gross_kg)`, `in3 = outer volume × IN3_PER_M3`, `freight = max(gross_lb, in3 / divisor) × rate`. Tests `test_cost_crate` lines 223-236 verify dense (actual governs) and bulky (dimensional governs) crates. |
+| CST-06 (surcharges) | Lines 60-62: `oversize = surcharge if longest_ft > limit else 0`, `overweight = surcharge if gross_lb > limit else 0`. **Strictly >**, not ≥. Tests `test_cost_crate` lines 237-290 verify boundary cases at exactly the limit, just under and just over. At exactly the configured limit: no surcharge. One step over: surcharge applies. Both surcharges apply independently. |
+| CST-07 (display) | Blueprint: `renderer.py` lines 12 (import), 58 (`display_lines(c.cost)` per crate), 70 (`display_lines(total_of(design.costs))` for the order total). Template `blueprint.html.j2` lines 58-62 (cost lines table with per-crate columns and total column), 128-130 (per-crate breakdown). Web: `routes.py` lines 10 (import), 54-55 (per-crate `cost_lines`), 88-90 (order total `cost_lines`). JS `app.js` lines 59-62 render the table. Tests `test_render_includes_cost_lines_per_crate` and `test_routes_response_includes_cost_lines` verify the blueprint and page include them. |
+| CST-08 (exact decimal) | All calculations use `Decimal` (lines 10, 30-74). `money()` function (lines 30-32) rounds to cent only for display with `ROUND_HALF_UP`. `cost_crate` returns exact values (line 65 comment). Test `test_money` lines 109-117 verify correct rounding (not round-to-even). Test `test_cost_crate` lines 344-353 verify no drift with many small lines. |
+| CST-09 (assumed) | `config.py` lines 226-254: `assumed_values()` includes every section but runtime (line 239-247), including "cost" (line 241). Template `blueprint.html.j2` lines 138-140: assumed values table with key, value, unit. The cost parameters appear in the blueprint's assumed values table. |
+| CST-10 (separate) | `cost/calculator.py` is a separate module. `cost_crate` is a pure function (line 35) that takes a crate and returns itemized cost. Spec §2.2 (line 77) allows blueprint and web to call only `display_lines` and `total_of` (formatting and summing), never to recalculate. `renderer.py` and `routes.py` import only those two functions. Test `test_cost_crate` calls `cost_crate` directly. Architecture test enforces `checker/` and `design/` independence (not changed by M6). |
+| CST-11 (packaging) | Lines 43-54: `boxes = sum(area × rate + per_box ...)`, `wrap = sum(area × rate ...)`, `foam = volume × rate`, `pack_labor = (parts × minutes + blocks × minutes) / 60 × rate`, `packaging = boxes + wrap + foam + pack_labor`. Test `test_cost_crate` lines 150-156 verify the hand calculation for a single-part crate. Lines 322-326 verify packaging scales with units and foam. |
+| Q-30 (shown lines add up) | `display_lines` lines 84-96: round each line to cent, compute the diff between shown total and sum of shown lines, adjust the lines that rounding moved furthest (largest remainder), ties in line order. Test `test_display_lines` lines 411-501 verify the shown lines add up to the shown total in every case. Example 1: material moved furthest, adjusted. Example 2 (Q-30): three lines of 0.005 tied, first in line order adjusted. Real example with 7 lines verified. |
+| Spec §4.4 Display rule | Line 277: "`total_of(costs)` is the exact line-by-line order total. `display_lines(cost)` gives each line rounded to the cent, then moves at most one cent on the lines that rounding moved furthest (ties in line order) so the shown lines add up to the shown total (Q-30). The blueprint shows every line per crate, and an order table with one column per crate plus the total; the page shows the same table. Each column adds up to its total; across a row the crate amounts may differ from the total by a cent." Implementation matches: `total_of` lines 77-81, `display_lines` lines 84-96, blueprint template lines 58-62, web routes lines 54-55 and 88-90. |
+| Plan M6 "Done when" | "a hand-computed single-part crate matches to the cent" ✓. Test `test_cost_crate` lines 132-221: given crate (2 pieces, 1 unit, 3 foam blocks, 100 kg, 1000×500×400 mm outer), compute every line by hand with arithmetic shown in comments, verify exact match to the cent. Material 64.58, fastener 3.23, labor 9.00, packaging 13.69 (boxes 3.00 + wrap 0.28 + foam 2.16 + pack labor 8.25), freight 99.21, oversize 0, overweight 200.00, total 389.71. |
+| Intent hard constraints | Not broken. Wood with nails and screws only (DES-01, DES-02, not changed); always a wooden outer crate (design logic, not changed); one part per box (DES-17, not changed); foam fills gaps (DES-18, M5, not changed); **packaging modeled (DES-17, CST-11: cost included in M6)**; nothing hardcoded (0 literals, compliance check); meshes never shown (UI, not M6); local only (DEP-03, not M6). |
+| Everything in run 11, section D | Still passes (279 tests green, -5 from run 11: old `test_cost.py` deleted, `test_m6_cost.py` added with 11 test functions). |
+
+### D. Verified compliant (run 12)
+
+| Rule | Evidence |
+|---|---|
+| CST-01 (sum) | Cost per crate = material + fastener allowance + labor + packaging + freight + oversize + overweight. `calculator.py` line 64. Test `test_cost_crate` lines 209-219 verify the sum. |
+| CST-02 (material) | Material cost = area in sqft × rate. Lines 38-39. Test verifies. |
+| CST-03 (fastener) | Fastener allowance = pct × material. Line 40. Test verifies. |
+| CST-04 (labor) | Labor = (minutes × pieces ÷ 60) × rate. Line 41. Test verifies. |
+| CST-05 (freight) | Freight = max(actual lb, dimensional lb) × rate. Lines 56-59. Tests verify dense (actual governs) and bulky (dimensional governs). |
+| CST-06 (surcharges) | Oversize when longest > limit, overweight when weight > limit. **Strictly >**. Lines 60-62. Tests verify boundaries: at limit → no surcharge, just over → surcharge, both together → both surcharges. |
+| CST-07 (display) | Each cost line, per crate and in total, shown in currency. Blueprint renderer calls `display_lines` per crate and `total_of` for the order. Template shows cost lines table with per-crate columns and total. Web routes include `cost_lines` in response. JS renders the table. Tests verify blueprint and page include them, and shown lines add up. |
+| CST-08 (exact decimal) | Costs calculated with exact decimal, rounded to cent only for display. All use `Decimal`. `money()` rounds with `ROUND_HALF_UP`. Tests verify correct rounding and no drift. |
+| CST-09 (assumed) | Cost parameters labeled as assumed. `config.assumed_values()` includes "cost" section. Blueprint template shows assumed values table. |
+| CST-10 (separate) | Cost is a separate component. `cost/calculator.py` is separate. Spec §2.2 allows blueprint and web to call only `display_lines` and `total_of` (formatting/summing), never recalculate. Architecture test enforces this (not changed). |
+| CST-11 (packaging) | Packaging cost = boxes + wrap + foam + packing labor. Lines 43-54. Test verifies hand calculation for single-part crate and scaling with units/foam. |
+| Spec §2.2 | Blueprint and web may call `display_lines` and `total_of` only. `renderer.py` line 12, `routes.py` line 10 import them. No `cost_crate` import in blueprint or web. |
+| Spec §4.4 Display rule | `total_of` is exact line-by-line sum. `display_lines` rounds and adjusts so shown lines add up to shown total (Q-30 default). Blueprint and page show cost lines table. Implementation matches spec line 277. |
+| Plan M6 "Done when" | Hand-computed single-part crate matches to cent ✓. Test `test_cost_crate` lines 132-221 prove it. |
+| Intent hard constraints | Not broken. Packaging modeled (CST-11). Nothing hardcoded (0 literals). |
+| Everything in run 11, section D | Still passes (279 tests green). |
+
+### Measurements (sample order; `compliance_check.py` in M6 worktree) (run 12)
+
+pytest 279 passed, ruff clean, traceability 85/94 (+1 from run 11: CST-11), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1069.8 kg, **USD 6,210.58**, design time 149 ms (UI-08 ≤ 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) | Fasteners (DES-02) | Restraints (DES-07) | Cut lists = volumes (BLP-06) | Foam blocks, faces closed (DES-07/18) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001) | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 415.6 (-0.02) | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes | 105 |
+| 2 — 7 × Long steel shaft (PART-002) | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 369.7 (+0.00) | overweight | yes | yes | 83 | 51 | 584 | yes | yes | 57 |
+| 3 — 13 × Irregular aluminum housing (PART-003) | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.4 (-0.02) | overweight | yes | yes | 67 | 35 | 396 | yes | yes | 10 |
+
+**Notable changes from run 11:**
+- Cost: **$6,210.58** total (unchanged from run 11, as expected: M6 changes only the display logic, not the cost calculation itself; the values were already computed in M5).
+- Design time: 149 ms (was 183 ms in run 11; -34 ms, possibly due to test file changes or system load).
+
+All measurements pass. The cost is confirmed to match the main session's measurement (3 crates, 1069.8 kg, USD 6,210.58). Every cost line is shown per crate and in total on the blueprint and page, and the shown columns add up to their shown totals.
+
+---
 
 ## Run 11 (M5) — 2026-12-15
 
@@ -119,6 +239,7 @@ All measurements pass. The increase in gross weight and cost is expected from re
 
 | Run | Date | Step | Conflicts | Outcome |
 |---|---|---|---|---|
+| 12 | 2026-12-15 | M6 — Cost | 0 | COMPLIANT |
 | 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
 | 10 | 2026-12-15 | M4 — Crate structure, strength and weight | 0 | COMPLIANT |
 | 9 | 2026-12-15 | M3 — Packaging and packing | 0 | COMPLIANT |
@@ -871,3 +992,5 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 8 | 2026-12-14 | **M2 — Order intake and geometry**, commit `580e5db` + uncommitted (test builder's tests, 256 total) | 0 | **COMPLIANT.** ORD-01..09, ORD-10 (F), NFR-07 all verified. No new conflicts, no new questions. |
 | 9 | 2026-12-15 | M3 editor, branch `feat/m3-packing`, commit `e41cdad` + uncommitted (test builder's tests) | 0 | **COMPLIANT.** Packer with tiers, MaxRects, baseline limit, waste cap. No new questions. |
 | 10 | 2026-12-15 | M4 — Crate structure, strength and weight, commit `f11a6ee` + uncommitted test files, 278 tests | 0 | **COMPLIANT.** DES-01, 02, 06, 07 (blocking, restraints), 08, 09, 10, 11, BLP-06, 07 verified; all measurements pass; plan.md M4 ☑. |
+| 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
+| 12 | 2026-12-15 | M6 — Cost, commit `58afd39` + uncommitted test files, 279 tests | 0 | **COMPLIANT.** CST-01..11 verified; hand calculation matches to cent; shown lines add up (Q-30 default); all measurements pass; plan.md M6 ☑. |

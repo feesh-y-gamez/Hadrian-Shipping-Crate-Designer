@@ -46,6 +46,30 @@ function showBlueprint(bp) {
   $("blueprint").hidden = false;
 }
 
+function showCostLines(d) {
+  // CST-07: every cost line, per crate and in total
+  const table = $("cost-lines");
+  const head = table.tHead.rows[0];
+  head.textContent = "";
+  cell(head, `Line (${d.currency})`);
+  for (const c of d.crates) cell(head, `Crate ${c.crate_no}`, "n");
+  cell(head, "Total", "n");
+  const body = table.tBodies[0];
+  body.textContent = "";
+  d.cost_lines.forEach((line, i) => {
+    const tr = document.createElement("tr");
+    cell(tr, line.name);
+    for (const c of d.crates) cell(tr, c.cost_lines[i].amount, "n");
+    cell(tr, line.amount, "n");
+    body.appendChild(tr);
+  });
+  const tr = document.createElement("tr");
+  cell(tr, "Total");
+  for (const c of d.crates) cell(tr, c.cost, "n");
+  cell(tr, d.total_cost, "n");
+  body.appendChild(tr);
+}
+
 function showDesign(d) {
   const body = $("crates").tBodies[0];
   body.textContent = "";
@@ -58,6 +82,7 @@ function showDesign(d) {
     body.appendChild(tr);
   }
   $("cost-total").textContent = `Total: ${d.crates.length} crates · ${d.total_gross_kg} kg · ${d.currency} ${d.total_cost}`;
+  showCostLines(d);
   const notes = $("notes");
   notes.textContent = "";
   for (const n of d.notes) { const li = document.createElement("li"); li.textContent = n; notes.appendChild(li); }

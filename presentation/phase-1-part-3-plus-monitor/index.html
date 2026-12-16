@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shipping Crate Designer: Phase 1 part 3 plus the monitor</title><style>
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#14181f;--mute:#4a5565;--line:#d5dae2;--accent:#1f5fbf;--ok:#17803d;--warn:#b45309;--bad:#b42318;--grey:#8a94a4;--okbg:#e3f5ea;--warnbg:#fdf0dc;--badbg:#fde8e6;--greybg:#eceff3;--accbg:#e6eefb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--card:#171d27;--ink:#eef1f6;--mute:#aab3c2;--line:#2c3544;--accent:#6aa3ff;--ok:#4cd07f;--warn:#f0a24a;--bad:#ff7b6e;--grey:#8590a3;--okbg:#12301f;--warnbg:#3a2a10;--badbg:#3d1815;--greybg:#222a37;--accbg:#16263f}}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:1.2rem 1.4rem 4rem}
+nav.top{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+nav.top a{padding:.35rem .8rem;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.8rem;font-weight:600}
+nav.top a.here{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-size:2.4rem;line-height:1.15;margin:.2rem 0 .4rem}
+h2{font-size:1.7rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:3px solid var(--accent)}
+h3{font-size:1.2rem;margin:1.2rem 0 .3rem}
+p.lead{font-size:1.15rem;color:var(--mute);margin:.2rem 0 1rem}
+a{color:var(--accent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.kpi .n{font-size:2.3rem;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--mute);font-size:.8rem}
+ul{padding-left:1.2rem;margin:.4rem 0}li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.78rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--greybg)}
+.pill{display:inline-block;padding:.05rem .6rem;border-radius:999px;font-weight:700;font-size:.72rem;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-grey{background:var(--greybg);color:var(--mute)}.p-acc{background:var(--accbg);color:var(--accent)}
+.bar{height:2.2rem;background:var(--greybg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;padding-left:.8rem;white-space:nowrap}
+.barlabel{display:flex;justify-content:space-between;font-weight:700;margin:.8rem 0 .2rem}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin:.8rem 0}
+.tile{border-radius:10px;padding:.5rem .2rem;text-align:center;font-weight:800;font-size:.9rem;border:2px solid var(--line)}
+.t-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.t-grey{background:var(--greybg);color:var(--mute)}
+.src{color:var(--mute);font-size:.68rem;margin:.3rem 0 0}
+.src a{color:var(--mute)}
+.quote{border-left:5px solid var(--accent);padding:.1rem .8rem;margin:.4rem 0;color:var(--ink);font-style:italic;font-size:.85rem}
+.timeline{position:relative;margin:1rem 0 1rem 1rem;padding-left:1.6rem;border-left:5px solid var(--accent)}
+.ms{position:relative;margin-bottom:1.4rem}
+.ms::before{content:attr(data-n);position:absolute;left:-2.95rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg)}
+.ms .meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.75rem;color:var(--mute)}
+.ms h3{font-size:1.4rem;margin:.1rem 0 .3rem}
+.chip{display:inline-block;padding:.05rem .55rem;border-radius:8px;background:var(--accbg);font-size:.72rem}
+.foot{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1rem;border-top:2px solid var(--line);font-weight:700}
+.note{background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:.6rem 1rem;margin:1rem 0;font-size:.8rem}
+.hbar{display:flex;align-items:center;gap:.6rem;margin:.25rem 0;font-size:.8rem}
+.hbar .lab{width:6.5rem;flex:none;color:var(--mute)}
+.hbar .b{height:1.2rem;background:var(--accent);border-radius:6px;min-width:3px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media print{body{background:#fff}.wrap{padding:0}}
+</style></head><body><div class="wrap"><nav class="top"><a href="index.html" class="here">Index</a><a href="4_architecture.html">1 Architecture</a><a href="5_agentic_workflow.html">2 Agentic workflow</a><a href="1_current_state.html">3 Current state</a><a href="2_whats_left.html">4 Closing phase 1</a><a href="3_how_we_got_here.html">5 How we started</a><a href="3_build_timeline.html">6 Build timeline</a><a href="6_test_plan.html">7 Test plan</a><a href="8_phase_2_draft.html">8 Phase 2 draft</a><a href="../phase-1-part-2/index.html">Earlier: part 2 (½-way)</a><a href="../index.html">Earlier: part 1</a></nav>
+<h1>Shipping Crate Designer</h1>
+<p class="lead">Phase 1 part 3 plus the monitor (the end of phase 1), updated 2026-12-15. M7 to M12 were built on branch <code>agentic-monitoring</code> with agentic-dev-monitor recording every stage. Log: <a href="../../Phase1-with-monitoring-LOG.md">Phase1-with-monitoring-LOG.md</a>.</p>
+<div class="grid">
+<div class="kpi"><div class="n">14 / 14</div><div class="l">plan steps built (P0, M0, M1–M12)</div></div>
+<div class="kpi"><div class="n">425</div><div class="l">tests passing</div></div>
+<div class="kpi"><div class="n">94 / 94</div><div class="l">phase 1 requirements traced to a test (strict)</div></div>
+<div class="kpi"><div class="n">≈13 s</div><div class="l">end-to-end sample order (30 s budget)</div></div>
+</div>
+<div class="card">
+<p style="font-size:1.1rem">Phase 1 is a local Python web server that designs wooden shipping crates for one order and writes a printable blueprint. All of <a href="../../plan.md">plan.md</a> is now built. Maxine's call on 2026-12-15: <b>no more development in phase 1; everything still open moves to phase 2.</b></p>
+<ul>
+<li><b>M7 to M12 built and validated.</b> The independent checker (M7), the cost-based splitter (M8), the blueprint (M9), the pipeline (M10), the web page (M11) and the end-to-end test (M12). Compliance runs 13 to 18; run 18 checked the whole build: COMPLIANT.</li>
+<li><b>Six PRs wait for Maxine.</b> PRs #13 to #18, all against <code>agentic-monitoring</code>. Merge order: #13 → #15 → #14 → #16 → #17 → #18. Nothing is in <code>main</code> yet ("NO MAIN until we are done").</li>
+<li><b>The sample order:</b> 1 crate, 2081 × 1676 × 1194 mm, 1,011.3 kg, USD 5,399.98. Splitting it into 3 crates would cost USD 6,210.58.</li>
+<li><b>Requirements analysis:</b> 74 done, 9 done with a default, 2 partly done (DES-08, DES-18), 8 waiting on a demo, 10 not done. The 48 TODOs (46 from the analysis, 2 from the test plan validation) are on the <a href="8_phase_2_draft.html">phase 2 draft</a> tab.</li>
+<li><b>The test plan is validated.</b> Claude walked all 63 steps of the <a href="6_test_plan.html">M1–M12 test plan</a> against the running app: 57 pass (6 of them set-up or clean-up steps done with a scratch config), 3 pass with a known phase 2 issue, and 3 need a person (print, Safari/Firefox, a clean machine). The walk found 2 new phase 2 items, T-47 and T-48.</li><li><b>The monitor is in.</b> agentic-dev-monitor runs as a submodule. Each plan step is a work item, and each factory stage logs when it starts, ends and hands off. The dashboard shows it live (screenshot on the <a href="5_agentic_workflow.html">agentic workflow</a> tab).</li>
+</ul>
+<p class="src">Source: <a href="../../Phase1-with-monitoring-LOG.md">Phase1-with-monitoring-LOG.md</a>; <a href="../../phase1-requirements-analysis.md">phase1-requirements-analysis.md</a>; <a href="../../plan.md">plan.md</a>; <a href="../../intent-requirements-spec-check-phase1.md">compliance check</a>.</p>
+</div>
+<div class="grid">
+<a class="card" href="4_architecture.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">1. Architecture</h2><p>Layers, UML class and sequence diagrams of the finished phase 1 code, including the checker, splitter, blueprint, pipeline and web page.</p></a>
+<a class="card" href="5_agentic_workflow.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">2. Agentic workflow</h2><p>The Opus editor, the three Sonnet checkers, the monitor that records them, and the bugs they caught in M7–M12.</p></a>
+<a class="card" href="1_current_state.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">3. Current state</h2><p>Every plan step with its validation run and PR, what works, test status.</p></a>
+<a class="card" href="2_whats_left.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">4. Closing phase 1</h2><p>What is left before phase 1 is closed: merging the PRs, the demos and the open questions.</p></a>
+<a class="card" href="3_how_we_got_here.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">5. How we started</h2><p>The timeline from the first planning chat to the end of phase 1, and the workflows we built, now with the monitor.</p></a>
+<a class="card" href="3_build_timeline.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">6. Build timeline</h2><p>M7 to M12: the parallel M8–M10 run, the send-backs and validator runs 13–18.</p></a>
+<a class="card" href="6_test_plan.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">7. Test plan</h2><p>A by-hand check of M1 to M12 in the real app, with the expected results.</p></a>
+<a class="card" href="8_phase_2_draft.html" style="text-decoration:none;color:inherit"><h2 style="border:0;margin:0">8. Phase 2 draft</h2><p>Everything carried into phase 2: the ideas held back, the 48 TODOs from the requirements analysis and the test plan validation and the new theme of many orders.</p></a>
+</div>
+<div class="foot"><span></span><a href="index.html">Index</a><a href="4_architecture.html">1 Architecture →</a></div></div></body></html>

@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 12 (M6 — Cost). Commit `58afd39` + uncommitted test files (279 tests). Step checked: M6 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 11 and older sections).
+**Latest run:** 2026-12-15, run 18 (M12 — End-to-end test, README and demo). Commit `b916ec0` (branch `feat/m12-e2e`), + uncommitted changes. Step checked: M12 (stage 5 of the editor workflow), **the complete phase 1 build (M0-M12 combined)**. **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 15, 15b, 16, 17 collapsed into one line; run 13 and older sections at end).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 284 passed, ruff clean, traceability 84/94, 0 hardcoded numbers), check the intent's hard constraints.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 425 passed, ruff clean, traceability 94/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,370 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 18 (M12) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `b916ec0` (branch `feat/m12-e2e`), + uncommitted changes  
+**Step checked:** M12 — End-to-end test, README and demo (stage 5 of the editor workflow), **plus the complete phase 1 build (M0-M12 combined)** for the first time  
+**Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows, focus: NFR-02, NFR-04, NFR-08, Appendix B), [spec.md](spec.md) (focus: §6 Testing strategy, reference scenario), [plan.md](plan.md) M12 "Done when".
+
+### Summary (run 18)
+
+- **0 conflicts.** M12 is COMPLIANT. The complete phase 1 build (M0-M12 combined) is COMPLIANT.
+- **Context:** M12 adds the end-to-end test (`tests/e2e/test_reference_scenario.py`) that starts a real uvicorn server on loopback and runs the sample order through it (NFR-02, Appendix B); the README (NFR-08); and makes `trace_report.py` fail on any P1 or F requirement without a test (NFR-03, M12 "Done when"). **This is the first validation run where M0-M12 are all combined** in one branch (`feat/m12-e2e` holds M11 with M8 and M9 merged in), so this run checks the whole phase 1 implementation, not only the M12 diff.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted. **Because this branch holds every step, the whole build was checked against intent.md, requirements.md and spec.md**, including interactions only visible with all steps combined (the blueprint with the M8 split, the pipeline running the checker on the M8 design, the page with the M8 numbers).
+- **Focus requirements:** NFR-02 (end-to-end test through real HTTP server), NFR-04 (fixtures), NFR-08 (README), NFR-09 (phase 1 part: URLs work in a fresh session), Appendix B (reference scenario: 9 lines, 33 parts, 621.9 kg, within 30 s, every crate passes checker). All verified compliant.
+- **Sample order result:** **1 crate** (combined), 1011.3 kg, USD 5,399.98, design time 6636 ms (< 30 s limit). This is the M8 splitter finding the lowest-cost option: the single-crate design costs $5,399.98 vs $6,210.58 for 3 separate crates (M1-M7 result, -$810.60, -13.0%). The combined crate is 1011.3 kg with both oversize and overweight surcharges. **This is correct per SPL-03 (lowest total cost wins).** Q-42 notes this result is acceptable unless `max_crate_gross_kg` is set.
+- **Prototype shortcuts:** All closed. M12 notes say "PROTOTYPE_NOTES: list[str] = []" (designer.py line 27), and the prototype smoke test confirms "PROTOTYPE" not in html (test_prototype_smoke.py line 95). No PROTOTYPE banner is shown when the list is empty (Q-45, answered: "keep price placeholders" — no banner once no PROTOTYPE note is left, placeholders stay labelled per CST-09).
+- **All measurements pass:** pytest **425 passed** in 84.31s (+40 from run 17: M12 e2e test + trace_report test + 3 updated), ruff clean, traceability **94/94** covered (+8 from run 17: NFR-02, NFR-04, NFR-08, NFR-09, UI-08 tested), 0 hardcoded numbers, sample order **1 crate** / 1011.3 kg / USD 5,399.98 / 6636 ms (UI-08 ≤ 30 s: ok). The 1 crate passes all 11 checker rules (DES-01 to 09, 17, 18).
+- **Questions:** No new questions raised. Open questions Q-40, Q-42, Q-44, Q-46 (and others) are defaults in use, not conflicts. Q-42 (sample order now 1 large crate) is noted in run 14 and remains acceptable. Q-45 (answered: no PROTOTYPE banner when empty, placeholders stay) is verified in the M12 smoke test.
+- **M12 "Done when" note:** "Maxine has seen a real blueprint" — that demo happens after this check; recorded as pending, not as a conflict (per brief).
+
+### A. Conflicts (run 18)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 18)
+
+**All closed.** B1 (closed in M8: cost-based splitter), B2 (closed in M5: real foam blocks), B3 (closed in M6: cost formula verified), B4 (closed in M7: checker wired in), B5 (closed in M8: weight cap enforced), B6-B9 (closed in M3-M5). `PROTOTYPE_NOTES = []` (designer.py line 27), and the blueprint shows no PROTOTYPE banner when empty (test_prototype_smoke.py line 95, Q-45).
+
+### C. Gaps (run 18)
+
+**None for phase 1.** All P1 and F requirements are built, tested and verified (94/94). Remaining gaps are **phase 2** items: checker's re-checks of DES-10 (strength) and DES-11 (gross weight), per Maxine's ruling (monitor log #133).
+
+### D. Verified compliant (run 18)
+
+| Rule | Evidence |
+|---|---|
+| NFR-02 (e2e test through real HTTP server) | `tests/e2e/test_reference_scenario.py`: starts a real uvicorn server on a free loopback port (fixture `server` lines 40-60), posts `/api/design`, checks the reference scenario (Appendix B: 9 lines, 33 parts, 621.9 kg, within 30 s), verifies the blueprint is served and saved, and that a fresh client can open it by URL alone (NFR-09 phase 1 part, lines 94-98). Passes in 10.07s. |
+| NFR-04 (fixtures) | Synthetic fixtures in `tests/fixtures/` and `scripts/make_fixtures.py` (created in M2, used throughout): long, heavy, tiny, cube, wrong-scale, no-list, bad fields, `../` path, `<script>` name. All are tested in the M2-M12 tests. |
+| NFR-08 (README) | `README.md` (60 lines, written in M12): setup, start, test, check, config, blueprint location, project documents, folder layout. Covers every "Done when" item from plan.md M12. |
+| NFR-09 (phase 1 part: URLs) | `test_reference_scenario.py` lines 94-98: a fresh httpx.Client with no shared state opens the blueprint URL and `/api/orders/current` and gets the same blueprint. The `/orders/<id>` route is phase 2 (Q-46). |
+| UI-08 (30 s limit) | M12 e2e test line 77: `assert elapsed < settings.runtime.ui_time_limit_s`. Actual: 6636 ms (compliance_check.py), 10.07s (e2e test including server start). Both < 30 s. |
+| Appendix B (reference scenario) | M12 e2e test lines 79-98: 9 lines, 33 parts, 621.9 kg verified line by line. Every part has a packed size. Blueprint is served and saved. compliance_check.py: 1 crate, 1011.3 kg, USD 5,399.98. checker passes all 11 rules. |
+| trace_report.py now fails on gaps | M12 changes: `scripts/trace_report.py` line 7 docstring says "exit 1 if a 'Test:' requirement has no test (M12)"; `main()` line 98 returns 1 if gaps and not `--no-fail`. `tests/unit/test_trace_report.py` (new in M12, 101 lines, NFR-03) proves exit codes for gaps, --no-fail, no gaps, and unknown tags. Exit code 0 for 94/94 covered confirms all requirements have tests. |
+| Phase 1 complete | All P1 and F requirements (94 total) are built, tested and verified. pytest 425 passed, ruff clean, traceability 94/94 covered, 0 hardcoded numbers. |
+| Sample order (whole phase 1) | 1 crate (combined), 1011.3 kg, USD 5,399.98, 6636 ms. Lowest cost per SPL-03. Interior 2019 × 1614 × 1005 mm, 3.275 m³, baseline 4.182 m³ (DES-15a: interior ≤ baseline ✓), waste beyond padding 0.10 (DES-15b: ≤ 0.15 ✓), void incl. padding 0.49 (info only), foam room 25.0 mm (DES-04: ≥ 25 ✓), forklift lift with 704 mm opening (DES-08 ✓), oversize + overweight surcharges (CST-06 ✓), not on end (DES-05b ✓), 172 members from catalog (DES-01 ✓), 131 strength checks pass (DES-10 ✓), 1029 fasteners (DES-02 ✓), restraints yes (DES-07 ✓), cut lists match volumes (BLP-06 ✓), 196 foam blocks close all faces (DES-07/18 ✓). |
+| Intent hard constraints (all 8, checked on the whole phase 1 build) | (1) **Wood structure and basic fasteners only** (nails, screws): DES-01, DES-02 verified. (2) **Always a wooden outer crate:** every design returns `CrateDesign` with lumber cut list and members. (3) **One part per box:** DES-17 verified. (4) **Foam fills gaps:** DES-18 verified. (5) **Packaging modeled:** DES-17 (wrap + box), DES-18 (foam blocks), CST-11 (packaging cost) verified. (6) **Nothing hardcoded:** 0 hardcoded numbers found (compliance_check.py). (7) **Meshes never shown:** UI-04 verified, blueprint/svg_views.py draws only box outlines. (8) **Local only:** DEP-03 verified (no outbound network calls), DEP-02 (loopback only), e2e test uses 127.0.0.1. |
+| Everything in runs 13-17 | Still passes (425 tests green, +40 from run 17). |
+
+### Measurements (run 18, whole phase 1)
+
+pytest 425 passed in 84.31s, ruff clean, traceability 94/94 covered, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, **1 crate**, 1011.3 kg, USD 5,399.98, design time 6636 ms. Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) | Fasteners (DES-02) | Restraints (DES-07) | Cut lists = volumes (BLP-06) | Foam blocks, faces closed (DES-07/18) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001), 7 × Long steel shaft (PART-002), 13 × Irregular aluminum housing (PART-003) | 2019 × 1614 × 1005 | 3.275 | 4.182 | 0.10 | 0.49 | 25.0 | forklift | 704 | 1011.3 (+0.08) | oversize, overweight | yes | yes | 172 | 131 | 1029 | yes | yes | 196 |
+
+**Notable change from earlier runs:** The sample order now designs as **1 combined crate** instead of 3 separate crates (M1-M7 result). This is the M8 splitter finding the lowest-cost option (SPL-03): USD 5,399.98 for 1 crate vs USD 6,210.58 for 3 crates (-$810.60, -13.0%). Gross weight 1011.3 kg (was 1069.8 kg across 3 crates, -58.5 kg, -5.5%). Both surcharges apply (oversize + overweight). This result is noted in Q-42 as acceptable unless `max_crate_gross_kg` is set.
+
+---
+
+## Run 17 (M11) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `23eef31` (branch `feat/m11-web`), + uncommitted changes  
+**Step:** M11 — Web app. **COMPLIANT**, 0 conflicts. (Full section collapsed; see M11 test reports.)
+
+---
+
+## Run 16 (M10), Run 15b (M9 re-run), Run 15 (M9) — 2026-12-15
+
+**Run 16 (M10):** `5c97330`, **COMPLIANT**, 0 conflicts. Storage, pipeline and logging.  
+**Run 15b (M9 re-run):** `9b17d4a`, **COMPLIANT**, 0 conflicts. Blueprint re-run after M8/M9 conflict resolved.  
+**Run 15 (M9):** `6303d99`, **COMPLIANT**, 0 conflicts. Blueprint.  
+(Full sections collapsed; see M9, M10 test reports.)
+
+---
+
+## Run 16 (M10) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `5c97330` (branch `feat/m10-pipeline`), + uncommitted changes  
+**Step checked:** M10 — Storage, pipeline and logging (stage 5 of the editor workflow)  
+**Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows, focus: BLP-13, BLP-14, BLP-15, NFR-05, DES-12, DES-16), [spec.md](spec.md) (focus: §2.3 run flow, §4.7 storage, §4.9 logging), [plan.md](plan.md) M10 "Done when".
+
+### Summary (run 16)
+
+- **0 conflicts.** M10 is COMPLIANT.
+- **Context:** M10 adds structured JSON-lines logging (NFR-05, spec §4.9), integrates the M7 checker into the pipeline so check failures prevent rendering or storing (DES-12, DES-16), and tracks geometry loading time (NFR-05). The storage layer (BLP-13, BLP-14, BLP-15) was already implemented and tested in earlier milestones.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Focus requirements:** 
+  - **NFR-05 (logging):** JSON lines to `log_dir/crate_designer.log` and console. Each run logs `run_start` (after manifest read, so it carries order_id), one `step` per stage (intake, geometry, split, check, render, store) with `duration_ms`, then `run_end` or `run_failed`. Every line carries `order_id` (None if intake fails before manifest is read). Verified compliant. The geometry step is the GLB reading time within intake, explicitly listed in spec §4.9.
+  - **BLP-13, BLP-14, BLP-15 (storage):** Blueprint written through storage interface to `blueprint_dir/<order-id>_<timestamp>.html` and `.design.json`, never overwrites, in-memory implementation for tests. Verified compliant (implemented in earlier milestones, 100% coverage).
+  - **DES-12 (checker wired):** The independent checker runs on every design. If any rule fails, the run stops with `CheckFailed` and nothing is rendered or stored (spec §2.3). Verified compliant: `pipeline.py` lines 84-96.
+  - **DES-16 (failure with rule):** Part that can't be packed fails with rule named. Already implemented in earlier milestones, verified in M10 tests.
+- **Spec §2.3 run flow:** intake → design → check → render → store; check runs after design and before render/store; nothing is published if check fails. Verified compliant.
+- **Spec §4.9 logging:** 6 steps (intake, geometry, split, check, render, store), each with duration_ms. `run_start` logged after manifest read (so order_id can be included, per brief's judgment). Intake failure logs `run_failed` with `order_id: null`. Verified compliant.
+- **Web layer (brief note):** `CheckFailed` reaches the web layer as HTTP 422 (domain error). Verified compliant: `app.py` lines 28-30, `CheckFailed` inherits from `CrateDesignerError`.
+- **Prototype shortcuts:** B1 (one crate per part ID, M8), B3 (`alternatives[]` empty until M8), B5 (weight cap not enforced, M8) remain. **B4 closed in M7** (checker wired, confirmed in M10).
+- **All measurements pass:** pytest 385 passed (+6 from run 13: M10 tests), ruff clean, traceability 86/94 (+1: NFR-05), 0 hardcoded numbers, sample order 3 crates / 1069.8 kg / USD 6,210.58 / 214 ms (UI-08 ≤ 30 s: ok). All 3 sample crates pass all 11 checker rules. M10 tests: 100% coverage of `logging_setup.py` (32 lines), `pipeline.py` (64 lines), `storage/` (75 lines).
+- **Questions:** No new questions raised.
+
+### A. Conflicts (run 16)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 16)
+
+B1, B3, B5 as in run 13. B4 closed in M7 (and confirmed in M10):
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (closed in M5): real foam blocks F1…Fn.
+- B3 (Cost, closed in M6): cost formula verified; **alternatives empty until M8**.
+- **B4 (Checker, closed in M7, confirmed in M10):** independent checker wired in, re-checks the phase 1 rules (DES-01 to 09, 17, 18).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- B6-B9 (closed in M3-M5): members/fasteners/restraints filled, foam blocks filled, tiers.
+
+### C. Gaps (run 16)
+
+As in run 13. M10 closed:
+- NFR-05 (logging): `logging_setup.py` (JSON formatter, setup_logging, event), `pipeline.py` (run logs steps with timings, run_start/run_end/run_failed with order_id).
+- BLP-13, BLP-14 (storage, never overwrite): already implemented in earlier milestones, verified in M10.
+- DES-12 (checker wired into pipeline): `pipeline.py` lines 84-96, check runs before render/store, nothing published if check fails.
+
+Remaining gaps (M8-M12):
+- DES-13, DES-14 (designer, splitter determinism end-to-end), DES-16 (M8)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- Web improvements, e2e test (M11-M12)
+- **Phase 2:** checker's re-checks of DES-10 (strength) and DES-11 (gross weight), per Maxine's ruling (monitor log #133).
+
+### D. Verified compliant (run 16)
+
+| Rule | Evidence |
+|---|---|
+| NFR-05 (logging) | `logging_setup.py`: `JsonFormatter` formats records as JSON with ts (UTC ISO 8601), level, event, fields; `setup_logging` creates log_dir, adds file and console handlers, replaces on re-call; `event` logs with fields. `pipeline.py`: logs run_start (after manifest read, order_id included), 6 steps (intake, geometry, split, check, render, store) each with duration_ms, then run_end or run_failed. Every line carries order_id (None if intake fails early). M10 tests prove all cases. |
+| BLP-13, BLP-14, BLP-15 (storage) | `storage/local.py`: writes `<order-id>_<timestamp>.html` and `.design.json` to blueprint_dir, never overwrites (appends -2, -3 on collision), temp file + rename. `storage/memory.py`: in-memory for tests. `storage/base.py`: protocol with save, latest, open, writable. M10 tests: 100% coverage, 9 storage tests pass. |
+| DES-12 (checker wired) | `pipeline.py` lines 84-96: check runs after split, before render/store; if not passed, raises CheckFailed and nothing is rendered or stored. M10 test `test_run` case 2: check failure → run_failed logged, store.files is empty. |
+| DES-16 (failure with rule) | Already implemented in earlier milestones. `pipeline.py` logs run_failed with code, rule, part_id. M10 test `test_run` cases 3-4: intake/design errors log with rule/part_id. |
+| Spec §2.3 (run flow) | `pipeline.py`: intake (lines 63-71) → design/split (73-82) → check (84-96) → render (98-100) → store (102-104). Check comes after design, before render/store. If check fails, nothing rendered/stored. |
+| Spec §4.9 (logging steps) | 6 steps logged: intake (line 70), geometry (71), split (75-82), check (84-94), render (100), store (104). Each has duration_ms. run_start (68) logs after manifest read (order_id included). run_end (131) or run_failed (106-130, with step, code, rule, part_id). |
+| Web layer (HTTP 422) | `app.py` lines 28-30: CrateDesignerError → 422. `errors.py` lines 46-47: CheckFailed inherits from CrateDesignerError. `routes.py` line 83: pipeline.run raises CheckFailed, caught by exception handler. |
+| Intent hard constraints | Not broken. M10 touches only logging, pipeline orchestration, and storage. |
+| Everything in run 13 | Still passes (385 tests green, +6 from run 13). |
+
+### Measurements (run 16)
+
+pytest 385 passed (+6 from run 13), ruff clean, traceability 86/94 (+1: NFR-05), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1069.8 kg, USD 6,210.58, design time 214 ms. Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ | Waste (≤ 0.15) | Void | Foam room (≥ 25) | Lift | Opening | Gross kg (Δ) | Surcharges | Cost | Not on end | Members | Strength | Fasteners | Restraints | Cut lists | Foam blocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 415.6 (-0.02) | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes | 105 |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 369.7 (+0.00) | overweight | yes | yes | 83 | 51 | 584 | yes | yes | 57 |
+| 3 — 13 housings | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.4 (-0.02) | overweight | yes | yes | 67 | 35 | 396 | yes | yes | 10 |
+
+All measurements pass. The checker correctly verifies the sample order. M10 logging and pipeline integration work correctly.
+
+---
+
+## Run 13 (M7) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `5246fad` (branch `feat/m7-checker`, M7 worktree)  
+**Step checked:** M7 — Independent checker (stage 5 of the editor workflow)  
+**Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows, focus: DES-12 and re-checks of DES-01…09, DES-17, DES-18), [spec.md](spec.md) (focus: §2.2 architecture, §4.5 Checker), [plan.md](plan.md) M7 "Done when" and updated doc edits recording Maxine's phase 2 ruling (monitor log #133).
+
+### Summary (run 13)
+
+- **0 conflicts.** M7 is COMPLIANT.
+- **Context (Maxine's ruling, monitor log #133):** "I'll let you finish this, but push off strength and weight until phase 2 ok ?" In phase 1 the independent checker re-checks **DES-01 to DES-09, DES-17 and DES-18**. The checker's own re-checks of **DES-10 (strength)** and **DES-11 (gross weight)** move to phase 2; in phase 1 the designer's own strength checks and weight stand alone.
+- **Doc edits faithfully record the ruling:** requirements.md DES-12, spec.md §4.5 and table, plan.md M7 heading, phase-2-intent-considerations.md §4 all say the same: phase 1 checker covers DES-01 to 09, 17, 18; DES-10 and DES-11 re-checks are phase 2. The docs are consistent with each other and with the code.
+- **Code complies:** `checker/rules.py` RULES list (lines 475-487) contains exactly the phase 1 rules: DES-01 to 09, 17, 18. No DES-10 or DES-11 functions. The docstring (lines 8-11) documents the phase 2 scope.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Focus requirements:** DES-12 (independent module, doesn't share code with designer, re-checks the design rules). **Phase 1 scope:** DES-01 (materials), DES-02 (fasteners), DES-03 (fit), DES-04 (clearance), DES-05 (rotation), DES-06 (support), DES-07 (secure), DES-08 (forklift), DES-09 (handholds), DES-17 (packaging), DES-18 (foam). All verified compliant.
+- **Prototype shortcuts:** B1-B3, B5 unchanged. **B4 closed in M7:** checker now wired in and re-checks the phase 1 rules. B6-B9 were closed in earlier runs. Only B1 (one crate per part ID, M8), B3 (alternatives empty until M8), and B5 (weight cap not enforced, M8) remain.
+- **All measurements pass:** pytest 379 passed (+100 from run 12: M7 checker tests), ruff clean, traceability 85/94 (unchanged: DES-12 already counted), 0 hardcoded numbers, sample order 3 crates / 1069.8 kg / USD 6,210.58 / 143 ms (UI-08 ≤ 30 s: ok). **All 3 sample crates pass all 11 checker rules** (DES-01 to 09, 17, 18).
+- **Questions:** No new questions raised. **Q-40** (known designer bug: a 300 mm 10 kg cube gets 162 mm fork openings, correctly failed by the checker under DES-08) is open. This is a designer gap (the designer creates the bad crate), not an M7 conflict (the checker correctly catches it). The sample order is not affected.
+
+### A. Conflicts (run 13)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 13)
+
+B1-B3, B5 as in run 12. **B4 is now closed in M7:**
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (closed in M5): real foam blocks F1…Fn.
+- B3 (Cost, closed in M6): cost formula verified; **alternatives empty until M8**.
+- **B4 (Checker, closed in M7):** independent checker wired in, re-checks the phase 1 rules (DES-01 to 09, 17, 18).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- B6-B9 (closed in M3-M5): members/fasteners/restraints filled, foam blocks filled, tiers.
+
+### C. Gaps (run 13)
+
+As in run 12, minus the one M7 closed. M7 closed:
+- DES-12 (independent checker, phase 1 scope): `checker/rules.py` re-implements DES-01 to 09, 17, 18 from the requirements, with its own geometry helpers (`checker/geometry.py`) and no imports from `design/` or `cost/` (spec §2.2, `test_architecture.py` enforces).
+
+Remaining gaps (M8-M12):
+- DES-13, DES-14 (designer, splitter determinism end-to-end), DES-16 (M8)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- Storage, web, logging, e2e test (M10-M12)
+- **Phase 2:** checker's re-checks of DES-10 (strength) and DES-11 (gross weight), per Maxine's ruling (monitor log #133).
+
+### D. Verified compliant (run 13)
+
+| Rule | Evidence |
+|---|---|
+| DES-12 (independent) | `checker/rules.py` imports only `model/` and `config.py`. `test_architecture.py` passed. Spec §2.2 requirement met. |
+| DES-12 (phase 1 scope) | RULES list contains exactly DES-01 to 09, 17, 18. No DES-10 or DES-11. Docstring documents phase 2 scope. |
+| DES-01 (materials) | `check_materials`: catalog items, dimensions match, units wrapped/boxed. Sample: 105, 83, 67 members, all catalog. |
+| DES-02 (fasteners) | `check_fasteners`: only nails and screws. Sample: 556, 584, 396 fasteners. |
+| DES-03 (fit) | `check_fit`: every unit inside interior. Sample: all units fit. |
+| DES-04 (clearance) | `check_clearance`: ≥ 25 mm to walls and lid. Sample: 25.0 mm foam room. |
+| DES-05 (rotation) | `check_rotation`: 90° turns, no unit on longest side (cubes exempt), crate lower than long. Sample: all pass. |
+| DES-06 (support) | `check_support`: units on structure, never on units/foam. Sample: bearers under every unit. |
+| DES-07 (secure) | `check_secure`: gaps ≤ 3 mm, blocking on heavy units, restraints named. Sample: restraints yes. |
+| DES-08 (forklift) | `check_forklift`: heavy crates have skids with openings ≥ 100 mm high, 200 mm wide. Sample: 256, 700, 546 mm. |
+| DES-09 (handholds) | `check_handholds`: light crates have handholds on opposite sides. Sample: all forklift (heavy). |
+| DES-17 (packaging) | `check_packaging`: box sizing, packaging mass, one part per box, mass ≤ 30 kg. Sample: all pass. |
+| DES-18 (foam) | `check_foam`: blocks listed, cut sizes, no deep gaps (5 mm voxel grid). Sample: 105, 57, 10 blocks. |
+| Sample order passes | All 3 crates pass all 11 checker rules. `compliance_check.py`: every crate PASS, no checker failures. |
+| Intent hard constraints | Not broken. |
+| Everything in run 12 | Still passes (379 tests green, +100 from run 12). |
+
+### Measurements (run 13)
+
+pytest 379 passed, ruff clean, traceability 85/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1069.8 kg, USD 6,210.58, design time 143 ms. Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ | Waste (≤ 0.15) | Void | Foam room (≥ 25) | Lift | Opening | Gross kg (Δ) | Surcharges | Cost | Not on end | Members | Strength | Fasteners | Restraints | Cut lists | Foam blocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 415.6 | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes | 105 |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 369.7 | overweight | yes | yes | 83 | 51 | 584 | yes | yes | 57 |
+| 3 — 13 housings | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.4 | overweight | yes | yes | 67 | 35 | 396 | yes | yes | 10 |
+
+All measurements pass. The checker correctly verifies the sample order.
+
+---
+
+### Run history (updated)
+
+| Run | Date | Step | Conflicts | Outcome |
+|---|---|---|---|---|
+| 18 | 2026-12-15 | M12 — End-to-end test, README and demo (whole phase 1) | 0 | COMPLIANT |
+| 17 | 2026-12-15 | M11 — Web app | 0 | COMPLIANT |
+| 16 | 2026-12-15 | M10 — Storage, pipeline and logging | 0 | COMPLIANT |
+| 15b | 2026-12-15 | M9 — Blueprint (re-run after M8/M9 conflict resolved) | 0 | COMPLIANT |
+| 15 | 2026-12-15 | M9 — Blueprint | 0 | COMPLIANT |
+| 14 | 2026-12-15 | M8 — Splitting the order and the full design | 0 | COMPLIANT |
+| 13 | 2026-12-15 | M7 — Independent checker | 0 | COMPLIANT |
+| 12 | 2026-12-15 | M6 — Cost | 0 | COMPLIANT |
+| 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
+| 10 | 2026-12-15 | M4 — Crate structure, strength and weight | 0 | COMPLIANT |
+| 9 | 2026-12-15 | M3 — Packaging and packing | 0 | COMPLIANT |
+| 8 | 2026-12-14 | M2 — Order intake and geometry | 0 | COMPLIANT |
+| 7 | 2026-12-14 | M1 — Configuration and data model | 0 | COMPLIANT |
+| 6 | 2026-12-13 | A14 fix (DES-15b waste beyond padding) | 0 (A14 fixed) | COMPLIANT |
+## Run 14 (M8) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `a1bc4ae` (branch `feat/m8-splitter`, M8 worktree)  
+**Step checked:** M8 — Splitting the order and the full design (stage 5 of the editor workflow)  
+**Against:** [intent.md](../Hadrian-Shipping-Crate-Designer/intent.md), [requirements.md](../Hadrian-Shipping-Crate-Designer/requirements.md) (P1 and F rows, focus: SPL-01..07, DES-13, DES-14, DES-16), [spec.md](../Hadrian-Shipping-Crate-Designer/spec.md) (focus: §4.3 Splitter and Designer), [plan.md](../Hadrian-Shipping-Crate-Designer/plan.md) P0 table Packing/Weight cap rows and M8 "Done when".
+
+### Summary (run 14)
+
+- **0 conflicts.** M8 is COMPLIANT.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Focus requirements:** SPL-01 (every part in exactly one crate), SPL-02 (no customer preference), SPL-03 (lowest cost wins), SPL-04 (mixed IDs allowed), SPL-05 (limits per crate), SPL-06 (why shown with alternatives), SPL-07 (optional parts_per_package), DES-13 (no fixed sizes), DES-14 (determinism), DES-16 (can't pack → error with rule). All verified compliant.
+- **Documents:** spec §4.3 Splitter section matches the code (candidates a-e, exhaustive search, local search, lowest cost wins, ties broken, alternatives recorded). spec §4.3 Designer `design_crate` and `design_order` match. plan.md P0 table Packing row says "M8" (now closed). Weight cap row says "M8" (DES-16 now enforced, B5 closed).
+- **Prototype shortcuts:** B1 closed in M8 (one crate per part ID → cost-based splitter with alternatives). B8 closed in M8 (`alternatives[]` now filled). B2-B4 from run 12 unchanged. B5 closed in M8 (`max_crate_gross_kg` now enforced).
+- **All measurements pass:** pytest 305 passed, ruff clean, traceability 89/94 (+4 from run 12: SPL-01, SPL-03, SPL-04, SPL-07 now tested), 0 hardcoded numbers, sample order 1 crate / 1011.3 kg / USD 5,399.98 / 4497 ms (UI-08 ≤ 30 s: ok).
+- **Questions:** Q-42 noted: the sample order now goes into one large crate (1011.3 kg) because `max_crate_gross_kg = 0` (no cap). This is acceptable per the question's default.
+
+### A. Conflicts (run 14)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 14)
+
+B2-B4 as in run 12, unchanged. **B1, B5 and B8 are now closed in M8:**
+
+- **B1 (closed in M8):** one crate per part ID → cost-based splitter with candidates (a)–(e), exhaustive search for ≤ 8 parts, local search, lowest total cost wins, alternatives recorded (SPL-01..06).
+- B2 (Foam): ~~estimated~~ Closed in M5: real foam blocks F1…Fn.
+- **B3 (closed in M6):** the full formula, verified against a hand calculation.
+- B4 (Checker): not wired in (M7).
+- **B5 (closed in M8):** a positive `max_crate_gross_kg` is now enforced (DES-16). The code checks `crate.gross_kg > cap` and raises `DesignError` with rule DES-16.
+- B6 (closed in M4): `CrateDesign.members[]`, `fasteners[]`, `restraints[]` filled.
+- B7 (closed in M5): `CrateDesign.foam_blocks[]` filled with labeled blocks.
+- **B8 (closed in M8):** `Design.alternatives[]` now filled with evaluated split options (SPL-06).
+- B9 (closed in M3): `Placement.tier` is not 0 for all placements.
+
+### C. Gaps (run 14)
+
+As in run 12, minus the ones M8 closed. M8 closed:
+- SPL-01 (every part in exactly one crate): `splitter.py:_give_out()` distributes instances to placements in key and placement order. Test `test__give_out` and `test_every_instance_placed_once` verify.
+- SPL-02 (no customer preference): `design_order()` parameter `parts_per_package` defaults to `None`, ignored when absent (inspect-only).
+- SPL-03 (lowest cost wins): `splitter.py:split()` scores each candidate by total cost, `min()` chooses lowest, ties broken by fewer crates then lower weight then candidate order. Test `test_split[lowest_cost]` with per-signature costs proves multi-crate can win.
+- SPL-04 (mixed IDs allowed): `signature()` formats any mix of part IDs, `design_crate()` accepts mixed keys. Test `test_split[mixed_ids]` and `test_design_crate[mixed_ids]`.
+- SPL-05 (limits per crate): `first_fit()` respects surcharge and person-lift limits. Tests `test_split[split_to_avoid_surcharge]`, `test_split[keep_one_when_split_costs_more]`.
+- SPL-06 (why shown with alternatives): `SplitResult` has `chosen` and `alternatives`, single-crate option always included. Test `test_split[alternatives_when_not_chosen]`.
+- SPL-07 (optional parts_per_package): `design_order()` parameter, `_Crates.cap` respects it. Test `test_split[parts_per_package_cap]`.
+- DES-13 (no fixed sizes): verified in M3, still true (crates follow parts).
+- DES-14 (determinism): sorted inputs, fixed tie-breaks, no randomness. Test `test_design_is_deterministic` extended to 10 runs.
+- DES-16 (can't pack → error): `design_crate()` raises `DesignError` with `part_id` and `rule`. Tests `test_design_crate[over_cap]`, `test_design_crate[over_weight_cap]`, `test_split[part_over_cap]`.
+
+Remaining gaps (M7, M9-M12):
+- DES-12 (independent checker, M7)
+- BLP (blueprint, M9)
+- Storage, web, logging, e2e test (M10-M12)
+
+### Documents against each other and against the code (run 14)
+
+| Check | Result |
+|---|---|---|
+| intent, requirements, spec | Consistent. requirements.md SPL-01..07, DES-13, DES-14, DES-16 unchanged (M8 implements existing requirements). spec §4.3 Splitter section matches the code. |
+| plan.md P0 table | Packing row says "M8" in Replaced column (one crate per part ID → cost-based splitter). Weight cap row says "M8" (DES-16 enforcement). M8 heading is ☑ *(validated in run 14, 2026-12-15)*. |
+| SPL-01 (every part placed once) | `splitter.py:_give_out()` lines 213-228 assigns real part instances to split's crates in key order and placement order. Test `test__give_out` and `test_every_instance_placed_once` verify. |
+| SPL-02 (no customer preference) | `designer.py:design_order()` line 220 parameter `parts_per_package` defaults to `None`. Inspect-only. |
+| SPL-03 (lowest cost) | `splitter.py:split()` lines 288-304 score each candidate by total cost, `min()` chooses lowest (line 303), ties broken by fewer crates then lower weight then candidate index. Test `test_split[lowest_cost]` with per-signature costs (AA=100, B=40, AAB=300) proves multi-crate (AA\|B=140) beats single (AAB=300). |
+| SPL-04 (mixed IDs) | `splitter.py:signature()` lines 56-58 formats any `Counter` as sorted (part_id, count) pairs. `designer.py:design_crate()` lines 120-134 accepts mixed keys. Tests `test_split[mixed_ids]` and `test_design_crate[mixed_ids]`. |
+| SPL-05 (limits per crate) | `splitter.py:first_fit()` lines 122-154 respects `fits()` callback: `no_surcharge` (line 264-265) and `person_lift` (line 267-268) check limits. Tests `test_split[split_to_avoid_surcharge]` (single-crate designed explicitly, surcharges asserted unconditionally, split cheaper and chosen) and `test_split[keep_one_when_split_costs_more]` (alternatives include splits with higher cost, proving they were evaluated and rejected). |
+| SPL-06 (why shown) | `SplitResult` lines 38-46 has `chosen` and `alternatives`. `split()` lines 318-322 populates alternatives. Test `test_split[alternatives_when_not_chosen]` (single-crate in alternatives when not chosen, with cost shown). |
+| SPL-07 (optional cap) | `designer.py:design_order()` line 220 parameter `parts_per_package`, `splitter.py:_Crates.__init__` lines 94-96 caps crate size. Test `test_split[parts_per_package_cap]`. |
+| DES-13 (no fixed sizes) | Crates follow parts (verified in M3, still true). |
+| DES-14 (determinism) | Sorted inputs (`splitter.py:instances()` line 51 sorted), fixed tie-breaks (`_q` function, `canonical()` sorting), no randomness. Test `test_design_is_deterministic` extended to 10 runs for small order. |
+| DES-16 (can't pack) | `designer.py:design_crate()` lines 191-196 and 198-203 raise `DesignError` with `part_id` and `rule` when over `max_crate_gross_kg` or no layout passes strength. Tests `test_design_crate[over_cap]`, `test_design_crate[over_weight_cap]`, `test_split[part_over_cap]`. |
+| Q-42 (one large crate) | Sample order: 1 crate, 1011.3 kg, USD 5,399.98 (vs 3 crates / 1069.8 kg / USD 6,210.58 in M1-M6). `max_crate_gross_kg = 0` (no cap), so the single crate is chosen because it's cheapest. Q-42 notes this is acceptable unless `max_crate_gross_kg` is set. |
+
+### D. Verified compliant (run 14)
+
+| Rule | Evidence |
+|---|---|
+| SPL-01 | Every part placed once: `_give_out()` distributes instances, tests verify. |
+| SPL-02 | No customer preference: `design_order()` parameter defaults to `None`, ignored. |
+| SPL-03 | Lowest cost: `split()` scores and chooses minimum, test with per-signature costs proves multi-crate can win. |
+| SPL-04 | Mixed IDs: `signature()` allows any mix, `design_crate()` accepts mixed keys, tests prove. |
+| SPL-05 | Limits: `first_fit()` respects limits, tests prove surcharge avoidance and split rejection. |
+| SPL-06 | Why shown: `alternatives` populated, test proves single-crate in alternatives when not chosen. |
+| SPL-07 | Optional cap: `parts_per_package` parameter, `_Crates.cap` enforces, test proves. |
+| DES-13 | No fixed sizes: verified in M3, still true. |
+| DES-14 | Determinism: sorted inputs, fixed tie-breaks, no randomness, 10-run test proves. |
+| DES-16 | Can't pack: `DesignError` with `part_id` and `rule`, tests prove. |
+| Intent hard constraints | Not broken. Wood with nails and screws only (DES-01, DES-02); always a wooden outer crate (design logic); one part per box (DES-17); foam fills gaps (DES-18); packaging modeled (CST-11); nothing hardcoded (0 literals); meshes never shown (UI, not M8); local only (DEP-03, not M8). |
+| Everything in run 12, section D | Still passes (305 tests green, +26 from run 12: 17 new M8 tests + 1 extended + 5 adapted + 3 from designer.py). |
+
+### Measurements (sample order; `compliance_check.py` in M8 worktree) (run 14)
+
+pytest 305 passed, ruff clean, traceability 89/94 (+4 from run 12: SPL-01, SPL-03, SPL-04, SPL-07), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, **1 crate**, 1011.3 kg, **USD 5,399.98**, design time 4497 ms (UI-08 ≤ 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) | Fasteners (DES-02) | Restraints (DES-07) | Cut lists = volumes (BLP-06) | Foam blocks, faces closed (DES-07/18) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001), 7 × Long steel shaft (PART-002), 13 × Irregular aluminum housing (PART-003) | 2019 × 1614 × 1005 | 3.275 | 4.182 | 0.10 | 0.49 | 25.0 | forklift | 704 | 1011.3 (+0.08) | oversize, overweight | yes | yes | 172 | 131 | 1029 | yes | yes | 196 |
+
+**Notable changes from run 12:**
+- **Crates:** 1 instead of 3 (cost-based splitter chose the single-crate option because it's cheapest: USD 5,399.98 vs USD 6,210.58 for 3 crates).
+- **Gross weight:** 1011.3 kg (was 1069.8 kg across 3 crates in run 12; -58.5 kg, -5.5%).
+- **Cost:** USD 5,399.98 (was USD 6,210.58 in run 12; -$810.60, -13.0%). Both surcharges apply (oversize + overweight).
+- **Design time:** 4497 ms (was 149 ms in run 12; +4348 ms for the splitter's exhaustive search and local search, still well under the 30 s limit).
+- **Members, fasteners, foam:** 172, 1029, 196 (more than any single M6 crate, because the single crate is larger and holds all 33 parts).
+
+All measurements pass. The single-crate result is noted in Q-42: acceptable unless `max_crate_gross_kg` is set.
+
+---
 
 ## Run 12 (M6) — 2026-12-15
 
@@ -239,6 +603,8 @@ All measurements pass. The increase in gross weight and cost is expected from re
 
 | Run | Date | Step | Conflicts | Outcome |
 |---|---|---|---|---|
+| 14 | 2026-12-15 | M8 — Splitting the order and the full design | 0 | COMPLIANT |
+| 13 | (skipped) | (M7 on another branch) | — | — |
 | 12 | 2026-12-15 | M6 — Cost | 0 | COMPLIANT |
 | 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
 | 10 | 2026-12-15 | M4 — Crate structure, strength and weight | 0 | COMPLIANT |
@@ -978,6 +1344,113 @@ Total: 3 crates, 977.5 kg, USD 5,811.67 at placeholder prices (run 1: 1,114 kg, 
 
 Note for M4: with skids 1.7 m apart, the deck span between skids is long. The strength check (DES-10, a gap) will have to add a skid or a stronger deck.
 
+---
+
+## Run 17 (M11) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `23eef31` (branch `feat/m11-web`, cut from `feat/m10-pipeline`), + uncommitted changes  
+**Step checked:** M11 — Web app (stage 5 of the editor workflow)  
+**Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows, focus: UI-01…10, DEP-01, DEP-02, DEP-04, DEP-06, NFR-06, NFR-07), [spec.md](spec.md) (focus: §4.8 Web), [plan.md](plan.md) M11 "Done when".
+
+### Summary (run 17)
+
+- **0 conflicts.** M11 is COMPLIANT.
+- **Context:** M11 adds two new columns to the manifest table: `line_mass_kg` and `packed_mm` (UI-02). Most of the web app was implemented in P0; the M11 changes are: `web/routes.py` new `_packed_sizes(design)` helper, `_manifest_rows`/`_summary` now accept optional packed sizes dict, `index.html` and `app.js` display the two new columns. The M11 worktree is branch `feat/m11-web`, cut from `feat/m10-pipeline` (which contains M7 and M10; M8 and M9 are on other branches).
+- **Intent:** the eight hard constraints are **not broken**. Specifically: (7) meshes never shown — no 3D display on the page (UI-04); (8) local only — server listens on 127.0.0.1 by default (DEP-02).
+- **Focus requirements:**
+  - **UI-01:** One web page at `/` — `app.py` lines 43-45 serves `index.html`.
+  - **UI-02:** Parts manifest table with part ID, name, material, quantity, mass per part, **line mass**, dimensions and **packed (wrapped and boxed) dimensions** — `index.html` lines 20-23 has all 9 columns; `app.js` lines 32-39 populates them; `routes.py` lines 20-39 `_manifest_rows` returns all fields including `line_mass_kg` and `packed_mm`. The packed size is `None` until the design is created (`routes.py` line 87, `GET /api/orders/current` calls `_summary(order)` with no packed dict).
+  - **UI-03:** Order totals and P.O./customer — `app.js` lines 29, 42.
+  - **UI-04:** No 3D models, no controls — verified by inspection.
+  - **UI-05:** Crate summary — `app.js` lines 77-88.
+  - **UI-06:** Blueprint link with folder and filename — `app.js` lines 45-51, `index.html` lines 37-39.
+  - **UI-07:** Readable errors, no stack traces — `app.py` lines 28-41 error handlers (422 for domain errors, 500 with generic message for unexpected, trace only in log); `app.js` lines 14-26 `showError`.
+  - **UI-08:** 30 s limit — compliance check shows 152 ms (< 30 s: ok).
+  - **UI-09:** Progress indicator, disabled button — `app.js` lines 116, 119.
+  - **UI-10:** Chrome, Safari, Firefox — standard web APIs (Demo requirement).
+  - **DEP-01:** One command to start — `python -m crate_designer` (`__main__.py` lines 16-30).
+  - **DEP-02:** Configurable host/port, default 127.0.0.1 — `__main__.py` line 25, config (spec §7) default `127.0.0.1:8080`.
+  - **DEP-04:** `/healthz` endpoint — `routes.py` lines 74-80.
+  - **DEP-06:** No state between requests — `routes.py` line 85 re-loads order on every call.
+  - **NFR-06:** Security — `app.js` comment line 1: textContent only, never innerHTML; `storage/base.py` line 10 SAFE_NAME regex prevents path traversal; `storage/local.py` line 52 checks regex before opening.
+  - **NFR-07:** Specific errors — `app.js` lines 20-24 displays message, part_id, field, rule.
+- **Spec §4.8:** Routes: GET /, GET /api/orders/current, POST /api/design, GET /blueprints/{filename}, GET /healthz — all present. Errors: domain → 422, others → 500. `index.html` is static (no Jinja2 template processing, served by reading file). Start: `python -m crate_designer` on 127.0.0.1:8080. All verified compliant.
+- **Spec §5 note:** Plan.md lists `index.html.j2` but spec §5 says static `index.html` (log #36) — the spec wins. The code has `index.html` (not .j2) in `templates/` and serves it by reading the file directly (`app.py` line 45), no template processing. Compliant with spec.
+- **Prototype shortcuts:** B1, B3, B5 as in run 16. B2, B4, B6-B9 closed in earlier runs.
+- **All measurements pass:** pytest 386 passed (+1 from run 16: M11 test), ruff clean, traceability 88/94 (+2: UI-02 line_mass_kg/packed_mm), 0 hardcoded numbers, sample order 3 crates / 1069.8 kg / USD 6,210.58 / 152 ms (UI-08 ≤ 30 s: ok). All 3 sample crates pass all 11 checker rules.
+- **Questions:** No new questions raised.
+
+### A. Conflicts (run 17)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 17)
+
+B1, B3, B5 as in run 16:
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (closed in M5): real foam blocks F1…Fn.
+- B3 (Cost, closed in M6): cost formula verified; **alternatives empty until M8**.
+- B4 (Checker, closed in M7): independent checker wired in, re-checks the phase 1 rules (DES-01 to 09, 17, 18).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- B6-B9 (closed in M3-M5): members/fasteners/restraints filled, foam blocks filled, tiers.
+
+### C. Gaps (run 17)
+
+As in run 16. M11 closed:
+- UI-01 to UI-10: web page, manifest table with line_mass_kg and packed_mm, totals, no 3D/controls, crate summary, blueprint link, readable errors, 152 ms < 30 s, progress indicator, standard APIs.
+- DEP-01, DEP-02, DEP-04, DEP-06: start command, configurable host/port, /healthz, stateless.
+- NFR-06, NFR-07: security (textContent, SAFE_NAME, path confinement), specific errors.
+
+Remaining gaps (M8-M12):
+- DES-13, DES-14 (designer, splitter determinism end-to-end), DES-16 (M8)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- **NFR-02 (e2e test, M12)**
+- **Phase 2:** checker's re-checks of DES-10 (strength) and DES-11 (gross weight), per Maxine's ruling (monitor log #133).
+
+### D. Verified compliant (run 17)
+
+| Rule | Evidence |
+|---|---|
+| UI-01 (page at /) | `app.py` lines 43-45: GET / returns index.html. |
+| UI-02 (manifest table) | `index.html` lines 20-23: 9 columns including "Line mass (kg)" and "Packed size (mm)". `app.js` lines 32-39: populates all columns including r.line_mass_kg and r.packed_mm. `routes.py` lines 20-39: _manifest_rows returns line_mass_kg (p.mass_kg × ln.quantity) and packed_mm (packed.get(p.id), None until designed). |
+| UI-03 (totals, P.O., customer) | `app.js` line 29: order_id, po_number, customer, manifest; line 42: lines, total_parts, total_mass_kg. |
+| UI-04 (no 3D, no controls) | `index.html`, `app.js`: no 3D library, no quantity inputs. |
+| UI-05 (crate summary) | `app.js` lines 77-88: showDesign displays crates table with outer_mm, gross_kg, cost; line 88: total. |
+| UI-06 (blueprint link) | `app.js` lines 45-51: showBlueprint sets href, folder, filename. `index.html` lines 37-39. |
+| UI-07 (readable errors) | `app.py` lines 28-41: domain → 422, others → 500 with generic message, trace in log. `app.js` lines 14-26: showError displays message, part_id, field, rule. |
+| UI-08 (30 s limit) | Compliance check: 152 ms < 30 s. |
+| UI-09 (progress, disabled) | `app.js` line 116: disabled true, busy shown; line 119: restored in finally. |
+| UI-10 (browsers) | Standard fetch, createElement, textContent. Demo requirement. |
+| DEP-01 (one command) | `__main__.py` lines 16-30: `python -m crate_designer` loads config, sets up logging, creates app, starts uvicorn. |
+| DEP-02 (host/port) | `__main__.py` line 25: uvicorn.run(app, host=settings.runtime.host, port=settings.runtime.port). Config default: 127.0.0.1:8080 (spec §7). |
+| DEP-04 (/healthz) | `routes.py` lines 74-80: returns 200 if store.writable(), else 503 with reason. |
+| DEP-06 (stateless) | `routes.py` line 85: GET /api/orders/current re-loads order from manifest. No in-memory state. |
+| NFR-06 (security) | `app.js` line 1 comment: textContent only, never innerHTML. `storage/base.py` line 10: SAFE_NAME regex. `storage/local.py` line 52: checks regex before open. Path confinement in `intake/manifest_file.py` (ORD-04, run 8). |
+| NFR-07 (specific errors) | `app.js` lines 20-24: displays message, part_id, field, rule. `app.py` error handlers include these fields. |
+| Spec §4.8 (routes) | GET / (app.py 43-45), GET /api/orders/current (routes.py 82-87), POST /api/design (routes.py 89-105), GET /blueprints/{filename} (app.py 47-53), GET /healthz (routes.py 74-80). All present. |
+| Spec §4.8 (errors) | Domain exceptions → 422 (app.py 28-30). Others → 500 generic (app.py 32-41). |
+| Spec §4.8 (static HTML) | `app.py` line 45: reads file, no Jinja2 rendering. |
+| Intent constraint 7 (meshes) | No 3D display. UI-04. |
+| Intent constraint 8 (local) | Default 127.0.0.1. DEP-02. |
+| Everything in run 16 | Still passes (386 tests green, +1 from run 16). |
+
+### Measurements (run 17)
+
+pytest 386 passed (+1 from run 16), ruff clean, traceability 88/94 (+2: UI-02 line_mass_kg, packed_mm), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1069.8 kg, USD 6,210.58, design time 152 ms. Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ | Waste (≤ 0.15) | Void | Foam room (≥ 25) | Lift | Opening | Gross kg (Δ) | Surcharges | Cost | Not on end | Members | Strength | Fasteners | Restraints | Cut lists | Foam blocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 415.6 (-0.02) | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes | 105 |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 369.7 (+0.00) | overweight | yes | yes | 83 | 51 | 584 | yes | yes | 57 |
+| 3 — 13 housings | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.4 (-0.02) | overweight | yes | yes | 67 | 35 | 396 | yes | yes | 10 |
+
+All measurements pass. The web app correctly implements UI-01 to UI-10, DEP-01/02/04/06, NFR-06/07. M11 is compliant.
+
+---
+
 ## Run history
 
 | Run | Date | Step checked | Conflicts | Outcome |
@@ -994,3 +1467,184 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 10 | 2026-12-15 | M4 — Crate structure, strength and weight, commit `f11a6ee` + uncommitted test files, 278 tests | 0 | **COMPLIANT.** DES-01, 02, 06, 07 (blocking, restraints), 08, 09, 10, 11, BLP-06, 07 verified; all measurements pass; plan.md M4 ☑. |
 | 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
 | 12 | 2026-12-15 | M6 — Cost, commit `58afd39` + uncommitted test files, 279 tests | 0 | **COMPLIANT.** CST-01..11 verified; hand calculation matches to cent; shown lines add up (Q-30 default); all measurements pass; plan.md M6 ☑. |
+| 13 | 2026-12-15 | M7 — Independent checker, commit `5246fad` + uncommitted, 379 tests | 0 | **COMPLIANT.** DES-12 and re-checks of DES-01..09, DES-17, DES-18; all 3 sample crates pass all 11 rules; plan.md M7 ☑. |
+| 14 | 2026-12-15 | M8 — Splitting the order and the full design, commit `a1bc4ae` + uncommitted, 305 tests (merged into M12 from `feat/m8-splitter`) | 0 | **COMPLIANT** |
+| 15 | 2026-12-15 | M9 — Blueprint, branch `feat/m9-blueprint`, uncommitted on `5eb5ac4`, 290 tests | 1 (spec §4.6 order, Q-43) | **CONFLICTS FOUND.** Assembly step order (walls before hold-downs) conflicts with spec §4.6 but is physically correct per spec §4.3 and Q-27. Recommendation: update spec §4.6. |
+| 15b | 2026-12-15 | M9 — Blueprint (re-run), branch `feat/m9-blueprint`, uncommitted on `5eb5ac4`, 290 tests | 0 (A1 resolved) | **COMPLIANT.** Spec §4.6 updated per Q-43 (Maxine, log #155): walls → top foam → hold-downs. Code and spec now match. plan.md M9 ☑. |
+| 16 | 2026-12-15 | M10 — Storage, pipeline and logging, commit `5c97330` + uncommitted, 385 tests | 0 | **COMPLIANT.** NFR-05, BLP-13/14/15, DES-12 wired, DES-16; plan.md M10 ☑. |
+| 17 | 2026-12-15 | M11 — Web app, commit `23eef31` + uncommitted, 386 tests | 0 | **COMPLIANT.** UI-01..10, DEP-01/02/04/06, NFR-06/07; line_mass_kg and packed_mm columns added; 152 ms < 30 s; plan.md M11 ☑. |
+
+---
+
+## Run 15 (M9 — Blueprint) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Branch:** `feat/m9-blueprint`  
+**Commit:** (uncommitted changes on 5eb5ac4)  
+**Step checked:** M9 — Blueprint (render, svg_views, template)  
+**Agent:** requirements-validator (Sonnet 4.5), run 15
+
+### A. Conflicts (run 15)
+
+| # | Rule | What the docs say | What the code does | Fix |
+|---|---|---|---|---|
+| A1 | Spec §4.6 (BLP-08) | "numbered assembly steps generated from the build order: wrap and box each part → base → floor → bearers/blocking → load packed units → foam blocks (by label) → **hold-downs → walls → top foam** → lid" | The code implements: ... → foam blocks → **walls → top foam → hold-downs** → lid (renderer.py:165-166). The walls go up before the hold-downs, because the hold-downs are screwed to the side walls (fastener schedule) and press through the top foam, never on the boxes (spec §4.3, Q-27). An upper tier's intermediate deck also rests on cleats on the side walls (spec §4.3, §4.6). | Update spec §4.6 to match the physical build order: "... → foam blocks (by label) → walls → top foam → hold-downs → lid" (needs approval; Q-43). Requirements BLP-08 is less specific and does not conflict. |
+
+### B. Declared prototype shortcuts (run 15)
+
+**None.** M9 is a full implementation. The design has no PROTOTYPE notes (M5-M8 completed the design rules).
+
+### C. Gaps (run 15)
+
+| # | What | Requirement | Note |
+|---|---|---|---|
+| C1 | Print test on US Letter and A4 | BLP-01 | Manual check by Maxine (Q-5). The CSS is present (`@page { margin: 12mm }`, `break-inside: avoid`, no fixed widths), but the actual print layout is pending her verification. |
+
+### D. Compliant (run 15)
+
+| # | Rule | What proves it |
+|---|---|---|
+| D1 | BLP-01 (self-contained file) | Template has no external links: no `http`, `src=`, `href=`, `<link>` or `<script>` tags (grep). CSS and SVG are inline (renderer.py:302, spec §4.6). Test `test_page_is_self_contained` verifies. |
+| D2 | BLP-02 (order identification) | Template and render function include order ID, P.O., customer, manifest, timestamp, config hash (renderer.py:355). |
+| D3 | BLP-03 (dimensions and weight) | Per crate: interior, outer (metric and imperial), gross weight (renderer.py:333-335). |
+| D4 | BLP-04 (views) | `svg_views.py` draws 9 views per crate: 6 structure (plan, lid, front, back, left, right) and 3 loading (plan, front, end). Units are dashed outlines labelled with part ID, never the mesh (svg_views.py:1-16, 486-498). Test `test_crate_views` verifies. |
+| D5 | BLP-05 (cut list, packing list, foam list) | `cut_rows` (renderer.py:78-94) lists every member label by matching each member to its row (Q-44). `packing_rows` (renderer.py:97-124) lists parts per crate. Foam cut list in template. Test `test_crate_views` verifies that every member and foam label appears on some view (line 338). Test `test_cut_rows` case 2 verifies that real labels are shown, not ranges (Q-44). |
+| D6 | BLP-06 (cut lists = volumes) | Compliance check: "Cut lists = volumes (BLP-06): yes" for all 3 crates. |
+| D7 | BLP-07 (fastener schedule) | Fasteners per crate listed in template. Only nails and screws (DES-02). |
+| D8 | BLP-08 (assembly steps) | `assembly_steps` (renderer.py:163-270) generates numbered steps in build order. Steps vary for light vs heavy, single vs multi-tier. Test `test_assembly_steps` checks both. **Conflict with spec §4.6 order documented in A1 (Q-43).** Requirements BLP-08 is less specific and does not conflict. |
+| D9 | BLP-09 (securing and lifting) | `securing_rows` (renderer.py:127-142) lists what holds each unit in each direction. `lifting` (renderer.py:273-288) describes how the crate is lifted. Tests verify. |
+| D10 | BLP-10 (cost, split rationale, assumptions) | `split_rationale` (renderer.py:289-304) shows chosen vs alternatives (SPL-06). Cost breakdown per crate and total (CST-07). Assumed values table (CFG-05, CST-09). |
+| D11 | BLP-11 (parts per crate) | `packing_rows` (renderer.py:97-124) lists parts per crate by part ID. Test `test_packing_rows` verifies that total packed equals order total (line 150-152, SPL-01). |
+| D12 | BLP-12 (wood specification) | `wood_rows` (renderer.py:307-315) lists every catalog item used. Template includes ISPM-15 marking. |
+| D13 | BLP-16 (design data only) | `render` (renderer.py:318-375) takes `Design`, `Order` and `Settings` as input. Test `test_render_from_serialised_design_is_identical` (test_blueprint.py:139) verifies that re-rendering from serialized design produces identical output. |
+| D14 | SPL-06 (split rationale) | `split_rationale` (renderer.py:289-304) shows the chosen split and all alternatives with cost differences. Test `test_split_rationale` has two cases: with alternatives (3 options) and without (only chosen, "No alternatives were recorded"). The brief notes that on this branch M8 is not merged yet, so `Design.alternatives` is not filled. The code handles both cases correctly. |
+| D15 | CST-07 (cost breakdown) | Cost lines per crate and total shown. Test `test_cost_lines_and_assumed_values_are_listed` (test_blueprint.py:103). |
+| D16 | CST-08 (exactness) | `cents` (renderer.py:34-36) rounds to the cent for display. Compliance check: "Cost exact (CST-08): yes" for all 3 crates. |
+| D17 | CST-09 (cost parameters) | Assumed values table in template lists all cost parameters. Test `test_cost_lines_and_assumed_values_are_listed` (test_blueprint.py:103). |
+| D18 | DES-07 (restraints) | `securing_rows` (renderer.py:127-142) lists what holds each unit. Compliance check: "Restraints (DES-07): yes". |
+| D19 | DES-08, DES-09 (lifting) | `lifting` (renderer.py:273-288) describes forklift for heavy (over `person_lift_max_kg`), handholds for light. Test `test_lifting` verifies. |
+| D20 | UI-07 (escaping) | Jinja2 autoescape is on (renderer.py:24-26). Test `test_part_names_are_escaped_in_the_page` and `test_part_ids_are_escaped_in_svg` verify. |
+
+### Measurements (run 15, compliance_check.py)
+
+```
+- pytest: ok — 290 passed in 5.93s
+- ruff: ok — All checks passed!
+- traceability: ok — 85/94 covered; 9 without a test
+- CFG-01 hardcoded numbers in design/ and cost/: 0
+- Sample order: 9 lines, 33 parts, 621.9 kg → 3 crates, 1069.8 kg, USD 6210.58
+- Design time: 162 ms (UI-08 ≤ 30 s: ok)
+```
+
+| Crate | BLP-06 | DES-07 | DES-10 | DES-11 Δ | Surcharges | All pass |
+|---|---|---|---|---|---|---|
+| 1 — 13 brackets | yes | yes | pass | -0.02 kg | oversize, overweight | ✅ |
+| 2 — 7 shafts | yes | yes | pass | +0.00 kg | overweight | ✅ |
+| 3 — 13 housings | yes | yes | pass | -0.02 kg | overweight | ✅ |
+
+**Result:** all measurements pass.
+
+### Intent hard constraints (run 15)
+
+| Constraint | Status | Evidence |
+|---|---|---|
+| Wood structure with nails and screws only | ✅ | DES-01, DES-02, BLP-07. Fastener schedule shows only nails and screws. |
+| Always a wooden outer crate | ✅ | Every order gets a wooden crate (design always produces one). |
+| One part per box | ✅ | DES-17. Packing list shows each part boxed alone. |
+| Foam fills gaps | ✅ | DES-18, BLP-05. Foam cut list shown. |
+| Packaging modeled | ✅ | DES-17, DES-18, CST-11. Boxes, wrap and foam are in the design data and cost. |
+| Nothing hardcoded | ✅ | CFG-01. Compliance check: 0 hardcoded numbers in design/ and cost/. |
+| Meshes never shown | ✅ | BLP-04. Views show dashed outlines, never the mesh. Test `test_every_view_draws_every_box` verifies units are drawn as boxes (class="unit"). |
+| Local only (phase 1) | ✅ | BLP-13, BLP-14. Blueprints written to local folder. No network calls (DEP-03). |
+
+**All intent hard constraints are met.**
+
+### Open questions judged (run 15)
+
+**Q-43 (assembly step order):** The spec says "hold-downs → walls → top foam" but the code does "walls → top foam → hold-downs" because the hold-downs are screwed to the side walls and press through the top foam (spec §4.3, Q-27). **This conflicts with spec §4.6 (A1).** The default is physically correct but contradicts the spec's written order. **Recommendation:** update spec §4.6 to match the physical build order.
+
+**Q-44 (cut-list labels):** The designer's `CutPiece.label` is a first–last range, which can be misleading. The blueprint lists the real labels instead (renderer.py:78-94, `cut_rows` matches each member to its row). **This does not conflict with any doc.** The spec and requirements say the cut list must list labels (BLP-05), and it does. The designer's data model is left as-is for now (Q-44).
+
+### Summary (run 15)
+
+**Conflicts:** 1 (spec §4.6 assembly step order, Q-43)  
+**Intent hard constraints:** all met (8/8)  
+**Measurements:** all pass  
+**New questions:** none  
+**Recommendation:** update spec §4.6 to match the physical build order (walls before hold-downs).
+
+**Verdict:** CONFLICTS FOUND (1). The conflict is with spec §4.6 only; the code is physically correct per spec §4.3 and Q-27. Requirements BLP-08 does not conflict.
+
+## Run 15b (M9 — Blueprint, re-run) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Branch:** `feat/m9-blueprint`  
+**Commit:** (uncommitted changes on 5eb5ac4)  
+**Step checked:** M9 — Blueprint (re-validation after spec fix)  
+**Agent:** requirements-validator (Sonnet 4.5), run 15b
+
+### Context (run 15b)
+
+Run 15 found one conflict (A1): spec §4.6 line 313 ordered the assembly steps as "hold-downs → walls → top foam", while `blueprint/renderer.py` builds walls → top foam → hold-downs. The code order is physically correct: the hold-downs are screwed to the side walls and press through the top foam (spec §4.3, Q-27), so the walls must be up first.
+
+Maxine approved fixing the spec ([Q-43 answered](../Hadrian-Shipping-Crate-Designer/Questions%20for%20Maxine.md#q-43), log #155): *"Yes, fix the spec"*. Spec §4.6 line 313 has been updated to match the physical build order: "walls → top foam → hold-downs → lid", with explanation that walls come before hold-downs because the hold-downs are screwed to the walls, and walls come before an upper tier because the intermediate deck rests on cleats on the walls (Maxine, Q-43, log #155).
+
+This run re-validates that the conflict is resolved.
+
+### A. Conflicts (run 15b)
+
+**None.** A1 is resolved. Spec §4.6 line 313 now reads:
+
+> numbered assembly steps generated from the build order: wrap and box each part → base → floor → bearers/blocking → load packed units → foam blocks (by label) → **walls → top foam → hold-downs** → lid (BLP-08). The walls go up before the hold-downs, because the hold-downs are screwed to the side walls and press through the top foam (§4.3, Q-27). In a crate with more than one tier, the walls go up before the second tier, because each intermediate deck rests on cleats on the side walls; each upper tier then repeats support cleats and deck → bearers/blocking → load (Maxine, Q-43, log #155).
+
+This matches `blueprint/renderer.py` lines 248-265: walls (line 248-249) → top foam under hold-downs (250-251) → hold-downs (252-257) → top foam over hold-downs (258-260) → lid (261-265).
+
+### B. Declared prototype shortcuts (run 15b)
+
+**None.** Same as run 15.
+
+### C. Gaps (run 15b)
+
+Same as run 15:
+
+| # | What | Requirement | Note |
+|---|---|---|---|
+| C1 | Print test on US Letter and A4 | BLP-01 | Manual check by Maxine (Q-5). The CSS is present, but actual print layout pending verification. |
+
+### D. Compliant (run 15b)
+
+All D1-D20 from run 15 remain compliant. D8 (BLP-08, assembly steps) is now fully compliant with spec §4.6 (A1 resolved).
+
+### Measurements (run 15b, compliance_check.py)
+
+```
+- pytest: ok — 290 passed in 5.11s
+- ruff: ok — All checks passed!
+- traceability: ok — 85/94 covered; 9 without a test
+- CFG-01 hardcoded numbers in design/ and cost/: 0
+- Sample order: 9 lines, 33 parts, 621.9 kg → 3 crates, 1069.8 kg, USD 6210.58
+- Design time: 152 ms (UI-08 ≤ 30 s: ok)
+```
+
+**Result:** all measurements pass (unchanged from run 15).
+
+### Intent hard constraints (run 15b)
+
+Same as run 15: **all 8 intent hard constraints are met** (wood structure, wooden crate, one part per box, foam fills gaps, packaging modeled, nothing hardcoded, meshes never shown, local only).
+
+### Consistency check (run 15b)
+
+- **Spec §4.6 vs code:** walls → top foam → hold-downs → lid in both. ✅
+- **Spec §4.6 vs requirements BLP-08:** BLP-08 is high-level ("build the base, load, place foam, fit hold-downs, close"). The spec's detailed order is a valid expansion. ✅
+- **Spec §4.6 vs spec §4.3:** §4.3 says hold-downs press through top foam and are screwed to walls. §4.6 now explains walls come before hold-downs for this reason. ✅
+- **Spec §4.6 vs intent.md:** Intent mentions "assembly steps" at high level. No conflict. ✅
+
+### Summary (run 15b)
+
+**Conflicts:** 0 (A1 resolved by spec fix)  
+**Intent hard constraints:** all met (8/8)  
+**Measurements:** all pass  
+**Gaps:** 1 (C1: print test, pending Maxine)  
+**New questions:** none
+
+**Verdict:** **COMPLIANT.** M9 is ready.

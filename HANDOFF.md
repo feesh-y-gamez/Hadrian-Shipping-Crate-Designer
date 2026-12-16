@@ -2,6 +2,10 @@
 
 **Read this first.** Then read [CLAUDE.md](CLAUDE.md). The section below is the current state. The older sections further down (from log #53) are kept for history.
 
+> **Monitor build-out (separate from phase 1):** continuing the agentic-dev-monitor integration on branch `agentic-monitoring`? Read [MONITOR_IMPLEMENTATION_HANDOFF.md](MONITOR_IMPLEMENTATION_HANDOFF.md) instead.
+
+> **Phase 1 M7 to M12 with the monitor (on `agentic-monitoring`, no `main`):** read [PHASE1_MONITORING_HANDOFF.md](PHASE1_MONITORING_HANDOFF.md) first. **Update (log #187, 2026-12-15): phase 1 development is finished.** M1–M12 are built; PRs #13–#18 wait for Maxine to merge into `agentic-monitoring`; everything still open is phase 2 (`phase-2-intent-considerations.md`, and the tab 8 of `presentation/phase-1-part-3-plus-monitor/`).
+
 ## Now: M1–M6 built and validated, nothing merged (logs #109–#110, Windows PC)
 
 | Area | State |

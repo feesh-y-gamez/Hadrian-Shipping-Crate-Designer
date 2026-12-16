@@ -70,7 +70,7 @@ def test_cost_lines_and_assumed_values_are_listed(built, settings_default):
 @pytest.mark.req("BLP-04")
 def test_views_label_every_box_with_part_id_and_dimensions(built):
     _, design, _ = built
-    big = design.crates[1]
+    big = max(design.crates, key=lambda c: len(c.placements))  # M8: the split can change
     plan = str(plan_view(big))
     assert plan.startswith("<svg") and plan.endswith("</svg>")
     assert ">B-2</tspan>" in plan
@@ -80,8 +80,9 @@ def test_views_label_every_box_with_part_id_and_dimensions(built):
 
 
 @pytest.mark.req("BLP-04")
-def test_side_view_draws_only_the_front_row():
-    """Placements in the same x-column are shown once in the side view."""
+def test_every_view_draws_every_box():
+    """M9: every box is drawn in every view, the ones behind as outlines. (The prototype drew
+    only the front row in the side view.)"""
     from crate_designer.model.design import CrateDesign, Orientation, Placement
 
     def pl(i, x, y):
@@ -102,8 +103,8 @@ def test_side_view_draws_only_the_front_row():
         crate_no=1, interior=(500.0, 300.0, 150.0),
         placements=[pl(1, 25, 25), pl(2, 25, 150), pl(3, 250, 25)],
     )  # fmt: skip
-    assert str(side_view(crate)).count('class="unit"') == 2  # two columns
-    assert str(plan_view(crate)).count('class="unit"') == 3  # every box
+    assert str(side_view(crate)).count('class="unit"') == 3
+    assert str(plan_view(crate)).count('class="unit"') == 3
 
 
 @pytest.mark.req("BLP-04")
@@ -160,8 +161,9 @@ def test_render_from_serialised_design_is_identical(built, settings_default):
 @pytest.mark.req("BLP-09", "DES-07")
 def test_blocking_step_only_for_heavy_crates(built):
     _, design, html = built
-    assert html.count("Screw the blocking (K)") == 1  # only B-2 (22 kg > 15 kg)
-    assert "PROTOTYPE" in html
+    assert html.count("Screw the blocking ") == 1  # only B-2 (22 kg > 15 kg)
+    # the prototype banner shows only while the design still carries PROTOTYPE notes
+    assert ("PROTOTYPE" in html) == any(n.startswith("PROTOTYPE") for n in design.notes)
 
 
 @pytest.mark.req("BLP-09", "DES-18")

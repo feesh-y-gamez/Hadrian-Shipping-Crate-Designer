@@ -324,7 +324,7 @@ Questions Claude raised while building. Each one says where it came from (the bu
 <a id="q-31"></a>
 ## Q-31 — Which halfway-analysis candidates move to phase 2?
 
-- **Status:** Open (default in use)
+- **Status:** Answered ([log #172](Phase1-with-monitoring-LOG.md#entry-172), done in [log #184](Phase1-with-monitoring-LOG.md#entry-184)): Maxine: *"anything TODO: should go into the sratch plan we have for Phase 2"*. All five items are now in `phase-2-intent-considerations.md`, section "Phase 1 TODOs carried into phase 2" (on branch `feat/m12-e2e`).
 - **Raised in:** [log #110](Phase_1_BUILD_LOG.md#entry-110), the phase 1 halfway analysis
 - **Question:** Building M1–M6 brought up several items that phase 1's requirements don't cover. Each one has a phase 1 default in use:
   1. real strength values instead of the placeholder ratings (Q-3, Q-29);
@@ -335,3 +335,140 @@ Questions Claude raised while building. Each one says where it came from (the bu
 
   Should these be added to `phase-2-intent-considerations.md`?
 - **Default until answered:** they stay as phase 2 candidates in the build log only. `phase-2-intent-considerations.md` is not changed until Maxine says so. Item 5 is watched in M8 (BLOCKERS.md).
+
+<a id="q-32"></a>
+## Q-32 — Which monitor commit to pin
+
+- **Status:** Answered ([log #119](Monitor_Implementation_BUILD_LOG.md#entry-119)). Maxine: *"as long as we are on a separate branch, we should be pulling main from that agentic monitor repo"*. Pin the tip of the monitor's GitHub `main` (today `b060c5f`) in a fresh submodule. The local fix `b4a7808` is saved as a patch outside the repo.
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118), the agentic-monitoring plan
+- **Question:** The directions describe thirteen stages. Only upstream `main` `b060c5f` (C12, adds the `docs` stage) has them. The local `monitor/` clone is at `b4a7808`, the Windows console-flash fix. That commit has 12 stages and was never pushed, so a submodule can't pin it (a fresh clone couldn't fetch it). Pin `b060c5f` and accept the console flash on Windows until the fix is upstream? Or should the fix be pushed to the monitor's repo first, then pinned?
+- **Default until answered:** pin `b060c5f`. The local fix stays on its branch inside `monitor/`, unpushed. The pin moves only when Maxine says so.
+
+<a id="q-33"></a>
+## Q-33 — Land the plan file before the work item starts
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** The monitor reads plans only from `main` (`plans/<plan>/plan.md`), and `cutover_check` fails its `plans` check without one. Merge `plans/agentic-monitoring/plan.md` first, in its own small PR? That makes it the `plan-land` stage. The `agentic-monitoring` branch's first commit then stays the chunk commit with the `Work-Item:` trailer.
+- **Default until answered:** yes. A separate branch `plan/agentic-monitoring` and PR, for Maxine to merge.
+
+<a id="q-34"></a>
+## Q-34 — Move phase 1's plan.md under plans/
+
+- **Status:** Answered ([log #119](Monitor_Implementation_BUILD_LOG.md#entry-119)). Maxine: *"DO NOT touch the phase 1 plan, this is a separate endeavor."* The phase 1 `plan.md` is not moved or changed.
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** The monitor's plan view needs `plans/<plan>/plan.md` with step lines `- [ ] M-7 …` (a dash in the id). Our `plan.md` is at the root and uses `M7`. Move or copy it to `plans/phase1/plan.md` so M7–M12 show in the plan view?
+- **Default until answered:** not in this plan. phase1 work items still get their own trees through `phase1#M-n` citations.
+
+<a id="q-35"></a>
+## Q-35 — Who logs the completed-mark stage
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** Each brief names one stage. The requirements validator does two things: it validates (`validate`) and it ticks the plan.md box (`completed-mark`). Should the validator's brief own `validate` only, with the main session logging `completed-mark` when it checks the ☑ after a COMPLIANT hand-back?
+- **Default until answered:** yes, as above.
+
+<a id="q-36"></a>
+## Q-36 — Fresh dashboard store at the cutover
+
+- **Status:** Answered ([log #119](Monitor_Implementation_BUILD_LOG.md#entry-119)). Maxine: *"yes this should be a copmletely fresh branch, before we start integrating, remove any old monitoring artifacts that may be present."* New plan step S-1 removes the old store and the old monitor files (listed again for her OK before deleting).
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** The running server's store, `~/.agentic-dev-monitor/data`, holds this session's events, such as the `phase1-halfway-analysis` item. Start the pinned server on a new store (`~/.agentic-dev-monitor/hadrian`), with the old one kept on disk and not imported, as crpg-engine did?
+- **Default until answered:** fresh store, old one kept, nothing imported.
+
+<a id="q-37"></a>
+## Q-37 — Commit config/monitor.json with this PC's path
+
+- **Status:** Answered ([log #119](Monitor_Implementation_BUILD_LOG.md#entry-119)). Maxine: *"can u use a relative path ?"* Yes. `"path": "."` works when the monitor is started from the repo root; checked against a scratch server (same 7 branches as the full path). The config is committed with no machine path.
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** The directions ask for one JSON config. The repo `path` must be absolute (only `~` is expanded), so the file names `X:/Development/python/Hadrian-Shipping-Crate-Designer`. Commit it as is, with other machines using their own file through `--config` or `AGENTIC_DEV_MONITOR_CONFIG`? The old branch committed only an example.
+- **Default until answered:** commit `config/monitor.json` with this PC's path. `work_item_globs` adds `agentic-monitoring` so this plan's branch is a work item.
+
+<a id="q-38"></a>
+## Q-38 — The briefs test when the submodule is not checked out
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
+- **Question:** `tests/unit/test_monitor_briefs.py` needs `monitor/` at the pin. On a clone without `git submodule update --init`, should it fail, or skip? We have avoided skipped tests so far (M4).
+- **Default until answered:** fail, with a message naming `git submodule update --init`.
+
+<a id="q-39"></a>
+## Q-39 — Starting the monitor on Windows without pop-up windows
+
+- **Status:** Answered ([log #127](Monitor_Implementation_BUILD_LOG.md#entry-127)). Maxine: *"Cant you just pop one window for the server that is persistent and run all the commands there ?"* Done: `scripts/monitor_run.py` runs the server and sampler in one window, whose console their git commands share.
+- **Raised in:** [log #125](Monitor_Implementation_BUILD_LOG.md#entry-125), S-4
+- **Question:** The pinned monitor (`b060c5f`) starts its server and sampler with no console on Windows, so every git and process check it runs opens a console window. The saved fix `b4a7808` (hidden console) isn't on the monitor's GitHub `main`. The options:
+  - (a) a Hadrian-side launcher, `scripts/monitor_start.py`, that starts the server and sampler with hidden consoles, with the monitor untouched at the pin;
+  - (b) push the fix to `rockfish-devs/agentic-dev-monitor` as a branch, and move the pin once it's merged there (pop-ups until then);
+  - (c) live with the pop-ups for now.
+
+  Which one?
+- **Default until answered:** none. The monitor stays stopped until Maxine picks.
+
+<a id="q-40"></a>
+## Q-40 — The designer gives a small heavy crate fork openings under the minimum
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #133](Monitor_Implementation_BUILD_LOG.md#entry-133), M7 editor
+- **Question:** The new independent checker found a real designer problem (M4, `design/structure.py`). One 300 mm cube of 10 kg gets a forklift crate (gross over 23 kg), 591 × 446 mm outside, with 3 skids leaving fork openings of 162 mm. DES-08 asks for at least 200 mm. The design's own lift text says "WARNING: openings are narrower than the configured minimum". The checker fails it under DES-08, as it should. The 33-part sample order is not affected: all its crates pass. Should the designer be fixed, for example with fewer skids (2) or a wider base for small heavy crates? If so, where: a fix step now, or as part of M8?
+- **Default until answered:** not fixed in M7. The checker reports it, and the sample order passes.
+
+<a id="q-41"></a>
+## Q-41 — The M7 checker tests break the one-test-per-function rule
+
+- **Status:** Answered ([log #144](Phase1-with-monitoring-LOG.md#entry-144)): leave them. Maxine: *"you dont have to remove the m-7 tests since they are already done. i just don't want test sprawl"*. The M7 checker tests stay as they are; the rule is kept from M8 on.
+- **Raised in:** [log #141](Phase1-with-monitoring-LOG.md#entry-141), Q-26 audit
+- **Question:** The audit Maxine asked for (`test-reports/Q-26-audit.md`) found that M3–M6 and the M7 geometry tests comply with Q-26. The M7 checker tests (`tests/unit/test_m7_checker.py`, PR #13) have 30 test functions for 11 rule functions: a good case and one to three bad cases each, in separate functions. The M7 test validator had let this pass as "a style choice". Should the M7 test builder be re-run to fold each rule's tests into one parametrized test, with stage 4 run again, before PR #13 is merged?
+- **Default until answered:** not changed. PR #13 stays open as it is, and the M8 test builder was told to keep strictly to Q-26.
+
+<a id="q-42"></a>
+## Q-42 — The cheapest split of the sample is one crate of about 1,011 kg
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #141](Phase1-with-monitoring-LOG.md#entry-141), M8 editor
+- **Question:** With M8's cost-based splitter, the sample order (33 parts) goes into **one crate**: 2019 × 1614 × 1005 mm inside, about 1,011 kg gross, three tiers, USD 5,399.98. That is against USD 6,210.58 for one crate per part ID (3 crates). The single crate pays both surcharges and is still cheaper, because each crate carries its own material, labour and packing costs. `max_crate_gross_kg` is 0 (no cap), so nothing stops it. The M7 checker passes the design on all 11 rules. Is one crate of about 1 tonne acceptable to Hadrian's shipper, or should `max_crate_gross_kg` be set to a real limit?
+- **Default until answered:** no cap (the config as it is), so the one crate is chosen.
+
+<a id="q-43"></a>
+## Q-43 — The order of the assembly steps on the blueprint
+
+- **Status:** Answered ([log #155](Phase1-with-monitoring-LOG.md#entry-155)): Maxine: *"Yes, fix the spec"*. Spec §4.6 on the M9 branch now reads walls → top foam → hold-downs → lid, with the walls before the second tier in a crate with several tiers.
+- **Raised in:** [log #142](Phase1-with-monitoring-LOG.md#entry-142), M9 editor
+- **Question:** Spec §4.6 orders the assembly steps "hold-downs → walls → top foam". But in spec §4.3 the hold-downs are screwed to the side walls and press through the top foam, never on the boxes (Q-27). An upper tier's intermediate deck also rests on cleats on the side walls. So the walls have to be up first. Should the spec's order be changed to walls → (upper tiers) → top foam → hold-downs → lid?
+- **Default until answered:** the blueprint puts the walls before the first upper tier, and the top foam before the hold-downs. The requirements validator may flag this against spec §4.6.
+
+<a id="q-44"></a>
+## Q-44 — Cut-list labels are written as first–last ranges
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #142](Phase1-with-monitoring-LOG.md#entry-142), M9 editor
+- **Question:** The designer (M4, `structure.cut_list`) labels each cut-list row with a first–last range, for example `B1–B26` for a row of 16 bearers. Pieces of another size, numbered in between, then seem to belong to that row as well (`B3–B24`, 10 pieces, is a different row). M9's blueprint lists the real labels of each row. Should the designer's `CutPiece.label` be fixed as well, since the checker and the `.design.json` carry it?
+- **Default until answered:** the designer is left as it is. The blueprint shows the real labels.
+
+<a id="q-45"></a>
+## Q-45 — The blueprint stops saying "PROTOTYPE — not for building yet" once M7–M10 are in
+
+- **Status:** Answered ([log #172](Phase1-with-monitoring-LOG.md#entry-172)): Maxine: *"keep price placeholders"*. The default stands: the prices stay placeholders, labelled "assumed placeholder" in the assumptions section (CST-09), and there is no PROTOTYPE banner once no PROTOTYPE note is left.
+- **Raised in:** [log #170](Phase1-with-monitoring-LOG.md#entry-170), M12 trial merge
+- **Question:** The PROTOTYPE banner on the blueprint appears only while the design carries a "PROTOTYPE: …" note (spec §3: `notes[]` are "the PROTOTYPE notes"). M8 closes the split and weight-cap notes and M10 closes the checker note, so with all of them merged no note is left. The blueprint then shows no banner at all. The prices, packaging rates and lumber strength ratings are still placeholders (Q-3, Q-12). Their assumptions table labels them "assumed placeholder" (CST-09), but nothing at the top of the page says the design isn't for building yet. Should the blueprint keep a top-of-page warning while placeholder strength or price values are in use?
+- **Default until answered:** follow the spec as written: no PROTOTYPE banner once no PROTOTYPE note is left. The assumptions section still labels every placeholder. M12 updates the 3 old tests that expect the banner.
+
+<a id="q-46"></a>
+## Q-46 — How NFR-09 is tested in phase 1
+
+- **Status:** Open (default in use)
+- **Raised in:** [log #175](Phase1-with-monitoring-LOG.md#entry-175), M12 editor
+- **Question:** NFR-09 (F): pages and routes shall be addressable by URL and not rely on browser-only state. Its Verify line is "open `/orders/<id>` (P2) in a fresh session", but `/orders/<id>` is a phase 2 page (MUL-01…09). M12's strict traceability report fails on any "Test" requirement without a test. Is the phase 1 part enough? A fresh HTTP client with no shared state opens the saved blueprint by its URL and `GET /api/orders/current` (in the end-to-end test), and the `/orders/<id>` test comes with phase 2.
+- **Default until answered:** yes. The end-to-end test carries the NFR-09 tag for the phase 1 routes, and the `/orders/<id>` check goes into the phase 2 scratch plan.
+
+<a id="q-47"></a>
+## Q-47 — Two P1 rules fail for some single-part orders: fix now or in phase 2?
+
+- **Status:** Answered, then moved to phase 2 ([log #187](Phase1-with-monitoring-LOG.md#entry-187)). First Maxine said *"Fix them now"* and chose "2 skids, then grow" ([log #185](Phase1-with-monitoring-LOG.md#entry-185)). Then the fix session found that the checker requires two fork openings, so 2 skids can't pass. Maxine: *"cant you add this to phase-2 ? i want to stop implementing at this point"*. Both items are now phase 2 (T-01, T-02), along with the three skid options. The DES-18 one-line fix is left uncommitted in `../hadrian-q47` (branch `fix/q47-small-orders`).
+- **Raised in:** [log #184](Phase1-with-monitoring-LOG.md#entry-184), the phase 1 requirements analysis. I reproduced both on `feat/m12-e2e`.
+- **Question:** The sample order (33 parts) works. But some small orders can't be designed, because the independent checker rejects the design, so no blueprint is made:
+  1. **DES-08, fork openings.** One sample bracket alone (43 kg gross) gets openings of 122 mm, and one sample housing alone (42 kg) gets 162 mm. The minimum is 200 mm. This is [Q-40](#q-40), but wider than it said: Q-40 named a small heavy cube, and in fact single sample parts are affected too. The cause is the skid layout for small crates (`design/structure.py` around line 189–208).
+  2. **DES-18, foam volume: a new bug.** The designer stores a crate's foam volume rounded to 4 decimals (`design/designer.py:102`). The checker compares it with the sum of the foam blocks at 1 % (`checker/rules.py:458`). For a crate with very little foam, the rounding alone is more than 1 %. Example: a tiny 80×60×40 mm part has 0.002739 m³ of foam, stored as 0.0027. Fix: don't round the stored volume (round only on display).
+
+  Should these be fixed in phase 1 now (a small fix step on `agentic-monitoring`, through the factory), or carried into phase 2?
+- **Default until answered:** carried into phase 2 as T-01 and T-02 in `phase1-requirements-analysis.md`, and listed in the phase 2 scratch plan. Nothing in the code is changed.

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phase 1 part 3 plus monitor: closing phase 1</title><style>
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#14181f;--mute:#4a5565;--line:#d5dae2;--accent:#1f5fbf;--ok:#17803d;--warn:#b45309;--bad:#b42318;--grey:#8a94a4;--okbg:#e3f5ea;--warnbg:#fdf0dc;--badbg:#fde8e6;--greybg:#eceff3;--accbg:#e6eefb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--card:#171d27;--ink:#eef1f6;--mute:#aab3c2;--line:#2c3544;--accent:#6aa3ff;--ok:#4cd07f;--warn:#f0a24a;--bad:#ff7b6e;--grey:#8590a3;--okbg:#12301f;--warnbg:#3a2a10;--badbg:#3d1815;--greybg:#222a37;--accbg:#16263f}}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:1.2rem 1.4rem 4rem}
+nav.top{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+nav.top a{padding:.35rem .8rem;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.8rem;font-weight:600}
+nav.top a.here{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-size:2.4rem;line-height:1.15;margin:.2rem 0 .4rem}
+h2{font-size:1.7rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:3px solid var(--accent)}
+h3{font-size:1.2rem;margin:1.2rem 0 .3rem}
+p.lead{font-size:1.15rem;color:var(--mute);margin:.2rem 0 1rem}
+a{color:var(--accent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.kpi .n{font-size:2.3rem;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--mute);font-size:.8rem}
+ul{padding-left:1.2rem;margin:.4rem 0}li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.78rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--greybg)}
+.pill{display:inline-block;padding:.05rem .6rem;border-radius:999px;font-weight:700;font-size:.72rem;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-grey{background:var(--greybg);color:var(--mute)}.p-acc{background:var(--accbg);color:var(--accent)}
+.bar{height:2.2rem;background:var(--greybg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;padding-left:.8rem;white-space:nowrap}
+.barlabel{display:flex;justify-content:space-between;font-weight:700;margin:.8rem 0 .2rem}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin:.8rem 0}
+.tile{border-radius:10px;padding:.5rem .2rem;text-align:center;font-weight:800;font-size:.9rem;border:2px solid var(--line)}
+.t-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.t-grey{background:var(--greybg);color:var(--mute)}
+.src{color:var(--mute);font-size:.68rem;margin:.3rem 0 0}
+.src a{color:var(--mute)}
+.quote{border-left:5px solid var(--accent);padding:.1rem .8rem;margin:.4rem 0;color:var(--ink);font-style:italic;font-size:.85rem}
+.timeline{position:relative;margin:1rem 0 1rem 1rem;padding-left:1.6rem;border-left:5px solid var(--accent)}
+.ms{position:relative;margin-bottom:1.4rem}
+.ms::before{content:attr(data-n);position:absolute;left:-2.95rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg)}
+.ms .meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.75rem;color:var(--mute)}
+.ms h3{font-size:1.4rem;margin:.1rem 0 .3rem}
+.chip{display:inline-block;padding:.05rem .55rem;border-radius:8px;background:var(--accbg);font-size:.72rem}
+.foot{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1rem;border-top:2px solid var(--line);font-weight:700}
+.note{background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:.6rem 1rem;margin:1rem 0;font-size:.8rem}
+.hbar{display:flex;align-items:center;gap:.6rem;margin:.25rem 0;font-size:.8rem}
+.hbar .lab{width:6.5rem;flex:none;color:var(--mute)}
+.hbar .b{height:1.2rem;background:var(--accent);border-radius:6px;min-width:3px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media print{body{background:#fff}.wrap{padding:0}}
+</style></head><body><div class="wrap"><nav class="top"><a href="index.html">Index</a><a href="4_architecture.html">1 Architecture</a><a href="5_agentic_workflow.html">2 Agentic workflow</a><a href="1_current_state.html">3 Current state</a><a href="2_whats_left.html" class="here">4 Closing phase 1</a><a href="3_how_we_got_here.html">5 How we started</a><a href="3_build_timeline.html">6 Build timeline</a><a href="6_test_plan.html">7 Test plan</a><a href="8_phase_2_draft.html">8 Phase 2 draft</a><a href="../phase-1-part-2/index.html">Earlier: part 2 (½-way)</a><a href="../index.html">Earlier: part 1</a></nav>
+<h1>4. Closing phase 1</h1>
+<p class="lead">Phase 1 part 3, plus the monitor. The build is finished: M12 is the last plan step. On 2026-12-15 Maxine said: <i>"no more development, everything else hanging out is phase 2."</i> So what is left in phase 1 is review, merge, the demos still owed and four open questions. Everything else is on <a href="8_phase_2_draft.html">page 8, Phase 2 draft</a>.</p>
+
+<h2>What is left, most important first</h2>
+<p class="note"><b>Closed since the halfway point (M7 to M12):</b> the independent checker, run before every publish (DES-12); the cost-based splitter and the weight cap (SPL-03 to SPL-07, DES-16); the blueprint's front view, securing table, split rationale and print CSS (BLP-04, BLP-09, SPL-06); the JSON-lines run log (NFR-05); line mass and packed size on the page (UI-02); the real-server end-to-end test (NFR-02); a strict trace report, 94 of 94 (was 85). Runs 13 to 18 ended with 0 open conflicts.</p>
+<table><tr><th>#</th><th>What is left</th><th>Who</th><th>Source</th></tr>
+<tr><td><b>1</b></td><td><b>Review and merge PRs #13 to #18</b><br>Into <code>agentic-monitoring</code>, in this order: #13 (M7) → #15 (M10) → #14 (M9) → #16 (M8) → #17 (M11) → #18 (M12). Then one PR from <code>agentic-monitoring</code> to <code>main</code>. Nothing from M7 to M12 is in <code>main</code> yet.</td><td>Maxine</td><td class="src" style="font-size:.7rem">log <a href="../../Phase1-with-monitoring-LOG.md#entry-183">#183</a></td></tr>
+<tr><td><b>2</b></td><td><b>Decide what else goes into PR #18</b><br>The requirements analysis (<code>phase1-requirements-analysis.md</code>) and the phase 2 TODO section are written but not committed.</td><td>Maxine</td><td class="src" style="font-size:.7rem">log <a href="../../Phase1-with-monitoring-LOG.md#entry-184">#184</a></td></tr>
+<tr><td><b>3</b></td><td><b>The demos still owed</b> (8 P1 rows, "Demo pending")<br>T-16: set up from the README on a clean checkout (DEP-01, NFR-08).<br>T-17: the one-click walk-through in a browser: busy sign, disabled button, open the link, find the file (ORD-02, UI-06, UI-09).<br>T-18: try Chrome, Safari and Firefox (UI-10).<br>T-19: print the blueprint to PDF on US Letter and A4 (BLP-01, Q-5).<br>T-20: a reviewer follows the assembly steps for a single-part crate (BLP-08).<br>T-21: record Maxine's feedback on the M12 demo as questions.</td><td>Maxine, with a reviewer for T-20</td><td class="src" style="font-size:.7rem"><code>phase1-requirements-analysis.md</code>, T-16 to T-21</td></tr>
+<tr><td><b>4</b></td><td><b>Answer the four open questions</b> (below)<br>Each has a default in use, so none blocks the merge.</td><td>Maxine</td><td class="src" style="font-size:.7rem"><a href="../../Questions%20for%20Maxine.md">Questions for Maxine.md</a></td></tr>
+<tr><td><b>5</b></td><td><b>Everything else goes to phase 2</b><br>The two P1 rows that are only partly done (DES-08 fork openings, DES-18 foam rounding; Q-47), the test gaps, the code clean-ups, the demo findings ("1 crates", overlapping tiers in the plan view, the "prototype" tag in the page header) and the P2 rows. The Q-47 fix branch <code>fix/q47-small-orders</code> stays unmerged.</td><td>Phase 2</td><td class="src" style="font-size:.7rem"><a href="8_phase_2_draft.html">page 8</a>; <code>phase-2-intent-considerations.md</code></td></tr>
+</table>
+
+<h2>Open questions</h2>
+<p>The default is what the code does now. Answered since the halfway point include <a href="../../Questions%20for%20Maxine.md#q-31">Q-31</a> (its items went to the phase 2 file), <a href="../../Questions%20for%20Maxine.md#q-43">Q-43</a> (spec §4.6 build order fixed), <a href="../../Questions%20for%20Maxine.md#q-45">Q-45</a> (keep the price placeholders) and <a href="../../Questions%20for%20Maxine.md#q-47">Q-47</a> (fix, then carried to phase 2).</p>
+<table><tr><th>Q</th><th>Question</th><th>Default in use</th><th>Raised in</th></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-42">Q-42</a></td><td><b>The cheapest split of the sample is one crate of about 1,011 kg.</b> It beats 3 crates by USD 810.60, but your shipper may not take a crate that heavy. Set a weight cap?</td><td>No cap (<code>max_crate_gross_kg</code> = 0), so the one crate is chosen.</td><td>M8, log <a href="../../Phase1-with-monitoring-LOG.md#entry-141">#141</a></td></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-40">Q-40</a></td><td><b>A small heavy crate gets fork openings under the 200 mm minimum.</b> The checker rejects it. Wider than first thought: single sample parts are affected too (Q-47).</td><td>Not fixed; carried to phase 2.</td><td>M7, log <a href="../../Monitor_Implementation_BUILD_LOG.md#entry-133">#133</a></td></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-44">Q-44</a></td><td><b>Cut-list labels are written as first–last ranges</b>, such as <code>B1–B26</code>, which seem to take in pieces of another size. Fix the designer's labels too?</td><td>The designer is left as it is; the blueprint lists the real labels.</td><td>M9, log <a href="../../Phase1-with-monitoring-LOG.md#entry-142">#142</a></td></tr>
+<tr><td><a href="../../Questions%20for%20Maxine.md#q-46">Q-46</a></td><td><b>How NFR-09 is tested in phase 1.</b> Its Verify line opens <code>/orders/&lt;id&gt;</code>, a phase 2 page. Is the phase 1 part enough (a fresh client opens the saved blueprint and the current order by URL)?</td><td>Yes; the <code>/orders/&lt;id&gt;</code> check goes to phase 2.</td><td>M12, log <a href="../../Phase1-with-monitoring-LOG.md#entry-175">#175</a></td></tr>
+<tr><td colspan="4">Still open from before, unchanged: <a href="../../Questions%20for%20Maxine.md#q-5">Q-5</a> (PDF print test, now demo T-19), <a href="../../Questions%20for%20Maxine.md#q-4">Q-4</a> (macOS and Linux too?, now part of T-16), and the earlier review-only questions on the <a href="../phase-1-part-2/2_whats_left.html">part 2 page</a>.</td></tr></table>
+<p class="src">Source: <a href="../../Questions%20for%20Maxine.md">Questions for Maxine.md</a>; log <a href="../../Phase1-with-monitoring-LOG.md#entry-184">#184</a></p>
+
+<h2>Plan to close phase 1</h2>
+<table><tr><th>#</th><th>Step</th><th>Blocker or risk</th></tr>
+<tr><td><b>&#10003;</b></td><td><s>M1 to M6</s><br>Done: runs 7 to 12, merged into <code>main</code> by PRs #6 to #11 (log <a href="../../Phase_1_BUILD_LOG.md#entry-116">#116</a>).</td><td>Done.</td></tr>
+<tr><td><b>&#10003;</b></td><td><s>M7 to M12</s><br>Done: runs 13 to 18, PRs #13 to #18 open. M8, M9 and M10 were built in parallel, each in its own worktree.</td><td>Done.</td></tr>
+<tr><td><b>&#10003;</b></td><td><s>Full requirements analysis</s><br>Done: 103 rows; 46 TODOs to the phase 2 file (log <a href="../../Phase1-with-monitoring-LOG.md#entry-184">#184</a>).</td><td>Done.</td></tr>
+<tr><td><b>1</b></td><td><b>Merge PRs #13 to #18</b>, in the order above. Expect small conflicts that each PR body names.</td><td>Blocker: Maxine merges.</td></tr>
+<tr><td><b>2</b></td><td><b>Merge <code>agentic-monitoring</code> into <code>main</code></b>, with the monitor submodule and this presentation.</td><td>Blocker: Maxine's OK.</td></tr>
+<tr><td><b>3</b></td><td><b>Hold the demos</b> T-16 to T-21.</td><td>Needs Maxine's time and a reviewer.</td></tr>
+<tr><td><b>4</b></td><td><b>Start phase 2</b> from the draft on page 8.</td><td>Answers to Q-40, Q-42, Q-44 and Q-46 shape its first steps.</td></tr></table>
+<div class="note"><b>Risk carried into phase 2: some small orders cannot be designed.</b> Intent says crates "range from a single part to a mixed batch". Today a single bracket, a single housing or the tiny test part fails with a checker error. The checker does its job: no bad blueprint is published. The full sample order works.</div>
+<p class="src">Source: <a href="../../plan.md">plan.md</a>; logs <a href="../../Phase1-with-monitoring-LOG.md#entry-183">#183</a>–<a href="../../Phase1-with-monitoring-LOG.md#entry-185">#185</a>; <code>phase1-requirements-analysis.md</code></p>
+<div class="foot"><a href="1_current_state.html">← 3 Current state</a><a href="index.html">Index</a><a href="3_how_we_got_here.html">5 How we started →</a></div></div></body></html>

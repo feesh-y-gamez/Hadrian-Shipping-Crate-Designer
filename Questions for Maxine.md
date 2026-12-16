@@ -391,3 +391,16 @@ Questions Claude raised while building. Each one says where it came from (the bu
 - **Raised in:** [log #118](Monitor_Implementation_BUILD_LOG.md#entry-118)
 - **Question:** `tests/unit/test_monitor_briefs.py` needs `monitor/` at the pin. On a clone without `git submodule update --init`, should it fail, or skip? We have avoided skipped tests so far (M4).
 - **Default until answered:** fail, with a message naming `git submodule update --init`.
+
+<a id="q-39"></a>
+## Q-39 — Starting the monitor on Windows without pop-up windows
+
+- **Status:** Answered ([log #127](Monitor_Implementation_BUILD_LOG.md#entry-127)). Maxine: *"Cant you just pop one window for the server that is persistent and run all the commands there ?"* Done: `scripts/monitor_run.py` runs the server and sampler in one window, whose console their git commands share.
+- **Raised in:** [log #125](Monitor_Implementation_BUILD_LOG.md#entry-125), S-4
+- **Question:** The pinned monitor (`b060c5f`) starts its server and sampler with no console on Windows, so every git and process check it runs opens a console window. The saved fix `b4a7808` (hidden console) isn't on the monitor's GitHub `main`. The options:
+  - (a) a Hadrian-side launcher, `scripts/monitor_start.py`, that starts the server and sampler with hidden consoles, with the monitor untouched at the pin;
+  - (b) push the fix to `rockfish-devs/agentic-dev-monitor` as a branch, and move the pin once it's merged there (pop-ups until then);
+  - (c) live with the pop-ups for now.
+
+  Which one?
+- **Default until answered:** none. The monitor stays stopped until Maxine picks.

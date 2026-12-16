@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shipping Crate Designer: 8. Phase 2 draft</title><style>
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#14181f;--mute:#4a5565;--line:#d5dae2;--accent:#1f5fbf;--ok:#17803d;--warn:#b45309;--bad:#b42318;--grey:#8a94a4;--okbg:#e3f5ea;--warnbg:#fdf0dc;--badbg:#fde8e6;--greybg:#eceff3;--accbg:#e6eefb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f131a;--card:#171d27;--ink:#eef1f6;--mute:#aab3c2;--line:#2c3544;--accent:#6aa3ff;--ok:#4cd07f;--warn:#f0a24a;--bad:#ff7b6e;--grey:#8590a3;--okbg:#12301f;--warnbg:#3a2a10;--badbg:#3d1815;--greybg:#222a37;--accbg:#16263f}}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1120px;margin:0 auto;padding:1.2rem 1.4rem 4rem}
+nav.top{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+nav.top a{padding:.35rem .8rem;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.8rem;font-weight:600}
+nav.top a.here{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-size:2.4rem;line-height:1.15;margin:.2rem 0 .4rem}
+h2{font-size:1.7rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:3px solid var(--accent)}
+h3{font-size:1.2rem;margin:1.2rem 0 .3rem}
+p.lead{font-size:1.15rem;color:var(--mute);margin:.2rem 0 1rem}
+a{color:var(--accent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.kpi .n{font-size:2.3rem;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--mute);font-size:.8rem}
+ul{padding-left:1.2rem;margin:.4rem 0}li{margin:.3rem 0}
+table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.78rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--greybg)}
+.pill{display:inline-block;padding:.05rem .6rem;border-radius:999px;font-weight:700;font-size:.72rem;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-grey{background:var(--greybg);color:var(--mute)}.p-acc{background:var(--accbg);color:var(--accent)}
+.bar{height:2.2rem;background:var(--greybg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;padding-left:.8rem;white-space:nowrap}
+.barlabel{display:flex;justify-content:space-between;font-weight:700;margin:.8rem 0 .2rem}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin:.8rem 0}
+.tile{border-radius:10px;padding:.5rem .2rem;text-align:center;font-weight:800;font-size:.9rem;border:2px solid var(--line)}
+.t-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.t-grey{background:var(--greybg);color:var(--mute)}
+.src{color:var(--mute);font-size:.68rem;margin:.3rem 0 0}
+.src a{color:var(--mute)}
+.quote{border-left:5px solid var(--accent);padding:.1rem .8rem;margin:.4rem 0;color:var(--ink);font-style:italic;font-size:.85rem}
+.timeline{position:relative;margin:1rem 0 1rem 1rem;padding-left:1.6rem;border-left:5px solid var(--accent)}
+.ms{position:relative;margin-bottom:1.4rem}
+.ms::before{content:attr(data-n);position:absolute;left:-2.95rem;top:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg)}
+.ms .meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.75rem;color:var(--mute)}
+.ms h3{font-size:1.4rem;margin:.1rem 0 .3rem}
+.chip{display:inline-block;padding:.05rem .55rem;border-radius:8px;background:var(--accbg);font-size:.72rem}
+.foot{display:flex;justify-content:space-between;gap:1rem;margin-top:3rem;padding-top:1rem;border-top:2px solid var(--line);font-weight:700}
+.note{background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:.6rem 1rem;margin:1rem 0;font-size:.8rem}
+.hbar{display:flex;align-items:center;gap:.6rem;margin:.25rem 0;font-size:.8rem}
+.hbar .lab{width:6.5rem;flex:none;color:var(--mute)}
+.hbar .b{height:1.2rem;background:var(--accent);border-radius:6px;min-width:3px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media print{body{background:#fff}.wrap{padding:0}}
+</style></head><body><div class="wrap"><nav class="top"><a href="index.html">Index</a><a href="4_architecture.html">1 Architecture</a><a href="5_agentic_workflow.html">2 Agentic workflow</a><a href="1_current_state.html">3 Current state</a><a href="2_whats_left.html">4 Closing phase 1</a><a href="3_how_we_got_here.html">5 How we started</a><a href="3_build_timeline.html">6 Build timeline</a><a href="6_test_plan.html">7 Test plan</a><a href="8_phase_2_draft.html" class="here">8 Phase 2 draft</a><a href="../phase-1-part-2/index.html">Earlier: part 2 (½-way)</a><a href="../index.html">Earlier: part 1</a></nav>
+<h1>8. Phase 2 draft</h1>
+<p class="lead">Everything that is still open when phase 1 stops. Maxine, 2026-12-15: <span class="quote" style="display:inline;border:0;padding:0">"no more development, everything else hanging out is phase 2."</span> This is a draft: each item needs Maxine's decision before it moves into <a href="../../intent.md">intent.md</a>.</p>
+<div class="grid">
+<div class="kpi"><div class="n">4</div><div class="l">ideas held back from phase 1</div></div>
+<div class="kpi"><div class="n">48</div><div class="l">TODOs: T-01 to T-46 from the requirements analysis, T-47 and T-48 from the test plan validation</div></div>
+<div class="kpi"><div class="n">3</div><div class="l">designer problems: small orders, tiny crates, very long parts</div></div>
+<div class="kpi"><div class="n">6</div><div class="l">demos still owed for phase 1 closure</div></div>
+</div>
+<div class="note"><b>Where the list lives.</b> <a href="../../phase-2-intent-considerations.md">phase-2-intent-considerations.md</a> is the scratch plan for phase 2, and <a href="../../phase1-requirements-analysis.md">phase1-requirements-analysis.md</a> has the evidence for each T-number. Both arrive on <code>agentic-monitoring</code> with PR #18.</div>
+
+<h2>The theme: many orders</h2>
+<div class="card">
+<ul><li>Many orders at once, and consolidation across orders (MUL-01 to MUL-09). <code>orders_dir</code> is already in the config but unused. <a href="../../phase1-requirements-analysis.md#t-42">T-42</a></li><li>Customer rules for which parts may share a crate (SPL-07).</li><li>Shape-aware packing instead of bounding boxes (<a href="../../Questions%20for%20Maxine.md#q-1">Q-1</a>).</li><li>Speed for big orders and batches: the sample takes about 5–8 s in the designer today (UI-08, MUL-09). <a href="../../phase1-requirements-analysis.md#t-32">T-32</a></li></ul>
+</div>
+
+<h2>Designer problems found at the end of phase 1</h2>
+<table><tr><th>Problem</th><th>Requirement</th><th>Status</th><th>TODO</th></tr>
+<tr><td>Small heavy crates get fork openings that are too narrow. A lone sample bracket gets 122 mm and a lone housing 162 mm, where 200 mm is needed. The checker rejects them, so the order cannot be designed.</td><td>DES-08, <a href="../../Questions%20for%20Maxine.md#q-40">Q-40</a></td><td><span class="pill p-warn">Partly done</span><br>Moved to phase 2 by Maxine (<a href="../../Questions%20for%20Maxine.md#q-47">Q-47</a>): "i want to stop implementing at this point". Three ways to fix it are below.</td><td><a href="../../phase1-requirements-analysis.md#t-01">T-01</a></td></tr>
+<tr><td>Small crates fail the foam check because the designer rounds the foam volume to 4 decimals. Every crate with less than about 0.005 m³ of foam is rejected.</td><td>DES-18, BLP-06, <a href="../../Questions%20for%20Maxine.md#q-47">Q-47</a></td><td><span class="pill p-warn">Partly done</span><br>Moved to phase 2 (<a href="../../Questions%20for%20Maxine.md#q-47">Q-47</a>). A one-line fix (store the volume unrounded, round only on display) is written but not committed, in <code>../hadrian-q47</code> on <code>fix/q47-small-orders</code>.</td><td><a href="../../phase1-requirements-analysis.md#t-02">T-02</a></td></tr>
+<tr><td>A 2.4 m, 28 kg part cannot be crated: its side blocking is too weak with the placeholder ratings.</td><td>DES-10, <a href="../../Questions%20for%20Maxine.md#q-29">Q-29</a></td><td><span class="pill p-bad">Open</span></td><td><a href="../../phase1-requirements-analysis.md#t-03">T-03</a></td></tr>
+</table>
+<div class="card"><h3>DES-08: three ways to fix the fork openings (from the Q-47 fix session)</h3>
+<p>The independent checker (<code>check_forklift</code> in <code>checker/rules.py</code>) wants <b>two</b> openings of at least 200 mm, one for each fork tine. DES-08 and spec §4.3 don't say "two"; only the checker does. So "2 skids, then grow" can't pass it: 2 skids leave one opening.</p>
+<table><tr><th>Option</th><th>What changes</th><th>Cost</th></tr>
+<tr><td><b>1. Keep 3 skids and grow small crates with end foam</b> <span class="pill p-acc">recommended by the fix session</span></td><td>The designer only. The crate grows until each tine has its own opening: 667 mm across the skids with 4x6 skids. The growth is exempt from DES-15(a), like the Q-18 lengthening.</td><td>Small crates get bigger: one bracket's crate goes from 506 mm to 667 mm.</td></tr>
+<tr><td><b>2. 2 skids, and the checker accepts one opening of 200 mm or more</b></td><td>The designer and the checker.</td><td>Both tines go into one 200 mm gap, which most forklifts can't do.</td></tr>
+<tr><td><b>3. 2 skids with one wider opening, sized by a new fork-spread setting</b></td><td>New text in the requirements, the spec, the config and the checker.</td><td>The most work. It needs the real fork spread of Hadrian's forklifts.</td></tr>
+</table></div>
+
+<h2>Ideas held back from phase 1</h2>
+<div class="grid">
+<div class="card"><h3>1. Restraint of heavy parts</h3><ul><li>Tune the 15 kg blocking limit by material or fragility, not mass alone.</li><li>Parts over the 30 kg box rating: a heavier box grade, a wooden inner box, or crating on cradles (DES-17).</li><li>Full compartments or saddles for long or heavy parts (<a href="../../Questions%20for%20Maxine.md#q-13">Q-13</a>).</li><li>A foam bearing check: kg per contact area against the foam's rated range.</li></ul><p class="src">From <a href="../../Questions%20for%20Maxine.md#q-11">Q-11</a>.</p></div>
+<div class="card"><h3>2. Packaging materials</h3><ul><li>Real supplier prices and stock box sizes; snap boxes to stock sizes (<a href="../../Questions%20for%20Maxine.md#q-12">Q-12</a>).</li><li>Moulded or contoured foam.</li><li>VCI bags or rust inhibitor for long sea shipments.</li><li>Foam blocks limited to stock plank sizes. <a href="../../phase1-requirements-analysis.md#t-31">T-31</a></li></ul></div>
+<div class="card"><h3>3. Checker: strength and weight</h3><ul><li>Strength (DES-10): the checker's own beam formula, recomputed per member.</li><li>Gross weight (DES-11): the checker's own sum of parts, lumber, fasteners and packaging, within 0.1 kg. <a href="../../phase1-requirements-analysis.md#t-40">T-40</a></li></ul><p class="src">Maxine, log #133: push strength and weight off to phase 2.</p></div>
+<div class="card"><h3>4. Later phases</h3><ul><li>A container image (DEP-07). <a href="../../phase1-requirements-analysis.md#t-41">T-41</a></li><li>The cost alert threshold (CST-10). <a href="../../phase1-requirements-analysis.md#t-43">T-43</a></li><li>API intake, cloud hosting and accounts, build-team accept and flag, text and email alerts, delivery beyond local files, other blueprint formats. <a href="../../phase1-requirements-analysis.md#t-44">T-44</a></li></ul></div>
+</div>
+
+<h2>Decisions waiting on open questions</h2>
+<table><tr><th>Decision</th><th>Question</th><th>TODO</th></tr>
+<tr><td>Crate weight limit: today one 1,011 kg crate is chosen.</td><td>DES-16, SPL-03, <a href="../../Questions%20for%20Maxine.md#q-42">Q-42</a></td><td><a href="../../phase1-requirements-analysis.md#t-22">T-22</a></td></tr>
+<tr><td>Real values for every placeholder: cost rates, lumber ratings, the 23 kg lift, the 15 kg blocking limit, the 30 s target.</td><td><a href="../../Questions%20for%20Maxine.md#q-29">Q-29</a>, Q-31 #1</td><td><a href="../../phase1-requirements-analysis.md#t-30">T-30</a></td></tr>
+<tr><td>Real skid and fork spacing.</td><td>DES-10, <a href="../../Questions%20for%20Maxine.md#q-28">Q-28</a></td><td><a href="../../phase1-requirements-analysis.md#t-27">T-27</a></td></tr>
+<tr><td>Hold-downs that need more than the 25 mm foam room.</td><td>DES-07, <a href="../../Questions%20for%20Maxine.md#q-27">Q-27</a></td><td><a href="../../phase1-requirements-analysis.md#t-26">T-26</a></td></tr>
+<tr><td>Blocking for heavy boxes inside a group.</td><td>DES-07, <a href="../../Questions%20for%20Maxine.md#q-16">Q-16</a></td><td><a href="../../phase1-requirements-analysis.md#t-25">T-25</a></td></tr>
+<tr><td>Confirm the clearance wording.</td><td>DES-04, <a href="../../Questions%20for%20Maxine.md#q-2">Q-2</a></td><td><a href="../../phase1-requirements-analysis.md#t-23">T-23</a></td></tr>
+<tr><td>Confirm <code>material</code> required and density unused.</td><td>ORD-03, <a href="../../Questions%20for%20Maxine.md#q-3">Q-3</a></td><td><a href="../../phase1-requirements-analysis.md#t-24">T-24</a></td></tr>
+<tr><td>Test <code>/orders/&lt;id&gt;</code> in a fresh session once MUL-03 is built.</td><td>NFR-09, <a href="../../Questions%20for%20Maxine.md#q-46">Q-46</a></td><td><a href="../../phase1-requirements-analysis.md#t-28">T-28</a></td></tr>
+<tr><td>A cent across cost rows; ranged cut-list labels in the design data.</td><td>CST-07 <a href="../../Questions%20for%20Maxine.md#q-30">Q-30</a>, BLP-05 <a href="../../Questions%20for%20Maxine.md#q-44">Q-44</a></td><td><a href="../../phase1-requirements-analysis.md#t-29">T-29</a></td></tr>
+<tr><td>An "approve" action.</td><td>intent, <a href="../../Questions%20for%20Maxine.md#q-8">Q-8</a></td><td><a href="../../phase1-requirements-analysis.md#t-33">T-33</a></td></tr>
+<tr><td>Mark Q-31 answered: its five items are on this page.</td><td><a href="../../Questions%20for%20Maxine.md#q-31">Q-31</a></td><td><a href="../../phase1-requirements-analysis.md#t-34">T-34</a></td></tr>
+</table>
+
+<h2>Demos still owed (phase 1 closure)</h2>
+<div class="card"><ul><li>Setup from the README on a clean checkout (DEP-01, NFR-08, <a href="../../Questions%20for%20Maxine.md#q-4">Q-4</a>). <a href="../../phase1-requirements-analysis.md#t-16">T-16</a></li><li>One-click walk-through in a browser (ORD-02, UI-06, UI-09). <a href="../../phase1-requirements-analysis.md#t-17">T-17</a></li><li>Chrome, Safari and Firefox (UI-10). <a href="../../phase1-requirements-analysis.md#t-18">T-18</a></li><li>Print to PDF on US Letter and A4 (BLP-01, <a href="../../Questions%20for%20Maxine.md#q-5">Q-5</a>). <a href="../../phase1-requirements-analysis.md#t-19">T-19</a></li><li>A reviewer follows the assembly steps (BLP-08). <a href="../../phase1-requirements-analysis.md#t-20">T-20</a></li><li>The M12 demo of a real blueprint with Maxine. <a href="../../phase1-requirements-analysis.md#t-21">T-21</a></li></ul></div>
+
+<h2>Tests to strengthen</h2>
+<div class="card"><ul><li>DEP-02 a real &quot;local only&quot; and port check. <a href="../../phase1-requirements-analysis.md#t-04">T-04</a></li><li>DEP-03 tag on the end-to-end test; NFR-01 tag on the right test. <a href="../../phase1-requirements-analysis.md#t-05">T-05</a>, <a href="../../phase1-requirements-analysis.md#t-06">T-06</a></li><li>BLP-06 volume check in the suite. <a href="../../phase1-requirements-analysis.md#t-07">T-07</a></li><li>CFG-01 stray tags removed and the number scan widened. <a href="../../phase1-requirements-analysis.md#t-08">T-08</a></li><li>ORD-10 and BLP-15 &quot;same result&quot; comparisons. <a href="../../phase1-requirements-analysis.md#t-09">T-09</a></li><li>DES-14 ten runs of the sample, and one stale test name. <a href="../../phase1-requirements-analysis.md#t-10">T-10</a></li><li>SPL-05 fixture with both surcharges. <a href="../../phase1-requirements-analysis.md#t-11">T-11</a></li><li>NFR-04 design and check every good fixture. <a href="../../phase1-requirements-analysis.md#t-12">T-12</a></li><li>DEP-04 configuration state in the health check. <a href="../../phase1-requirements-analysis.md#t-13">T-13</a></li><li>UI-05 size and weight compared with the blueprint. <a href="../../phase1-requirements-analysis.md#t-14">T-14</a></li><li>Q-26 M1/M2 tests: leave as they are unless Maxine wants them folded. <a href="../../phase1-requirements-analysis.md#t-15">T-15</a></li></ul></div>
+
+<h2>Clean-up in the code</h2>
+<div class="card"><ul><li>The &quot;prototype&quot; tag in the page header. <a href="../../phase1-requirements-analysis.md#t-35">T-35</a></li><li>Plain-language checker messages that name the part (UI-07). <a href="../../phase1-requirements-analysis.md#t-36">T-36</a></li><li>The dormant PROTOTYPE banner code. <a href="../../phase1-requirements-analysis.md#t-37">T-37</a></li><li>The prototype <code>rows</code>/<code>cols</code> fields, now used only by tests. <a href="../../phase1-requirements-analysis.md#t-38">T-38</a></li><li>An out-of-date docstring in <code>model/design.py</code>. <a href="../../phase1-requirements-analysis.md#t-39">T-39</a></li><li>&quot;1 crates&quot; on the page and the blueprint: use the singular (UI-05). <a href="../../phase1-requirements-analysis.md#t-45">T-45</a></li><li>The plan view draws all tiers on top of each other; give each tier its own view (BLP-04). <a href="../../phase1-requirements-analysis.md#t-46">T-46</a></li><li><b>New, from the test plan validation:</b> the assembly step for the second intermediate deck names the wrong support cleats (&quot;C1–C4, I1, I2&quot;; it should be C3, C4) (BLP-08). T-47</li><li><b>New, from the test plan validation:</b> some log durations carry float noise (<code>1.6999999999999993</code>); round them when logged (NFR-05). T-48</li></ul></div>
+<p class="src">Source: <a href="../../phase-2-intent-considerations.md">phase-2-intent-considerations.md</a> and <a href="../../phase1-requirements-analysis.md">phase1-requirements-analysis.md</a> (TODO list T-01 to T-46).</p>
+<div class="foot"><a href="6_test_plan.html">← 7 Test plan</a><a href="index.html">Index</a><span></span></div></div></body></html>

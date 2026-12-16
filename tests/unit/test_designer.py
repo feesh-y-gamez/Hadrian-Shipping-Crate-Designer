@@ -314,7 +314,7 @@ def test_totals_and_notes(settings_default):
     assert d.total_gross_kg == pytest.approx(sum(c.gross_kg for c in d.crates))
     assert d.total_cost == sum(c.cost.total for c in d.crates)
     assert d.config_hash == settings_default.config_hash
-    assert any("PROTOTYPE" in n for n in d.notes)
+    assert not any("PROTOTYPE" in n for n in d.notes)  # all closed by M8 and M10 (Q-45)
 
 
 # M8 new functions

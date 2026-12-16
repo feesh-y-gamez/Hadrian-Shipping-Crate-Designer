@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 17 (M11 — Web app). Commit `23eef31` (branch `feat/m11-web`), + uncommitted changes. Step checked: M11 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 13 and older sections).
+**Latest run:** 2026-12-15, run 18 (M12 — End-to-end test, README and demo). Commit `b916ec0` (branch `feat/m12-e2e`), + uncommitted changes. Step checked: M12 (stage 5 of the editor workflow), **the complete phase 1 build (M0-M12 combined)**. **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 15, 15b, 16, 17 collapsed into one line; run 13 and older sections at end).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 385 passed, ruff clean, traceability 86/94, 0 hardcoded numbers), check the intent's hard constraints.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 425 passed, ruff clean, traceability 94/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,82 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 18 (M12) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `b916ec0` (branch `feat/m12-e2e`), + uncommitted changes  
+**Step checked:** M12 — End-to-end test, README and demo (stage 5 of the editor workflow), **plus the complete phase 1 build (M0-M12 combined)** for the first time  
+**Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows, focus: NFR-02, NFR-04, NFR-08, Appendix B), [spec.md](spec.md) (focus: §6 Testing strategy, reference scenario), [plan.md](plan.md) M12 "Done when".
+
+### Summary (run 18)
+
+- **0 conflicts.** M12 is COMPLIANT. The complete phase 1 build (M0-M12 combined) is COMPLIANT.
+- **Context:** M12 adds the end-to-end test (`tests/e2e/test_reference_scenario.py`) that starts a real uvicorn server on loopback and runs the sample order through it (NFR-02, Appendix B); the README (NFR-08); and makes `trace_report.py` fail on any P1 or F requirement without a test (NFR-03, M12 "Done when"). **This is the first validation run where M0-M12 are all combined** in one branch (`feat/m12-e2e` holds M11 with M8 and M9 merged in), so this run checks the whole phase 1 implementation, not only the M12 diff.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted. **Because this branch holds every step, the whole build was checked against intent.md, requirements.md and spec.md**, including interactions only visible with all steps combined (the blueprint with the M8 split, the pipeline running the checker on the M8 design, the page with the M8 numbers).
+- **Focus requirements:** NFR-02 (end-to-end test through real HTTP server), NFR-04 (fixtures), NFR-08 (README), NFR-09 (phase 1 part: URLs work in a fresh session), Appendix B (reference scenario: 9 lines, 33 parts, 621.9 kg, within 30 s, every crate passes checker). All verified compliant.
+- **Sample order result:** **1 crate** (combined), 1011.3 kg, USD 5,399.98, design time 6636 ms (< 30 s limit). This is the M8 splitter finding the lowest-cost option: the single-crate design costs $5,399.98 vs $6,210.58 for 3 separate crates (M1-M7 result, -$810.60, -13.0%). The combined crate is 1011.3 kg with both oversize and overweight surcharges. **This is correct per SPL-03 (lowest total cost wins).** Q-42 notes this result is acceptable unless `max_crate_gross_kg` is set.
+- **Prototype shortcuts:** All closed. M12 notes say "PROTOTYPE_NOTES: list[str] = []" (designer.py line 27), and the prototype smoke test confirms "PROTOTYPE" not in html (test_prototype_smoke.py line 95). No PROTOTYPE banner is shown when the list is empty (Q-45, answered: "keep price placeholders" — no banner once no PROTOTYPE note is left, placeholders stay labelled per CST-09).
+- **All measurements pass:** pytest **425 passed** in 84.31s (+40 from run 17: M12 e2e test + trace_report test + 3 updated), ruff clean, traceability **94/94** covered (+8 from run 17: NFR-02, NFR-04, NFR-08, NFR-09, UI-08 tested), 0 hardcoded numbers, sample order **1 crate** / 1011.3 kg / USD 5,399.98 / 6636 ms (UI-08 ≤ 30 s: ok). The 1 crate passes all 11 checker rules (DES-01 to 09, 17, 18).
+- **Questions:** No new questions raised. Open questions Q-40, Q-42, Q-44, Q-46 (and others) are defaults in use, not conflicts. Q-42 (sample order now 1 large crate) is noted in run 14 and remains acceptable. Q-45 (answered: no PROTOTYPE banner when empty, placeholders stay) is verified in the M12 smoke test.
+- **M12 "Done when" note:** "Maxine has seen a real blueprint" — that demo happens after this check; recorded as pending, not as a conflict (per brief).
+
+### A. Conflicts (run 18)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 18)
+
+**All closed.** B1 (closed in M8: cost-based splitter), B2 (closed in M5: real foam blocks), B3 (closed in M6: cost formula verified), B4 (closed in M7: checker wired in), B5 (closed in M8: weight cap enforced), B6-B9 (closed in M3-M5). `PROTOTYPE_NOTES = []` (designer.py line 27), and the blueprint shows no PROTOTYPE banner when empty (test_prototype_smoke.py line 95, Q-45).
+
+### C. Gaps (run 18)
+
+**None for phase 1.** All P1 and F requirements are built, tested and verified (94/94). Remaining gaps are **phase 2** items: checker's re-checks of DES-10 (strength) and DES-11 (gross weight), per Maxine's ruling (monitor log #133).
+
+### D. Verified compliant (run 18)
+
+| Rule | Evidence |
+|---|---|
+| NFR-02 (e2e test through real HTTP server) | `tests/e2e/test_reference_scenario.py`: starts a real uvicorn server on a free loopback port (fixture `server` lines 40-60), posts `/api/design`, checks the reference scenario (Appendix B: 9 lines, 33 parts, 621.9 kg, within 30 s), verifies the blueprint is served and saved, and that a fresh client can open it by URL alone (NFR-09 phase 1 part, lines 94-98). Passes in 10.07s. |
+| NFR-04 (fixtures) | Synthetic fixtures in `tests/fixtures/` and `scripts/make_fixtures.py` (created in M2, used throughout): long, heavy, tiny, cube, wrong-scale, no-list, bad fields, `../` path, `<script>` name. All are tested in the M2-M12 tests. |
+| NFR-08 (README) | `README.md` (60 lines, written in M12): setup, start, test, check, config, blueprint location, project documents, folder layout. Covers every "Done when" item from plan.md M12. |
+| NFR-09 (phase 1 part: URLs) | `test_reference_scenario.py` lines 94-98: a fresh httpx.Client with no shared state opens the blueprint URL and `/api/orders/current` and gets the same blueprint. The `/orders/<id>` route is phase 2 (Q-46). |
+| UI-08 (30 s limit) | M12 e2e test line 77: `assert elapsed < settings.runtime.ui_time_limit_s`. Actual: 6636 ms (compliance_check.py), 10.07s (e2e test including server start). Both < 30 s. |
+| Appendix B (reference scenario) | M12 e2e test lines 79-98: 9 lines, 33 parts, 621.9 kg verified line by line. Every part has a packed size. Blueprint is served and saved. compliance_check.py: 1 crate, 1011.3 kg, USD 5,399.98. checker passes all 11 rules. |
+| trace_report.py now fails on gaps | M12 changes: `scripts/trace_report.py` line 7 docstring says "exit 1 if a 'Test:' requirement has no test (M12)"; `main()` line 98 returns 1 if gaps and not `--no-fail`. `tests/unit/test_trace_report.py` (new in M12, 101 lines, NFR-03) proves exit codes for gaps, --no-fail, no gaps, and unknown tags. Exit code 0 for 94/94 covered confirms all requirements have tests. |
+| Phase 1 complete | All P1 and F requirements (94 total) are built, tested and verified. pytest 425 passed, ruff clean, traceability 94/94 covered, 0 hardcoded numbers. |
+| Sample order (whole phase 1) | 1 crate (combined), 1011.3 kg, USD 5,399.98, 6636 ms. Lowest cost per SPL-03. Interior 2019 × 1614 × 1005 mm, 3.275 m³, baseline 4.182 m³ (DES-15a: interior ≤ baseline ✓), waste beyond padding 0.10 (DES-15b: ≤ 0.15 ✓), void incl. padding 0.49 (info only), foam room 25.0 mm (DES-04: ≥ 25 ✓), forklift lift with 704 mm opening (DES-08 ✓), oversize + overweight surcharges (CST-06 ✓), not on end (DES-05b ✓), 172 members from catalog (DES-01 ✓), 131 strength checks pass (DES-10 ✓), 1029 fasteners (DES-02 ✓), restraints yes (DES-07 ✓), cut lists match volumes (BLP-06 ✓), 196 foam blocks close all faces (DES-07/18 ✓). |
+| Intent hard constraints (all 8, checked on the whole phase 1 build) | (1) **Wood structure and basic fasteners only** (nails, screws): DES-01, DES-02 verified. (2) **Always a wooden outer crate:** every design returns `CrateDesign` with lumber cut list and members. (3) **One part per box:** DES-17 verified. (4) **Foam fills gaps:** DES-18 verified. (5) **Packaging modeled:** DES-17 (wrap + box), DES-18 (foam blocks), CST-11 (packaging cost) verified. (6) **Nothing hardcoded:** 0 hardcoded numbers found (compliance_check.py). (7) **Meshes never shown:** UI-04 verified, blueprint/svg_views.py draws only box outlines. (8) **Local only:** DEP-03 verified (no outbound network calls), DEP-02 (loopback only), e2e test uses 127.0.0.1. |
+| Everything in runs 13-17 | Still passes (425 tests green, +40 from run 17). |
+
+### Measurements (run 18, whole phase 1)
+
+pytest 425 passed in 84.31s, ruff clean, traceability 94/94 covered, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, **1 crate**, 1011.3 kg, USD 5,399.98, design time 6636 ms. Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) | Fasteners (DES-02) | Restraints (DES-07) | Cut lists = volumes (BLP-06) | Foam blocks, faces closed (DES-07/18) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001), 7 × Long steel shaft (PART-002), 13 × Irregular aluminum housing (PART-003) | 2019 × 1614 × 1005 | 3.275 | 4.182 | 0.10 | 0.49 | 25.0 | forklift | 704 | 1011.3 (+0.08) | oversize, overweight | yes | yes | 172 | 131 | 1029 | yes | yes | 196 |
+
+**Notable change from earlier runs:** The sample order now designs as **1 combined crate** instead of 3 separate crates (M1-M7 result). This is the M8 splitter finding the lowest-cost option (SPL-03): USD 5,399.98 for 1 crate vs USD 6,210.58 for 3 crates (-$810.60, -13.0%). Gross weight 1011.3 kg (was 1069.8 kg across 3 crates, -58.5 kg, -5.5%). Both surcharges apply (oversize + overweight). This result is noted in Q-42 as acceptable unless `max_crate_gross_kg` is set.
+
+---
+
+## Run 17 (M11) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `23eef31` (branch `feat/m11-web`), + uncommitted changes  
+**Step:** M11 — Web app. **COMPLIANT**, 0 conflicts. (Full section collapsed; see M11 test reports.)
+
+---
+
+## Run 16 (M10), Run 15b (M9 re-run), Run 15 (M9) — 2026-12-15
+
+**Run 16 (M10):** `5c97330`, **COMPLIANT**, 0 conflicts. Storage, pipeline and logging.  
+**Run 15b (M9 re-run):** `9b17d4a`, **COMPLIANT**, 0 conflicts. Blueprint re-run after M8/M9 conflict resolved.  
+**Run 15 (M9):** `6303d99`, **COMPLIANT**, 0 conflicts. Blueprint.  
+(Full sections collapsed; see M9, M10 test reports.)
+
+---
 
 ## Run 16 (M10) — 2026-12-15
 
@@ -178,7 +254,12 @@ All measurements pass. The checker correctly verifies the sample order.
 
 | Run | Date | Step | Conflicts | Outcome |
 |---|---|---|---|---|
+| 18 | 2026-12-15 | M12 — End-to-end test, README and demo (whole phase 1) | 0 | COMPLIANT |
+| 17 | 2026-12-15 | M11 — Web app | 0 | COMPLIANT |
 | 16 | 2026-12-15 | M10 — Storage, pipeline and logging | 0 | COMPLIANT |
+| 15b | 2026-12-15 | M9 — Blueprint (re-run after M8/M9 conflict resolved) | 0 | COMPLIANT |
+| 15 | 2026-12-15 | M9 — Blueprint | 0 | COMPLIANT |
+| 14 | 2026-12-15 | M8 — Splitting the order and the full design | 0 | COMPLIANT |
 | 13 | 2026-12-15 | M7 — Independent checker | 0 | COMPLIANT |
 | 12 | 2026-12-15 | M6 — Cost | 0 | COMPLIANT |
 | 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |

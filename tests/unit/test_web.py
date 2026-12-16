@@ -99,7 +99,7 @@ def test_design_response_matches_blueprint_and_store(small_settings):
     assert crate["crate_no"] == 1 and len(crate["outer_mm"]) == 3 and crate["gross_kg"] > 6
     assert d["total_cost"] == crate["cost"]  # one crate: total equals the crate line
     assert float(d["total_cost"]) > 0 and d["total_gross_kg"] == round(crate["gross_kg"], 1)
-    assert d["notes"] and d["blueprint"]["folder"] == str(tmp / "bp")
+    assert d["notes"] == [] and d["blueprint"]["folder"] == str(tmp / "bp")  # Q-45: none left
     html = c.get(d["blueprint"]["url"]).text
     assert f"USD {crate['cost']}" in html  # page figures equal blueprint figures
     assert (tmp / "bp" / d["blueprint"]["filename"]).is_file()

@@ -90,7 +90,9 @@ def test_one_click_through_the_web_app(settings):
     page = client.get(data["blueprint"]["url"])
     assert page.status_code == 200
     html = page.text
-    assert "Packing list" in html and "Cut list" in html and "PROTOTYPE" in html
+    assert "Packing list" in html and "Cut list" in html
+    # every PROTOTYPE note is closed (M8, M10), so no banner (Q-45); placeholders stay labelled
+    assert "PROTOTYPE" not in html and "assumed placeholder rates" in html
     assert "http://" not in html and "https://" not in html  # self-contained (A6)
     assert client.get("/api/orders/current").json()["blueprint"]["filename"]
     assert client.get("/blueprints/..%2Fsecret.html").status_code == 404

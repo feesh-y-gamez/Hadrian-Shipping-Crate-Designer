@@ -130,7 +130,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** one click on the sample order shows the results and opens the blueprint; a restart still finds the last blueprint; manifest text can't inject markup.
 **Requirements:** UI-01…10, DEP-01, DEP-02, DEP-04, DEP-06, NFR-06, NFR-07.
 
-## M12 — End-to-end test, README and demo ☐
+## M12 — End-to-end test, README and demo ☑ *(validated in run 18, 2026-12-15)*
 
 - `tests/e2e/test_reference_scenario.py`: real server on loopback + the sample manifest (requirements Appendix B), under the 30 s time limit.
 - `README.md`: setup, start, test, config, where blueprints go.

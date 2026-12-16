@@ -34,9 +34,9 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Structure | ~~fixed member choices, blocking round the group, no strength check~~ M4: positioned catalog members (sheets and boards cut to stock size), bearers under every unit, blocking round every heavy unit, hold-downs, the fastener schedule, the six-direction restraint table (foam named `foam` until M5), simple-beam strength checks with stronger item or extra member, else DES-10 | M4 (done) |
 | Foam | ~~an estimated volume and block count, no cut list~~ M5: grid decomposition, greedy merge, cut sizes, F1…Fn foam cut list on the blueprint, restraint table names the blocks | M5 (done) |
 | Cost | ~~the full formula, not yet checked against a hand calculation~~ M6: every line per crate and in total on the blueprint and the page, shown lines add up to the shown total (CST-07); hand calculation in the M6 tests | M6 (done) |
-| Checker | not wired in | M7 |
+| Checker | ~~not wired in~~ M7: re-checks phase 1 rules (DES-01…09, 17, 18), stops run before render/store if any fail | M7 (done) |
 | Blueprint | views, packing list, cut list, steps, cost, assumed values; marked PROTOTYPE | M9 |
-| Storage, web | working; no logging file, minimal error tests | M10, M11 |
+| Storage, web | ~~working; no logging file, minimal error tests~~ M10: JSON-lines logging (run_start, steps with duration_ms, run_end/run_failed), checker wired into pipeline, storage interface (local and in-memory); M11: web routes, error handling | M10 (done), M11 |
 
 Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:8080. Sample result: 3 crates, ≈ 1,114 kg gross, ≈ $6,104 at placeholder prices. After the compliance fixes (log #36): ≈ 978 kg, ≈ $5,812.
 
@@ -113,7 +113,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** the file is self-contained (no external links), labels in the views match the cut lists, and it prints on Letter and A4 (manual check, Q-5).
 **Requirements:** BLP-01…12, SPL-06 (shown), CST-07, CST-09.
 
-## M10 — Storage, pipeline and logging ☐
+## M10 — Storage, pipeline and logging ☑ *(validated in run 16, 2026-12-15)*
 
 - `storage/local.py` and `memory.py`: timestamped names, never overwrite, safe file names only.
 - `pipeline.py`: intake → design → check → render → store; nothing is published if the check fails.

@@ -24,7 +24,6 @@ from .packer import Item, Layout, candidates
 
 PROTOTYPE_NOTES = [
     "PROTOTYPE: one crate per part ID; the cost-based split comes in M8.",
-    "PROTOTYPE: no independent checker yet (M7).",
     "PROTOTYPE: a positive max_crate_gross_kg is loaded but not enforced yet; "
     "the per-crate weight cap comes in M8 (Q-19).",
 ]

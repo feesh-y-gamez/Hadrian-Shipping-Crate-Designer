@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 13 (M7 — Independent checker). Commit `5246fad` (branch `feat/m7-checker`). Step checked: M7 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 12 and older sections).
+**Latest run:** 2026-12-15, run 16 (M10 — Storage, pipeline and logging). Commit `5c97330` (branch `feat/m10-pipeline`), + uncommitted changes. Step checked: M10 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 13 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 379 passed, ruff clean, traceability 85/94, 0 hardcoded numbers), check the intent's hard constraints.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 385 passed, ruff clean, traceability 86/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,87 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 16 (M10) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `5c97330` (branch `feat/m10-pipeline`), + uncommitted changes  
+**Step checked:** M10 — Storage, pipeline and logging (stage 5 of the editor workflow)  
+**Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows, focus: BLP-13, BLP-14, BLP-15, NFR-05, DES-12, DES-16), [spec.md](spec.md) (focus: §2.3 run flow, §4.7 storage, §4.9 logging), [plan.md](plan.md) M10 "Done when".
+
+### Summary (run 16)
+
+- **0 conflicts.** M10 is COMPLIANT.
+- **Context:** M10 adds structured JSON-lines logging (NFR-05, spec §4.9), integrates the M7 checker into the pipeline so check failures prevent rendering or storing (DES-12, DES-16), and tracks geometry loading time (NFR-05). The storage layer (BLP-13, BLP-14, BLP-15) was already implemented and tested in earlier milestones.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Focus requirements:** 
+  - **NFR-05 (logging):** JSON lines to `log_dir/crate_designer.log` and console. Each run logs `run_start` (after manifest read, so it carries order_id), one `step` per stage (intake, geometry, split, check, render, store) with `duration_ms`, then `run_end` or `run_failed`. Every line carries `order_id` (None if intake fails before manifest is read). Verified compliant. The geometry step is the GLB reading time within intake, explicitly listed in spec §4.9.
+  - **BLP-13, BLP-14, BLP-15 (storage):** Blueprint written through storage interface to `blueprint_dir/<order-id>_<timestamp>.html` and `.design.json`, never overwrites, in-memory implementation for tests. Verified compliant (implemented in earlier milestones, 100% coverage).
+  - **DES-12 (checker wired):** The independent checker runs on every design. If any rule fails, the run stops with `CheckFailed` and nothing is rendered or stored (spec §2.3). Verified compliant: `pipeline.py` lines 84-96.
+  - **DES-16 (failure with rule):** Part that can't be packed fails with rule named. Already implemented in earlier milestones, verified in M10 tests.
+- **Spec §2.3 run flow:** intake → design → check → render → store; check runs after design and before render/store; nothing is published if check fails. Verified compliant.
+- **Spec §4.9 logging:** 6 steps (intake, geometry, split, check, render, store), each with duration_ms. `run_start` logged after manifest read (so order_id can be included, per brief's judgment). Intake failure logs `run_failed` with `order_id: null`. Verified compliant.
+- **Web layer (brief note):** `CheckFailed` reaches the web layer as HTTP 422 (domain error). Verified compliant: `app.py` lines 28-30, `CheckFailed` inherits from `CrateDesignerError`.
+- **Prototype shortcuts:** B1 (one crate per part ID, M8), B3 (`alternatives[]` empty until M8), B5 (weight cap not enforced, M8) remain. **B4 closed in M7** (checker wired, confirmed in M10).
+- **All measurements pass:** pytest 385 passed (+6 from run 13: M10 tests), ruff clean, traceability 86/94 (+1: NFR-05), 0 hardcoded numbers, sample order 3 crates / 1069.8 kg / USD 6,210.58 / 214 ms (UI-08 ≤ 30 s: ok). All 3 sample crates pass all 11 checker rules. M10 tests: 100% coverage of `logging_setup.py` (32 lines), `pipeline.py` (64 lines), `storage/` (75 lines).
+- **Questions:** No new questions raised.
+
+### A. Conflicts (run 16)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 16)
+
+B1, B3, B5 as in run 13. B4 closed in M7 (and confirmed in M10):
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (closed in M5): real foam blocks F1…Fn.
+- B3 (Cost, closed in M6): cost formula verified; **alternatives empty until M8**.
+- **B4 (Checker, closed in M7, confirmed in M10):** independent checker wired in, re-checks the phase 1 rules (DES-01 to 09, 17, 18).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- B6-B9 (closed in M3-M5): members/fasteners/restraints filled, foam blocks filled, tiers.
+
+### C. Gaps (run 16)
+
+As in run 13. M10 closed:
+- NFR-05 (logging): `logging_setup.py` (JSON formatter, setup_logging, event), `pipeline.py` (run logs steps with timings, run_start/run_end/run_failed with order_id).
+- BLP-13, BLP-14 (storage, never overwrite): already implemented in earlier milestones, verified in M10.
+- DES-12 (checker wired into pipeline): `pipeline.py` lines 84-96, check runs before render/store, nothing published if check fails.
+
+Remaining gaps (M8-M12):
+- DES-13, DES-14 (designer, splitter determinism end-to-end), DES-16 (M8)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- Web improvements, e2e test (M11-M12)
+- **Phase 2:** checker's re-checks of DES-10 (strength) and DES-11 (gross weight), per Maxine's ruling (monitor log #133).
+
+### D. Verified compliant (run 16)
+
+| Rule | Evidence |
+|---|---|
+| NFR-05 (logging) | `logging_setup.py`: `JsonFormatter` formats records as JSON with ts (UTC ISO 8601), level, event, fields; `setup_logging` creates log_dir, adds file and console handlers, replaces on re-call; `event` logs with fields. `pipeline.py`: logs run_start (after manifest read, order_id included), 6 steps (intake, geometry, split, check, render, store) each with duration_ms, then run_end or run_failed. Every line carries order_id (None if intake fails early). M10 tests prove all cases. |
+| BLP-13, BLP-14, BLP-15 (storage) | `storage/local.py`: writes `<order-id>_<timestamp>.html` and `.design.json` to blueprint_dir, never overwrites (appends -2, -3 on collision), temp file + rename. `storage/memory.py`: in-memory for tests. `storage/base.py`: protocol with save, latest, open, writable. M10 tests: 100% coverage, 9 storage tests pass. |
+| DES-12 (checker wired) | `pipeline.py` lines 84-96: check runs after split, before render/store; if not passed, raises CheckFailed and nothing is rendered or stored. M10 test `test_run` case 2: check failure → run_failed logged, store.files is empty. |
+| DES-16 (failure with rule) | Already implemented in earlier milestones. `pipeline.py` logs run_failed with code, rule, part_id. M10 test `test_run` cases 3-4: intake/design errors log with rule/part_id. |
+| Spec §2.3 (run flow) | `pipeline.py`: intake (lines 63-71) → design/split (73-82) → check (84-96) → render (98-100) → store (102-104). Check comes after design, before render/store. If check fails, nothing rendered/stored. |
+| Spec §4.9 (logging steps) | 6 steps logged: intake (line 70), geometry (71), split (75-82), check (84-94), render (100), store (104). Each has duration_ms. run_start (68) logs after manifest read (order_id included). run_end (131) or run_failed (106-130, with step, code, rule, part_id). |
+| Web layer (HTTP 422) | `app.py` lines 28-30: CrateDesignerError → 422. `errors.py` lines 46-47: CheckFailed inherits from CrateDesignerError. `routes.py` line 83: pipeline.run raises CheckFailed, caught by exception handler. |
+| Intent hard constraints | Not broken. M10 touches only logging, pipeline orchestration, and storage. |
+| Everything in run 13 | Still passes (385 tests green, +6 from run 13). |
+
+### Measurements (run 16)
+
+pytest 385 passed (+6 from run 13), ruff clean, traceability 86/94 (+1: NFR-05), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1069.8 kg, USD 6,210.58, design time 214 ms. Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ | Waste (≤ 0.15) | Void | Foam room (≥ 25) | Lift | Opening | Gross kg (Δ) | Surcharges | Cost | Not on end | Members | Strength | Fasteners | Restraints | Cut lists | Foam blocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 415.6 (-0.02) | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes | 105 |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 369.7 (+0.00) | overweight | yes | yes | 83 | 51 | 584 | yes | yes | 57 |
+| 3 — 13 housings | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.4 (-0.02) | overweight | yes | yes | 67 | 35 | 396 | yes | yes | 10 |
+
+All measurements pass. The checker correctly verifies the sample order. M10 logging and pipeline integration work correctly.
+
+---
 
 ## Run 13 (M7) — 2026-12-15
 
@@ -97,6 +178,7 @@ All measurements pass. The checker correctly verifies the sample order.
 
 | Run | Date | Step | Conflicts | Outcome |
 |---|---|---|---|---|
+| 16 | 2026-12-15 | M10 — Storage, pipeline and logging | 0 | COMPLIANT |
 | 13 | 2026-12-15 | M7 — Independent checker | 0 | COMPLIANT |
 | 12 | 2026-12-15 | M6 — Cost | 0 | COMPLIANT |
 | 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |

@@ -25,9 +25,7 @@ def test_check_failed():
     report = CheckReport(
         passed=False,
         results=[
-            CheckResult(
-                rule_id="DES-01", crate_no=1, ok=False, reason="member M1 not in catalog"
-            ),
+            CheckResult(rule_id="DES-01", crate_no=1, ok=False, reason="member M1 not in catalog"),
             CheckResult(
                 rule_id="DES-10", crate_no=1, ok=False, reason="bearer B1 load exceeds capacity"
             ),

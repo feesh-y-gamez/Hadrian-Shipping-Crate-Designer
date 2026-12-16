@@ -16,9 +16,7 @@ def test_json_formatter_format():
     formatter = JsonFormatter()
 
     # Normal record with no fields
-    rec = logging.LogRecord(
-        "test", logging.INFO, "file.py", 10, "simple event", (), None
-    )
+    rec = logging.LogRecord("test", logging.INFO, "file.py", 10, "simple event", (), None)
     rec.created = 1234567890.123  # fixed timestamp
     line = json.loads(formatter.format(rec))
     assert line["ts"] == "2009-02-13T23:31:30.123+00:00"
@@ -27,9 +25,7 @@ def test_json_formatter_format():
     assert "error" not in line
 
     # Record with fields
-    rec2 = logging.LogRecord(
-        "test", logging.WARNING, "file.py", 20, "event with data", (), None
-    )
+    rec2 = logging.LogRecord("test", logging.WARNING, "file.py", 20, "event with data", (), None)
     rec2.created = 1234567890.456
     rec2.fields = {"order_id": "ORD-1234567890", "step": "intake", "duration_ms": 123.4}
     line2 = json.loads(formatter.format(rec2))
@@ -44,9 +40,8 @@ def test_json_formatter_format():
         raise ValueError("test error")
     except ValueError:
         import sys
-        rec3 = logging.LogRecord(
-            "test", logging.ERROR, "file.py", 30, "failed", (), None
-        )
+
+        rec3 = logging.LogRecord("test", logging.ERROR, "file.py", 30, "failed", (), None)
         rec3.exc_info = sys.exc_info()
         rec3.created = 1234567890.789
         line3 = json.loads(formatter.format(rec3))

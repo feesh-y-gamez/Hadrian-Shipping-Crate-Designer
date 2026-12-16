@@ -106,7 +106,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** every part is in exactly one crate; the chosen split costs no more than one crate; designing the sample 10 times gives identical JSON; a part over the hard limits fails with the rule named.
 **Requirements:** SPL-01…06, DES-13, DES-14, DES-16.
 
-## M9 — Blueprint ☐
+## M9 — Blueprint ☑
 
 - `blueprint/renderer.py`, `svg_views.py`, `templates/blueprint.html.j2`: header, summary, split rationale, per-crate pages (views, cut list, **packing list**, **foam cut list**, fasteners, securing table, lifting, assembly steps), costs, wood spec (ISPM-15), assumed values.
 

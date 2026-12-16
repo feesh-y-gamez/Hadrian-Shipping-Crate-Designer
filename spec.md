@@ -310,7 +310,7 @@ The pipeline refuses to publish if any result fails. The failures are shown on t
      - cut list, **packing list** (per part: packed size, box size and grade, wrap area) and **foam cut list** (F-labels, sizes, positions) (BLP-05);
      - fastener schedule (BLP-07);
      - securing table (part × direction → member) and lifting instructions (BLP-09);
-     - numbered assembly steps generated from the build order: wrap and box each part → base → floor → bearers/blocking → load packed units → foam blocks (by label) → hold-downs → walls → top foam → lid (BLP-08).
+     - numbered assembly steps generated from the build order: wrap and box each part → base → floor → bearers/blocking → load packed units → foam blocks (by label) → walls → top foam → hold-downs → lid (BLP-08). The walls go up before the hold-downs, because the hold-downs are screwed to the side walls and press through the top foam (§4.3, Q-27). In a crate with more than one tier, the walls go up before the second tier, because each intermediate deck rests on cleats on the side walls; each upper tier then repeats support cleats and deck → bearers/blocking → load (Maxine, Q-43, log #155).
   5. Cost breakdown per crate and in total (CST-07).
   6. Wood specification with ISPM-15 marking (BLP-12).
   7. Assumed values table (CFG-05, CST-09).

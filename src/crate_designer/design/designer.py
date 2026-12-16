@@ -99,7 +99,7 @@ def _crate(
         fastener_mass_kg=round(fastener_kg, 2),
         packaging_mass_kg=round(pack_kg, 1),
         foam_blocks=blocks,
-        foam_volume_m3=round(foam_m3, 4),
+        foam_volume_m3=foam_m3,  # exact: the checker compares it with the blocks (DES-18, Q-47)
         parts_mass_kg=round(parts_kg, 1),
         gross_kg=round(gross, 2),
         baseline_volume_m3=grid.baseline_volume_mm3 / 1e9,

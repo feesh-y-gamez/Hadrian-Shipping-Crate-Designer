@@ -1263,3 +1263,23 @@ No new prompt. This continues #183 and acts on Maxine's request in #172.
 **Still to do:** Maxine merges PRs #13 to #18 (order #13 → #15 → #14 → #16 → #17 → #18), and decides whether to open a PR for the monitor branch. The 3 test plan steps that need a person (9.5, 11.5, 12.6).
 
 **Response:** The presentation is built with the phase 2 draft tab and the monitor screenshot. The test plan has been walked and validated (57 pass, 3 known issues, 3 for Maxine), Q-47 is moved to phase 2, and everything is pushed. Nothing touches `main`.
+
+<a id="entry-188"></a>
+## #188 — Phase 1 merged to main (PRs #18 and #19) · 2026-12-15 · ☐
+
+> can you merge everything to main please
+
+**Steps:**
+1. **Check the PRs and branch state.**
+   - PR #14 (M9) had already been merged by Maxine. #18 (M12) was mergeable and clean. #13, #15, #16 and #17 showed conflicts, because #14 went in first.
+   - Every step branch (M7, M8, M9, M10, M11) is an ancestor of `feat/m12-e2e`, so merging #18 brings in all of them.
+   - A trial merge (`git merge-tree`) differs from the tested M12 code only in `scripts/chunk_start.py`, the workflow tool; the app code and tests are identical.
+   - `main` had no commits that `agentic-monitoring` lacked.
+2. **Merge PRs #13, #15, #16, #17, #18 into agentic-monitoring.** Merged #18 (`54676ce`). GitHub then marked #13, #15, #16 and #17 merged as well, since their commits were in. No conflicts to resolve.
+3. **Run the full checks on agentic-monitoring.** On `54676ce`: `pytest` 425 passed, including the e2e test against a real server; `trace_report.py` exit 0; `ruff check` clean; 85 files formatted.
+4. **Open and merge agentic-monitoring into main.** Opened [PR #19](https://github.com/feesh-y-gamez/Hadrian-Shipping-Crate-Designer/pull/19) and merged it at Maxine's request (`19cd30d`). `main` now has the same tree as `agentic-monitoring`. The "NO MAIN until we are done with 7-13" rule (#140) is complete.
+5. **Log the entry.** This entry, committed on `agentic-monitoring` after the merge.
+
+**Notes:** the `monitor/` pin (`91f2b90`) is on the monitor repo's branch `hadrian/dashboard-disk-agents-below-workflow`, not on its `main`. The presentation `phase-1-part-3-plus-monitor` is a snapshot from before the merge, so its "PRs waiting / nothing in main" lines are out of date.
+
+**Response:** Everything is merged into `main` through PRs #18 and #19, and the checks pass on the merged code.

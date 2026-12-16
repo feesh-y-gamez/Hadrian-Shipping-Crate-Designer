@@ -12,7 +12,8 @@ The tables further down were written at #146 and are kept as history. Where thin
 - **Phase 2 list:** `phase-2-intent-considerations.md` (T-01 to T-48) and tab 8 of [presentation/phase-1-part-3-plus-monitor](presentation/phase-1-part-3-plus-monitor/index.html).
 - **Test plan:** tab 7 of that presentation, walked against the running app at #187: 57 pass, 3 known phase 2 issues, 3 left for Maxine (9.5 print, 11.5 Safari/Firefox, 12.6 clean machine).
 - **Monitor:** the dashboard change (#186) is on the monitor repo's branch `hadrian/dashboard-disk-agents-below-workflow` (`91f2b90`), not its `main`. Hadrian's pin points at it.
-- **Next log entry:** #188. **Next question:** Q-48.
+- **Merged to `main` (log #188):** PR #18 brought M7–M12 into `agentic-monitoring` (#13, #15, #16, #17 closed as merged with it), and PR #19 merged `agentic-monitoring` into `main` (`19cd30d`).
+- **Next log entry:** #189. **Next question:** Q-48.
 
 ## The rules for this stretch (Maxine)
 

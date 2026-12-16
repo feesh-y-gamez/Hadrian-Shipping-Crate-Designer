@@ -70,7 +70,7 @@ def test_cost_lines_and_assumed_values_are_listed(built, settings_default):
 @pytest.mark.req("BLP-04")
 def test_views_label_every_box_with_part_id_and_dimensions(built):
     _, design, _ = built
-    big = design.crates[1]
+    big = max(design.crates, key=lambda c: len(c.placements))  # M8: the split can change
     plan = str(plan_view(big))
     assert plan.startswith("<svg") and plan.endswith("</svg>")
     assert ">B-2</tspan>" in plan

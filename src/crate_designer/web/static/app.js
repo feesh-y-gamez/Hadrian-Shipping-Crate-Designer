@@ -9,6 +9,8 @@ function cell(tr, text, cls) {
   tr.appendChild(td);
 }
 
+const size = (mm) => mm.map((x) => x.toFixed(0)).join(" × ");
+
 function showError(err) {
   const box = $("error");
   box.textContent = "";
@@ -31,7 +33,9 @@ function showOrder(o) {
     const tr = document.createElement("tr");
     cell(tr, r.line); cell(tr, r.part_id); cell(tr, r.name); cell(tr, r.material);
     cell(tr, r.quantity, "n"); cell(tr, r.mass_kg.toFixed(1), "n");
-    cell(tr, r.dimensions_mm.map((x) => x.toFixed(0)).join(" × "), "n");
+    cell(tr, r.line_mass_kg.toFixed(1), "n");
+    cell(tr, size(r.dimensions_mm), "n");
+    cell(tr, r.packed_mm ? size(r.packed_mm) : "", "n"); // UI-02: wrapped and boxed
     body.appendChild(tr);
   }
   $("manifest-section").hidden = false;
@@ -76,7 +80,7 @@ function showDesign(d) {
   for (const c of d.crates) {
     const tr = document.createElement("tr");
     cell(tr, c.crate_no); cell(tr, c.contents);
-    cell(tr, c.outer_mm.map((x) => x.toFixed(0)).join(" × "), "n");
+    cell(tr, size(c.outer_mm), "n");
     cell(tr, c.gross_kg.toFixed(1), "n"); cell(tr, c.lift);
     cell(tr, `${d.currency} ${c.cost}`, "n");
     body.appendChild(tr);

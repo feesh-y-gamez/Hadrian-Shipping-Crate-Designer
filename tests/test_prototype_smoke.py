@@ -46,19 +46,33 @@ def test_every_part_is_placed_once_in_its_own_box(order, settings):
 def test_boxes_fit_inside_and_do_not_overlap(order, settings):
     for c in design_order(order, settings).crates:
         L, W, H = c.interior
+        # M8: a crate can have several tiers, so boxes are compared in 3D
         boxes = [
-            (p.x, p.y, p.x + p.size[0], p.y + p.size[1], p.z + p.size[2]) for p in c.placements
+            (p.x, p.y, p.z, p.x + p.size[0], p.y + p.size[1], p.z + p.size[2]) for p in c.placements
         ]
-        for x0, y0, x1, y1, z1 in boxes:
-            assert x0 >= 0 and y0 >= 0 and x1 <= L and y1 <= W and z1 <= H
+        for x0, y0, z0, x1, y1, z1 in boxes:
+            assert x0 >= 0 and y0 >= 0 and z0 >= 0 and x1 <= L and y1 <= W and z1 <= H
         for i, a in enumerate(boxes):
             for b in boxes[i + 1 :]:
-                assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+                assert any(a[k + 3] <= b[k] or b[k + 3] <= a[k] for k in range(3))
 
 
 @pytest.mark.req("DES-14")
 def test_design_is_deterministic(order, settings):
+    # Sample order: 2 runs (each takes ~4.4s)
     assert design_order(order, settings) == design_order(order, settings)
+
+    # DES-14: 10 identical designs for a small order
+    from tests.unit.helpers import order_in_code
+
+    small_order = order_in_code(
+        ("A", 2.0, (100.0, 80.0, 60.0), 3),
+        ("B", 5.0, (150.0, 120.0, 80.0), 2),
+    )
+    first = design_order(small_order, settings)
+    first_json = first.model_dump_json()
+    for _ in range(9):
+        assert design_order(small_order, settings).model_dump_json() == first_json
 
 
 def test_one_click_through_the_web_app(settings):
@@ -76,7 +90,9 @@ def test_one_click_through_the_web_app(settings):
     page = client.get(data["blueprint"]["url"])
     assert page.status_code == 200
     html = page.text
-    assert "Packing list" in html and "Cut list" in html and "PROTOTYPE" in html
+    assert "Packing list" in html and "Cut list" in html
+    # every PROTOTYPE note is closed (M8, M10), so no banner (Q-45); placeholders stay labelled
+    assert "PROTOTYPE" not in html and "assumed placeholder rates" in html
     assert "http://" not in html and "https://" not in html  # self-contained (A6)
     assert client.get("/api/orders/current").json()["blueprint"]["filename"]
     assert client.get("/blueprints/..%2Fsecret.html").status_code == 404

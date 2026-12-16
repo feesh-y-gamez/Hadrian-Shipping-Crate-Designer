@@ -3,8 +3,8 @@
 Reads every P1 and F requirement from requirements.md and every
 ``@pytest.mark.req(...)`` tag under tests/, then writes reports/traceability.md.
 
-    python scripts/trace_report.py            # report only
-    python scripts/trace_report.py --strict   # exit 1 if a "Test:" requirement has no test
+    python scripts/trace_report.py              # exit 1 if a "Test:" requirement has no test (M12)
+    python scripts/trace_report.py --no-fail    # write the report, exit 0 even with gaps
 
 Requirements verified by Demo or Inspect are listed with their method instead.
 """
@@ -59,7 +59,9 @@ def read_tags(tests_dir: Path) -> dict[str, set[str]]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--strict", action="store_true", help="fail if a Test requirement has no test")
+    ap.add_argument(
+        "--no-fail", action="store_true", help="exit 0 even if a Test requirement has no test"
+    )
     args = ap.parse_args(argv)
 
     reqs = read_requirements(ROOT / "requirements.md")
@@ -93,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         print(f"unknown tags: {', '.join(unknown)}")
         return 1
-    return 1 if (args.strict and gaps) else 0
+    return 1 if (gaps and not args.no_fail) else 0
 
 
 if __name__ == "__main__":

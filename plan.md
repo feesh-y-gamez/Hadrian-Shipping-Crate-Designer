@@ -29,14 +29,14 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Config | all Appendix A keys load and validate; no tests per key yet | M1 |
 | Data model | M1 adds every spec §3 type. Still prototype until the milestone that fills it: ~~the cut list is `CutPiece` (no positions) and `members[]`, `fasteners[]`, `restraints[]` are empty (M4)~~ M4: positioned members, the cut list grouped from them, fasteners, restraints, strength checks; ~~`foam_blocks[]` is empty, foam is an estimate (M5)~~ M5: labelled foam blocks; `alternatives[]` is empty (M8). Every placement is tier 0 (M3). | M1 (types), M3, M4, M5, M8 |
 | Intake | ~~real parts.json + GLB check; no bad-input fixtures yet~~ M2: schema version, strict types, messages naming part and field, sorted + axis GLB check; fixtures in `tests/fixtures/` from `scripts/make_fixtures.py` | M2 (done) |
-| Packing | ~~one tier, a regular grid with the smallest crate surface~~ M3: tiers on intermediate decks, MaxRects per tier over candidate floor widths, the baseline always a candidate, at most `max_waste_ratio` waste beyond padding (DES-15b), the cheapest crate kept (spec §4.3); crates that would be on end are lengthened with end foam (log #53, Q-18). Still prototype: **one crate per part ID** (M8) | M3 (done), M8 |
-| Weight cap | `max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53) | M8 |
+| Packing | ~~one tier, a regular grid with the smallest crate surface~~ M3: tiers on intermediate decks, MaxRects per tier over candidate floor widths, the baseline always a candidate, at most `max_waste_ratio` waste beyond padding (DES-15b), the cheapest crate kept (spec §4.3); crates that would be on end are lengthened with end foam (log #53, Q-18). ~~Still prototype: **one crate per part ID**~~ M8 (done): cost-based splitter with candidates (a)–(e), exhaustive search, local search, alternatives recorded | M3 (done), M8 (done) |
+| Weight cap | ~~`max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53)~~ M8 (done): DES-16 enforced | M8 (done) |
 | Structure | ~~fixed member choices, blocking round the group, no strength check~~ M4: positioned catalog members (sheets and boards cut to stock size), bearers under every unit, blocking round every heavy unit, hold-downs, the fastener schedule, the six-direction restraint table (foam named `foam` until M5), simple-beam strength checks with stronger item or extra member, else DES-10 | M4 (done) |
 | Foam | ~~an estimated volume and block count, no cut list~~ M5: grid decomposition, greedy merge, cut sizes, F1…Fn foam cut list on the blueprint, restraint table names the blocks | M5 (done) |
 | Cost | ~~the full formula, not yet checked against a hand calculation~~ M6: every line per crate and in total on the blueprint and the page, shown lines add up to the shown total (CST-07); hand calculation in the M6 tests | M6 (done) |
-| Checker | not wired in | M7 |
+| Checker | ~~not wired in~~ M7: re-checks phase 1 rules (DES-01…09, 17, 18), stops run before render/store if any fail | M7 (done) |
 | Blueprint | views, packing list, cut list, steps, cost, assumed values; marked PROTOTYPE | M9 |
-| Storage, web | working; no logging file, minimal error tests | M10, M11 |
+| Storage, web | ~~working; no logging file, minimal error tests~~ M10: JSON-lines logging (run_start, steps with duration_ms, run_end/run_failed), checker wired into pipeline, storage interface (local and in-memory); M11: web routes, error handling | M10 (done), M11 |
 
 Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:8080. Sample result: 3 crates, ≈ 1,114 kg gross, ≈ $6,104 at placeholder prices. After the compliance fixes (log #36): ≈ 978 kg, ≈ $5,812.
 
@@ -90,15 +90,15 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** a hand-computed single-part crate matches to the cent.
 **Requirements:** CST-01…09, CST-10, CST-11.
 
-## M7 — Independent checker ☐
+## M7 — Independent checker ☑ *(validated in run 13, 2026-12-15)*
 
 - `checker/geometry.py` and `checker/rules.py`: every rule in spec §4.5, re-implemented from the requirements, with its own voxel grid for foam gaps.
 - One hand-built bad design per rule, each caught with its rule ID.
 
 **Done when:** all M3–M5 designs pass, and every negative design fails with the right rule; the architecture test still shows no `design/` import.
-**Requirements:** DES-12 (and re-checks of DES-01…11, DES-17, DES-18).
+**Requirements:** DES-12 (and re-checks of DES-01…09, DES-17, DES-18). The checker's re-checks of strength (DES-10) and weight (DES-11) move to phase 2 (Maxine, monitor log #133).
 
-## M8 — Splitting the order and the full design ☐
+## M8 — Splitting the order and the full design ☑ *(validated in run 14, 2026-12-15)*
 
 - `design/splitter.py`: candidate splits (a)–(e), exhaustive search for ≤ 8 parts, lowest total cost wins with fixed tie-breaks, alternatives recorded.
 - `design/designer.py`: `design_order(order, settings) → Design`.
@@ -113,7 +113,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** the file is self-contained (no external links), labels in the views match the cut lists, and it prints on Letter and A4 (manual check, Q-5).
 **Requirements:** BLP-01…12, SPL-06 (shown), CST-07, CST-09.
 
-## M10 — Storage, pipeline and logging ☐
+## M10 — Storage, pipeline and logging ☑ *(validated in run 16, 2026-12-15)*
 
 - `storage/local.py` and `memory.py`: timestamped names, never overwrite, safe file names only.
 - `pipeline.py`: intake → design → check → render → store; nothing is published if the check fails.
@@ -122,7 +122,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** a run from code (no server) writes a blueprint and its `.design.json`; a failing check writes nothing.
 **Requirements:** BLP-13, BLP-14, NFR-05.
 
-## M11 — Web app ☐
+## M11 — Web app ☑ *(validated in run 17, 2026-12-15)*
 
 - `web/app.py`, `routes.py`, `index.html.j2`, `static/app.js`, `app.css`: the one-button page, progress indicator, manifest table, totals, crate summary, cost, blueprint link, error panel; `/healthz`; errors as 422 with the rule or field.
 - `__main__.py`: `python -m crate_designer` on `127.0.0.1:8080`.
@@ -130,7 +130,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** one click on the sample order shows the results and opens the blueprint; a restart still finds the last blueprint; manifest text can't inject markup.
 **Requirements:** UI-01…10, DEP-01, DEP-02, DEP-04, DEP-06, NFR-06, NFR-07.
 
-## M12 — End-to-end test, README and demo ☐
+## M12 — End-to-end test, README and demo ☑ *(validated in run 18, 2026-12-15)*
 
 - `tests/e2e/test_reference_scenario.py`: real server on loopback + the sample manifest (requirements Appendix B), under the 30 s time limit.
 - `README.md`: setup, start, test, config, where blueprints go.

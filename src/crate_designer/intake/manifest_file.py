@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from pathlib import Path
 from typing import Annotated
 
@@ -66,8 +67,10 @@ class ManifestFileSource:
     def __init__(self, path: Path, settings: Settings) -> None:
         self.path = Path(path)
         self.settings = settings
+        self.geometry_ms = 0.0  # time spent reading the 3D models in the last load (NFR-05)
 
     def load(self) -> Order:
+        self.geometry_ms = 0.0
         try:
             raw = self.path.read_bytes()
             data = json.loads(raw)
@@ -122,7 +125,9 @@ class ManifestFileSource:
                 )
             if not model_path.is_file():
                 raise _fail(f"3D model not found: {mp.model}", part_id=mp.id, field="model")
+            t_glb = time.perf_counter()
             env = envelope(model_path, mp.id)
+            self.geometry_ms += (time.perf_counter() - t_glb) * 1000
             dims = tuple(float(x) for x in mp.dimensions_mm)
             # ORD-05 (spec §4.2): sorted sizes and the axis-by-axis order must both match.
             pairs = [("axis", env.dims(), dims), ("sorted", sorted(env.dims()), sorted(dims))]

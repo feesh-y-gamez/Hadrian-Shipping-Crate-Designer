@@ -40,9 +40,9 @@ Needs **Python 3.10 or newer**. Commands are for Windows; on macOS or Linux use 
    .venv\Scripts\python -m crate_designer
    ```
 3. **Open** http://127.0.0.1:8080 and click **Design crates**.
-4. **The blueprint** is written to `blueprints/` (an HTML file plus the design as JSON). The page links to it; open it in a browser and print it if needed.
+4. **The blueprint** is written to `blueprints/` (an HTML file plus the design as JSON, named `<order id>_<UTC time>.html`; a file is never overwritten). The page shows the folder and file name and links to it; open it in a browser and print it if needed. After a restart, the page still finds the latest blueprint.
 
-The app runs fully offline and only listens on the local machine. Stop it with `Ctrl+C`.
+The app runs fully offline and only listens on the local machine (`127.0.0.1:8080`). Stop it with `Ctrl+C`. Each run is logged as JSON lines, one line per step with its duration, to `logs/crate_designer.log` and the console. `GET /healthz` answers 200 when the blueprint folder is writable.
 
 ### Input and settings
 
@@ -50,6 +50,8 @@ The app runs fully offline and only listens on the local machine. Stop it with `
 |---|---|
 | The order (manifest) | [Sample Parts/parts.json](Sample%20Parts/parts.json), plus one `.glb` model per part in the same folder |
 | Every setting and price | [config/crate_config.toml](config/crate_config.toml): one file. The values are placeholders until Hadrian confirms them; a bad value stops the app at start-up with a clear message. |
+| Host, port and folders | `[runtime]` in the config: `host`, `port`, `blueprint_dir`, `log_dir`, `manifest_path` (paths are relative to the config file) |
+| Another config file | set the `CRATE_CONFIG` environment variable to its path |
 
 ## Test and check
 
@@ -60,8 +62,8 @@ The app runs fully offline and only listens on the local machine. Stop it with `
 .venv\Scripts\python scripts\compliance_check.py
 ```
 
-- `pytest` runs the whole suite. Network access is blocked during the tests.
-- `trace_report.py` writes `reports/traceability.md`: which requirement each test covers.
+- `pytest` runs the whole suite (unit, architecture and end-to-end tests) with one command. Network access is blocked except loopback. The end-to-end test, `tests/e2e/test_reference_scenario.py`, starts the real server on a free local port and runs the sample order through it (requirements Appendix B) within the 30 s limit.
+- `trace_report.py` writes `reports/traceability.md`: which requirement each test covers. It **exits with an error** if a requirement verified by "Test" has no test (`--no-fail` writes the report only).
 - `compliance_check.py` designs the sample order and measures every crate against the rules; it exits with an error if any fails.
 
 ## Project documents
@@ -84,7 +86,7 @@ The app runs fully offline and only listens on the local machine. Stop it with `
 
 ```
 src/crate_designer/   the application (see ARCHITECTURE.md)
-tests/                unit and architecture tests
+tests/                unit, architecture and end-to-end (tests/e2e) tests
 config/               crate_config.toml
 Sample Parts/         the sample order: parts.json + GLB models
 scripts/              compliance check, traceability report, transcript export

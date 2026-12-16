@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 12 (M6 — Cost). Commit `58afd39` + uncommitted test files (279 tests). Step checked: M6 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 11 and older sections).
+**Latest run:** 2026-12-15, run 15b (M9 — Blueprint, re-run after spec fix). Branch `feat/m9-blueprint`, uncommitted on `5eb5ac4` (290 tests). Step checked: M9 (stage 5 of the editor workflow). **COMPLIANT** — the A1 conflict from run 15 is resolved by the approved spec fix. Earlier runs are kept below (run 15, run 12 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 284 passed, ruff clean, traceability 84/94, 0 hardcoded numbers), check the intent's hard constraints.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 290 passed, ruff clean, traceability 85/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -994,3 +994,180 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 10 | 2026-12-15 | M4 — Crate structure, strength and weight, commit `f11a6ee` + uncommitted test files, 278 tests | 0 | **COMPLIANT.** DES-01, 02, 06, 07 (blocking, restraints), 08, 09, 10, 11, BLP-06, 07 verified; all measurements pass; plan.md M4 ☑. |
 | 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
 | 12 | 2026-12-15 | M6 — Cost, commit `58afd39` + uncommitted test files, 279 tests | 0 | **COMPLIANT.** CST-01..11 verified; hand calculation matches to cent; shown lines add up (Q-30 default); all measurements pass; plan.md M6 ☑. |
+| 15 | 2026-12-15 | M9 — Blueprint, branch `feat/m9-blueprint`, uncommitted on `5eb5ac4`, 290 tests | 1 (spec §4.6 order, Q-43) | **CONFLICTS FOUND.** Assembly step order (walls before hold-downs) conflicts with spec §4.6 but is physically correct per spec §4.3 and Q-27. Recommendation: update spec §4.6. |
+| 15b | 2026-12-15 | M9 — Blueprint (re-run), branch `feat/m9-blueprint`, uncommitted on `5eb5ac4`, 290 tests | 0 (A1 resolved) | **COMPLIANT.** Spec §4.6 updated per Q-43 (Maxine, log #155): walls → top foam → hold-downs. Code and spec now match. plan.md M9 ☑. |
+
+---
+
+## Run 15 (M9 — Blueprint) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Branch:** `feat/m9-blueprint`  
+**Commit:** (uncommitted changes on 5eb5ac4)  
+**Step checked:** M9 — Blueprint (render, svg_views, template)  
+**Agent:** requirements-validator (Sonnet 4.5), run 15
+
+### A. Conflicts (run 15)
+
+| # | Rule | What the docs say | What the code does | Fix |
+|---|---|---|---|---|
+| A1 | Spec §4.6 (BLP-08) | "numbered assembly steps generated from the build order: wrap and box each part → base → floor → bearers/blocking → load packed units → foam blocks (by label) → **hold-downs → walls → top foam** → lid" | The code implements: ... → foam blocks → **walls → top foam → hold-downs** → lid (renderer.py:165-166). The walls go up before the hold-downs, because the hold-downs are screwed to the side walls (fastener schedule) and press through the top foam, never on the boxes (spec §4.3, Q-27). An upper tier's intermediate deck also rests on cleats on the side walls (spec §4.3, §4.6). | Update spec §4.6 to match the physical build order: "... → foam blocks (by label) → walls → top foam → hold-downs → lid" (needs approval; Q-43). Requirements BLP-08 is less specific and does not conflict. |
+
+### B. Declared prototype shortcuts (run 15)
+
+**None.** M9 is a full implementation. The design has no PROTOTYPE notes (M5-M8 completed the design rules).
+
+### C. Gaps (run 15)
+
+| # | What | Requirement | Note |
+|---|---|---|---|
+| C1 | Print test on US Letter and A4 | BLP-01 | Manual check by Maxine (Q-5). The CSS is present (`@page { margin: 12mm }`, `break-inside: avoid`, no fixed widths), but the actual print layout is pending her verification. |
+
+### D. Compliant (run 15)
+
+| # | Rule | What proves it |
+|---|---|---|
+| D1 | BLP-01 (self-contained file) | Template has no external links: no `http`, `src=`, `href=`, `<link>` or `<script>` tags (grep). CSS and SVG are inline (renderer.py:302, spec §4.6). Test `test_page_is_self_contained` verifies. |
+| D2 | BLP-02 (order identification) | Template and render function include order ID, P.O., customer, manifest, timestamp, config hash (renderer.py:355). |
+| D3 | BLP-03 (dimensions and weight) | Per crate: interior, outer (metric and imperial), gross weight (renderer.py:333-335). |
+| D4 | BLP-04 (views) | `svg_views.py` draws 9 views per crate: 6 structure (plan, lid, front, back, left, right) and 3 loading (plan, front, end). Units are dashed outlines labelled with part ID, never the mesh (svg_views.py:1-16, 486-498). Test `test_crate_views` verifies. |
+| D5 | BLP-05 (cut list, packing list, foam list) | `cut_rows` (renderer.py:78-94) lists every member label by matching each member to its row (Q-44). `packing_rows` (renderer.py:97-124) lists parts per crate. Foam cut list in template. Test `test_crate_views` verifies that every member and foam label appears on some view (line 338). Test `test_cut_rows` case 2 verifies that real labels are shown, not ranges (Q-44). |
+| D6 | BLP-06 (cut lists = volumes) | Compliance check: "Cut lists = volumes (BLP-06): yes" for all 3 crates. |
+| D7 | BLP-07 (fastener schedule) | Fasteners per crate listed in template. Only nails and screws (DES-02). |
+| D8 | BLP-08 (assembly steps) | `assembly_steps` (renderer.py:163-270) generates numbered steps in build order. Steps vary for light vs heavy, single vs multi-tier. Test `test_assembly_steps` checks both. **Conflict with spec §4.6 order documented in A1 (Q-43).** Requirements BLP-08 is less specific and does not conflict. |
+| D9 | BLP-09 (securing and lifting) | `securing_rows` (renderer.py:127-142) lists what holds each unit in each direction. `lifting` (renderer.py:273-288) describes how the crate is lifted. Tests verify. |
+| D10 | BLP-10 (cost, split rationale, assumptions) | `split_rationale` (renderer.py:289-304) shows chosen vs alternatives (SPL-06). Cost breakdown per crate and total (CST-07). Assumed values table (CFG-05, CST-09). |
+| D11 | BLP-11 (parts per crate) | `packing_rows` (renderer.py:97-124) lists parts per crate by part ID. Test `test_packing_rows` verifies that total packed equals order total (line 150-152, SPL-01). |
+| D12 | BLP-12 (wood specification) | `wood_rows` (renderer.py:307-315) lists every catalog item used. Template includes ISPM-15 marking. |
+| D13 | BLP-16 (design data only) | `render` (renderer.py:318-375) takes `Design`, `Order` and `Settings` as input. Test `test_render_from_serialised_design_is_identical` (test_blueprint.py:139) verifies that re-rendering from serialized design produces identical output. |
+| D14 | SPL-06 (split rationale) | `split_rationale` (renderer.py:289-304) shows the chosen split and all alternatives with cost differences. Test `test_split_rationale` has two cases: with alternatives (3 options) and without (only chosen, "No alternatives were recorded"). The brief notes that on this branch M8 is not merged yet, so `Design.alternatives` is not filled. The code handles both cases correctly. |
+| D15 | CST-07 (cost breakdown) | Cost lines per crate and total shown. Test `test_cost_lines_and_assumed_values_are_listed` (test_blueprint.py:103). |
+| D16 | CST-08 (exactness) | `cents` (renderer.py:34-36) rounds to the cent for display. Compliance check: "Cost exact (CST-08): yes" for all 3 crates. |
+| D17 | CST-09 (cost parameters) | Assumed values table in template lists all cost parameters. Test `test_cost_lines_and_assumed_values_are_listed` (test_blueprint.py:103). |
+| D18 | DES-07 (restraints) | `securing_rows` (renderer.py:127-142) lists what holds each unit. Compliance check: "Restraints (DES-07): yes". |
+| D19 | DES-08, DES-09 (lifting) | `lifting` (renderer.py:273-288) describes forklift for heavy (over `person_lift_max_kg`), handholds for light. Test `test_lifting` verifies. |
+| D20 | UI-07 (escaping) | Jinja2 autoescape is on (renderer.py:24-26). Test `test_part_names_are_escaped_in_the_page` and `test_part_ids_are_escaped_in_svg` verify. |
+
+### Measurements (run 15, compliance_check.py)
+
+```
+- pytest: ok — 290 passed in 5.93s
+- ruff: ok — All checks passed!
+- traceability: ok — 85/94 covered; 9 without a test
+- CFG-01 hardcoded numbers in design/ and cost/: 0
+- Sample order: 9 lines, 33 parts, 621.9 kg → 3 crates, 1069.8 kg, USD 6210.58
+- Design time: 162 ms (UI-08 ≤ 30 s: ok)
+```
+
+| Crate | BLP-06 | DES-07 | DES-10 | DES-11 Δ | Surcharges | All pass |
+|---|---|---|---|---|---|---|
+| 1 — 13 brackets | yes | yes | pass | -0.02 kg | oversize, overweight | ✅ |
+| 2 — 7 shafts | yes | yes | pass | +0.00 kg | overweight | ✅ |
+| 3 — 13 housings | yes | yes | pass | -0.02 kg | overweight | ✅ |
+
+**Result:** all measurements pass.
+
+### Intent hard constraints (run 15)
+
+| Constraint | Status | Evidence |
+|---|---|---|
+| Wood structure with nails and screws only | ✅ | DES-01, DES-02, BLP-07. Fastener schedule shows only nails and screws. |
+| Always a wooden outer crate | ✅ | Every order gets a wooden crate (design always produces one). |
+| One part per box | ✅ | DES-17. Packing list shows each part boxed alone. |
+| Foam fills gaps | ✅ | DES-18, BLP-05. Foam cut list shown. |
+| Packaging modeled | ✅ | DES-17, DES-18, CST-11. Boxes, wrap and foam are in the design data and cost. |
+| Nothing hardcoded | ✅ | CFG-01. Compliance check: 0 hardcoded numbers in design/ and cost/. |
+| Meshes never shown | ✅ | BLP-04. Views show dashed outlines, never the mesh. Test `test_every_view_draws_every_box` verifies units are drawn as boxes (class="unit"). |
+| Local only (phase 1) | ✅ | BLP-13, BLP-14. Blueprints written to local folder. No network calls (DEP-03). |
+
+**All intent hard constraints are met.**
+
+### Open questions judged (run 15)
+
+**Q-43 (assembly step order):** The spec says "hold-downs → walls → top foam" but the code does "walls → top foam → hold-downs" because the hold-downs are screwed to the side walls and press through the top foam (spec §4.3, Q-27). **This conflicts with spec §4.6 (A1).** The default is physically correct but contradicts the spec's written order. **Recommendation:** update spec §4.6 to match the physical build order.
+
+**Q-44 (cut-list labels):** The designer's `CutPiece.label` is a first–last range, which can be misleading. The blueprint lists the real labels instead (renderer.py:78-94, `cut_rows` matches each member to its row). **This does not conflict with any doc.** The spec and requirements say the cut list must list labels (BLP-05), and it does. The designer's data model is left as-is for now (Q-44).
+
+### Summary (run 15)
+
+**Conflicts:** 1 (spec §4.6 assembly step order, Q-43)  
+**Intent hard constraints:** all met (8/8)  
+**Measurements:** all pass  
+**New questions:** none  
+**Recommendation:** update spec §4.6 to match the physical build order (walls before hold-downs).
+
+**Verdict:** CONFLICTS FOUND (1). The conflict is with spec §4.6 only; the code is physically correct per spec §4.3 and Q-27. Requirements BLP-08 does not conflict.
+
+## Run 15b (M9 — Blueprint, re-run) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Branch:** `feat/m9-blueprint`  
+**Commit:** (uncommitted changes on 5eb5ac4)  
+**Step checked:** M9 — Blueprint (re-validation after spec fix)  
+**Agent:** requirements-validator (Sonnet 4.5), run 15b
+
+### Context (run 15b)
+
+Run 15 found one conflict (A1): spec §4.6 line 313 ordered the assembly steps as "hold-downs → walls → top foam", while `blueprint/renderer.py` builds walls → top foam → hold-downs. The code order is physically correct: the hold-downs are screwed to the side walls and press through the top foam (spec §4.3, Q-27), so the walls must be up first.
+
+Maxine approved fixing the spec ([Q-43 answered](../Hadrian-Shipping-Crate-Designer/Questions%20for%20Maxine.md#q-43), log #155): *"Yes, fix the spec"*. Spec §4.6 line 313 has been updated to match the physical build order: "walls → top foam → hold-downs → lid", with explanation that walls come before hold-downs because the hold-downs are screwed to the walls, and walls come before an upper tier because the intermediate deck rests on cleats on the walls (Maxine, Q-43, log #155).
+
+This run re-validates that the conflict is resolved.
+
+### A. Conflicts (run 15b)
+
+**None.** A1 is resolved. Spec §4.6 line 313 now reads:
+
+> numbered assembly steps generated from the build order: wrap and box each part → base → floor → bearers/blocking → load packed units → foam blocks (by label) → **walls → top foam → hold-downs** → lid (BLP-08). The walls go up before the hold-downs, because the hold-downs are screwed to the side walls and press through the top foam (§4.3, Q-27). In a crate with more than one tier, the walls go up before the second tier, because each intermediate deck rests on cleats on the side walls; each upper tier then repeats support cleats and deck → bearers/blocking → load (Maxine, Q-43, log #155).
+
+This matches `blueprint/renderer.py` lines 248-265: walls (line 248-249) → top foam under hold-downs (250-251) → hold-downs (252-257) → top foam over hold-downs (258-260) → lid (261-265).
+
+### B. Declared prototype shortcuts (run 15b)
+
+**None.** Same as run 15.
+
+### C. Gaps (run 15b)
+
+Same as run 15:
+
+| # | What | Requirement | Note |
+|---|---|---|---|
+| C1 | Print test on US Letter and A4 | BLP-01 | Manual check by Maxine (Q-5). The CSS is present, but actual print layout pending verification. |
+
+### D. Compliant (run 15b)
+
+All D1-D20 from run 15 remain compliant. D8 (BLP-08, assembly steps) is now fully compliant with spec §4.6 (A1 resolved).
+
+### Measurements (run 15b, compliance_check.py)
+
+```
+- pytest: ok — 290 passed in 5.11s
+- ruff: ok — All checks passed!
+- traceability: ok — 85/94 covered; 9 without a test
+- CFG-01 hardcoded numbers in design/ and cost/: 0
+- Sample order: 9 lines, 33 parts, 621.9 kg → 3 crates, 1069.8 kg, USD 6210.58
+- Design time: 152 ms (UI-08 ≤ 30 s: ok)
+```
+
+**Result:** all measurements pass (unchanged from run 15).
+
+### Intent hard constraints (run 15b)
+
+Same as run 15: **all 8 intent hard constraints are met** (wood structure, wooden crate, one part per box, foam fills gaps, packaging modeled, nothing hardcoded, meshes never shown, local only).
+
+### Consistency check (run 15b)
+
+- **Spec §4.6 vs code:** walls → top foam → hold-downs → lid in both. ✅
+- **Spec §4.6 vs requirements BLP-08:** BLP-08 is high-level ("build the base, load, place foam, fit hold-downs, close"). The spec's detailed order is a valid expansion. ✅
+- **Spec §4.6 vs spec §4.3:** §4.3 says hold-downs press through top foam and are screwed to walls. §4.6 now explains walls come before hold-downs for this reason. ✅
+- **Spec §4.6 vs intent.md:** Intent mentions "assembly steps" at high level. No conflict. ✅
+
+### Summary (run 15b)
+
+**Conflicts:** 0 (A1 resolved by spec fix)  
+**Intent hard constraints:** all met (8/8)  
+**Measurements:** all pass  
+**Gaps:** 1 (C1: print test, pending Maxine)  
+**New questions:** none
+
+**Verdict:** **COMPLIANT.** M9 is ready.

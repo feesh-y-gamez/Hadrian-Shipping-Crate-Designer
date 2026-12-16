@@ -29,8 +29,8 @@ A thin version of every stage, joined up behind the one-button page, so the whol
 | Config | all Appendix A keys load and validate; no tests per key yet | M1 |
 | Data model | M1 adds every spec §3 type. Still prototype until the milestone that fills it: ~~the cut list is `CutPiece` (no positions) and `members[]`, `fasteners[]`, `restraints[]` are empty (M4)~~ M4: positioned members, the cut list grouped from them, fasteners, restraints, strength checks; ~~`foam_blocks[]` is empty, foam is an estimate (M5)~~ M5: labelled foam blocks; `alternatives[]` is empty (M8). Every placement is tier 0 (M3). | M1 (types), M3, M4, M5, M8 |
 | Intake | ~~real parts.json + GLB check; no bad-input fixtures yet~~ M2: schema version, strict types, messages naming part and field, sorted + axis GLB check; fixtures in `tests/fixtures/` from `scripts/make_fixtures.py` | M2 (done) |
-| Packing | ~~one tier, a regular grid with the smallest crate surface~~ M3: tiers on intermediate decks, MaxRects per tier over candidate floor widths, the baseline always a candidate, at most `max_waste_ratio` waste beyond padding (DES-15b), the cheapest crate kept (spec §4.3); crates that would be on end are lengthened with end foam (log #53, Q-18). Still prototype: **one crate per part ID** (M8) | M3 (done), M8 |
-| Weight cap | `max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53) | M8 |
+| Packing | ~~one tier, a regular grid with the smallest crate surface~~ M3: tiers on intermediate decks, MaxRects per tier over candidate floor widths, the baseline always a candidate, at most `max_waste_ratio` waste beyond padding (DES-15b), the cheapest crate kept (spec §4.3); crates that would be on end are lengthened with end foam (log #53, Q-18). ~~Still prototype: **one crate per part ID**~~ M8 (done): cost-based splitter with candidates (a)–(e), exhaustive search, local search, alternatives recorded | M3 (done), M8 (done) |
+| Weight cap | ~~`max_crate_gross_kg` is loaded and validated (0 = no cap), but a **positive cap is not enforced** yet; the blueprint's PROTOTYPE notes say so (Q-19, log #53)~~ M8 (done): DES-16 enforced | M8 (done) |
 | Structure | ~~fixed member choices, blocking round the group, no strength check~~ M4: positioned catalog members (sheets and boards cut to stock size), bearers under every unit, blocking round every heavy unit, hold-downs, the fastener schedule, the six-direction restraint table (foam named `foam` until M5), simple-beam strength checks with stronger item or extra member, else DES-10 | M4 (done) |
 | Foam | ~~an estimated volume and block count, no cut list~~ M5: grid decomposition, greedy merge, cut sizes, F1…Fn foam cut list on the blueprint, restraint table names the blocks | M5 (done) |
 | Cost | ~~the full formula, not yet checked against a hand calculation~~ M6: every line per crate and in total on the blueprint and the page, shown lines add up to the shown total (CST-07); hand calculation in the M6 tests | M6 (done) |
@@ -98,7 +98,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** all M3–M5 designs pass, and every negative design fails with the right rule; the architecture test still shows no `design/` import.
 **Requirements:** DES-12 (and re-checks of DES-01…09, DES-17, DES-18). The checker's re-checks of strength (DES-10) and weight (DES-11) move to phase 2 (Maxine, monitor log #133).
 
-## M8 — Splitting the order and the full design ☐
+## M8 — Splitting the order and the full design ☑ *(validated in run 14, 2026-12-15)*
 
 - `design/splitter.py`: candidate splits (a)–(e), exhaustive search for ≤ 8 parts, lowest total cost wins with fixed tie-breaks, alternatives recorded.
 - `design/designer.py`: `design_order(order, settings) → Design`.

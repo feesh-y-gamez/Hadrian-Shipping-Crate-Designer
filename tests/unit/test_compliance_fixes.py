@@ -52,16 +52,21 @@ def _order_in_code(mass_kg: float, dims=(100.0, 80.0, 60.0), qty: int = 1) -> Or
 
 def _baseline_m3(crate, settings) -> float:
     """Independent DES-15(a) baseline: one row, lowest height, same foam room and gap."""
+    # M8: a crate can hold several part IDs, so each box is laid in its own lowest orientation
     st, p = settings.structure, settings.packaging
     n = len(crate.placements)
-    a, b, c = sorted(crate.units[0].outer)
-    gap = settings.lumber(st.blocking_item).thickness_mm if crate.placements[0].blocked else 0
+    sizes = [sorted(u.outer) for u in crate.units]  # (a, b, c), a the height
+    blocked = any(pl.blocked for pl in crate.placements)
+    gap = settings.lumber(st.blocking_item).thickness_mm if blocked else 0
     base_h = settings.lumber(st.bearer_item).thickness_mm
     w = p.foam_min_wall_mm
+    height = max(a for a, _, _ in sizes) + w + base_h
     return (
         min(
-            (n * x + (n - 1) * gap + 2 * w) * (y + 2 * w) * (a + w + base_h)
-            for x, y in ((b, c), (c, b))
+            (sum(s[i] for s in sizes) + (n - 1) * gap + 2 * w)
+            * (max(s[j] for s in sizes) + 2 * w)
+            * height
+            for i, j in ((1, 2), (2, 1))
         )
         / 1e9
     )

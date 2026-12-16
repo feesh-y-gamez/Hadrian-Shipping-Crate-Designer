@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
 
 import pytest
 
@@ -85,7 +86,8 @@ def test_blocking_threshold_is_strictly_above_foam_only_limit(settings_default):
 
 @pytest.mark.req("SPL-01", "ORD-10")
 def test_every_instance_placed_once_with_line_numbers(settings_default):
-    """Part A on two lines (qty 3 and 2) + part B qty 1: 6 placements, crates sorted by part ID."""
+    """Part A on two lines (qty 3 and 2) + part B qty 1: 6 placements, each line's count kept
+    whatever the split (M8), numbered 1..n in each crate."""
     order = order_in_code(("A", 2.0, (100.0, 80.0, 60.0), 3), ("B", 3.0, (120.0, 90.0, 70.0), 1))
     order = order.model_copy(
         update={
@@ -93,13 +95,12 @@ def test_every_instance_placed_once_with_line_numbers(settings_default):
         }
     )
     d = design_order(order, settings_default)
-    assert [c.crate_no for c in d.crates] == [1, 2]
-    a, b = d.crates
-    assert "A" in a.contents and a.contents.startswith("5 ×") and b.contents.startswith("1 ×")
-    assert [p.instance_no for p in a.placements] == [1, 2, 3, 4, 5]
-    assert [p.line_no for p in a.placements] == [1, 1, 1, 3, 3]
-    assert all(p.part_id == "A" for p in a.placements) and len(b.placements) == 1
-    assert len(a.units) == 5
+    assert [c.crate_no for c in d.crates] == list(range(1, len(d.crates) + 1))
+    placed = Counter((p.part_id, p.line_no) for c in d.crates for p in c.placements)
+    assert placed == {("A", 1): 3, ("A", 3): 2, ("B", 2): 1}
+    for c in d.crates:
+        assert [p.instance_no for p in c.placements] == list(range(1, len(c.placements) + 1))
+    assert all(len(c.units) == len(c.placements) for c in d.crates)  # one unit per placement
 
 
 @pytest.mark.req("SPL-01")
@@ -261,9 +262,9 @@ def test_placement_order_three_boxes_in_a_two_by_two_grid(tmp_path):
 
 @pytest.mark.req("DES-14", "DES-15")
 def test_gross_cap_note_says_positive_cap_is_not_enforced_yet(settings_default):
-    """Q-19: the PROTOTYPE notes say max_crate_gross_kg is not enforced until M8."""
+    """Q-19, M8: the max_crate_gross_kg cap is enforced now, so the PROTOTYPE note is gone."""
     d = design_order(order_in_code(SMALL), settings_default)
-    assert any("max_crate_gross_kg" in n and "M8" in n for n in d.notes)
+    assert not any("max_crate_gross_kg" in n for n in d.notes)
 
 
 @pytest.mark.req("DES-17", "DES-16")
@@ -314,3 +315,86 @@ def test_totals_and_notes(settings_default):
     assert d.total_cost == sum(c.cost.total for c in d.crates)
     assert d.config_hash == settings_default.config_hash
     assert any("PROTOTYPE" in n for n in d.notes)
+
+
+# M8 new functions
+
+
+@pytest.mark.req("SPL-04")
+def test_contents_label():
+    """Format crate contents as 'n × Name (ID), ...' sorted by part ID."""
+    from crate_designer.design.designer import contents_label
+
+    order = order_in_code(
+        ("B-2", 2.0, (100.0, 80.0, 60.0), 2),
+        ("A-1", 3.0, (120.0, 90.0, 70.0), 1),
+    )
+    keys = [("B-2", 1, 1), ("A-1", 2, 1), ("B-2", 1, 2)]
+    label = contents_label(keys, order)
+    # sorted by part ID: A before B
+    assert label == "1 × Part A-1 (A-1), 2 × Part B-2 (B-2)"
+
+
+@pytest.mark.req("SPL-04", "DES-16")
+@pytest.mark.parametrize("scenario", ["normal", "mixed_ids", "over_cap", "over_weight_cap"])
+def test_design_crate(scenario, settings_default, tmp_path):
+    """Design one crate for any mix of part IDs and order lines."""
+    from crate_designer.design.designer import design_crate
+
+    if scenario == "normal":
+        # normal case: one part ID, multiple instances
+        order = order_in_code(("A", 2.0, (100.0, 80.0, 60.0), 3))
+        keys = [("A", 1, 1), ("A", 1, 2), ("A", 1, 3)]
+        crate = design_crate(keys, order, settings_default)
+        assert crate.crate_no == 1  # always numbered 1 (finish() changes it)
+        assert len(crate.placements) == 3
+        assert crate.contents == "3 × Part A (A)"
+        # design_crate returns a crate with no restraints yet (finish() adds them)
+        assert crate.restraints == []
+
+    elif scenario == "mixed_ids":
+        # SPL-04: mix of part IDs and lines in one crate
+        order = order_in_code(
+            ("A", 1.0, (80.0, 60.0, 40.0), 2),
+            ("B", 1.5, (90.0, 70.0, 50.0), 1),
+        )
+        keys = [("A", 1, 1), ("B", 2, 1), ("A", 1, 2)]
+        crate = design_crate(keys, order, settings_default)
+        assert len(crate.placements) == 3
+        part_ids = {pl.part_id for pl in crate.placements}
+        assert part_ids == {"A", "B"}
+
+    elif scenario == "over_cap":
+        # DES-16: over max_crate_gross_kg fails naming part and rule
+        settings = settings_with(tmp_path, ("max_crate_gross_kg = 0", "max_crate_gross_kg = 5"))
+        order = order_in_code(("A", 10.0, (100.0, 80.0, 60.0), 1))
+        keys = [("A", 1, 1)]
+        with pytest.raises(DesignError) as exc:
+            design_crate(keys, order, settings)
+        assert exc.value.part_id == "A"
+        assert exc.value.rule == "DES-16"
+        assert "max_crate_gross_kg" in exc.value.message
+
+    elif scenario == "over_weight_cap":
+        # DES-16: layout passes strength but is over weight cap
+        settings = settings_with(tmp_path, ("max_crate_gross_kg = 0", "max_crate_gross_kg = 15"))
+        order = order_in_code(("A", 8.0, (200.0, 150.0, 100.0), 1))
+        keys = [("A", 1, 1)]
+        with pytest.raises(DesignError) as exc:
+            design_crate(keys, order, settings)
+        assert exc.value.rule == "DES-16"
+
+
+@pytest.mark.req("DES-07")
+def test_finish(settings_default):
+    """Number a crate and update its restraint table (design_crate already computes them)."""
+    from crate_designer.design.designer import design_crate, finish
+
+    order = order_in_code(("A", 5.0, (150.0, 120.0, 80.0), 2))
+    keys = [("A", 1, 1), ("A", 1, 2)]
+    crate = design_crate(keys, order, settings_default)
+    assert crate.crate_no == 1
+
+    finished = finish(crate, 42, settings_default)
+    assert finished.crate_no == 42
+    assert len(finished.restraints) > 0  # DES-07: every unit has restraints

@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 12 (M6 — Cost). Commit `58afd39` + uncommitted test files (279 tests). Step checked: M6 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 11 and older sections).
+**Latest run:** 2026-12-15, run 14 (M8 — Splitting the order and the full design). Commit `a1bc4ae` (305 tests). Step checked: M8 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 13 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 284 passed, ruff clean, traceability 84/94, 0 hardcoded numbers), check the intent's hard constraints.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 305 passed, ruff clean, traceability 89/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,114 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 14 (M8) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `a1bc4ae` (branch `feat/m8-splitter`, M8 worktree)  
+**Step checked:** M8 — Splitting the order and the full design (stage 5 of the editor workflow)  
+**Against:** [intent.md](../Hadrian-Shipping-Crate-Designer/intent.md), [requirements.md](../Hadrian-Shipping-Crate-Designer/requirements.md) (P1 and F rows, focus: SPL-01..07, DES-13, DES-14, DES-16), [spec.md](../Hadrian-Shipping-Crate-Designer/spec.md) (focus: §4.3 Splitter and Designer), [plan.md](../Hadrian-Shipping-Crate-Designer/plan.md) P0 table Packing/Weight cap rows and M8 "Done when".
+
+### Summary (run 14)
+
+- **0 conflicts.** M8 is COMPLIANT.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Focus requirements:** SPL-01 (every part in exactly one crate), SPL-02 (no customer preference), SPL-03 (lowest cost wins), SPL-04 (mixed IDs allowed), SPL-05 (limits per crate), SPL-06 (why shown with alternatives), SPL-07 (optional parts_per_package), DES-13 (no fixed sizes), DES-14 (determinism), DES-16 (can't pack → error with rule). All verified compliant.
+- **Documents:** spec §4.3 Splitter section matches the code (candidates a-e, exhaustive search, local search, lowest cost wins, ties broken, alternatives recorded). spec §4.3 Designer `design_crate` and `design_order` match. plan.md P0 table Packing row says "M8" (now closed). Weight cap row says "M8" (DES-16 now enforced, B5 closed).
+- **Prototype shortcuts:** B1 closed in M8 (one crate per part ID → cost-based splitter with alternatives). B8 closed in M8 (`alternatives[]` now filled). B2-B4 from run 12 unchanged. B5 closed in M8 (`max_crate_gross_kg` now enforced).
+- **All measurements pass:** pytest 305 passed, ruff clean, traceability 89/94 (+4 from run 12: SPL-01, SPL-03, SPL-04, SPL-07 now tested), 0 hardcoded numbers, sample order 1 crate / 1011.3 kg / USD 5,399.98 / 4497 ms (UI-08 ≤ 30 s: ok).
+- **Questions:** Q-42 noted: the sample order now goes into one large crate (1011.3 kg) because `max_crate_gross_kg = 0` (no cap). This is acceptable per the question's default.
+
+### A. Conflicts (run 14)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 14)
+
+B2-B4 as in run 12, unchanged. **B1, B5 and B8 are now closed in M8:**
+
+- **B1 (closed in M8):** one crate per part ID → cost-based splitter with candidates (a)–(e), exhaustive search for ≤ 8 parts, local search, lowest total cost wins, alternatives recorded (SPL-01..06).
+- B2 (Foam): ~~estimated~~ Closed in M5: real foam blocks F1…Fn.
+- **B3 (closed in M6):** the full formula, verified against a hand calculation.
+- B4 (Checker): not wired in (M7).
+- **B5 (closed in M8):** a positive `max_crate_gross_kg` is now enforced (DES-16). The code checks `crate.gross_kg > cap` and raises `DesignError` with rule DES-16.
+- B6 (closed in M4): `CrateDesign.members[]`, `fasteners[]`, `restraints[]` filled.
+- B7 (closed in M5): `CrateDesign.foam_blocks[]` filled with labeled blocks.
+- **B8 (closed in M8):** `Design.alternatives[]` now filled with evaluated split options (SPL-06).
+- B9 (closed in M3): `Placement.tier` is not 0 for all placements.
+
+### C. Gaps (run 14)
+
+As in run 12, minus the ones M8 closed. M8 closed:
+- SPL-01 (every part in exactly one crate): `splitter.py:_give_out()` distributes instances to placements in key and placement order. Test `test__give_out` and `test_every_instance_placed_once` verify.
+- SPL-02 (no customer preference): `design_order()` parameter `parts_per_package` defaults to `None`, ignored when absent (inspect-only).
+- SPL-03 (lowest cost wins): `splitter.py:split()` scores each candidate by total cost, `min()` chooses lowest, ties broken by fewer crates then lower weight then candidate order. Test `test_split[lowest_cost]` with per-signature costs proves multi-crate can win.
+- SPL-04 (mixed IDs allowed): `signature()` formats any mix of part IDs, `design_crate()` accepts mixed keys. Test `test_split[mixed_ids]` and `test_design_crate[mixed_ids]`.
+- SPL-05 (limits per crate): `first_fit()` respects surcharge and person-lift limits. Tests `test_split[split_to_avoid_surcharge]`, `test_split[keep_one_when_split_costs_more]`.
+- SPL-06 (why shown with alternatives): `SplitResult` has `chosen` and `alternatives`, single-crate option always included. Test `test_split[alternatives_when_not_chosen]`.
+- SPL-07 (optional parts_per_package): `design_order()` parameter, `_Crates.cap` respects it. Test `test_split[parts_per_package_cap]`.
+- DES-13 (no fixed sizes): verified in M3, still true (crates follow parts).
+- DES-14 (determinism): sorted inputs, fixed tie-breaks, no randomness. Test `test_design_is_deterministic` extended to 10 runs.
+- DES-16 (can't pack → error): `design_crate()` raises `DesignError` with `part_id` and `rule`. Tests `test_design_crate[over_cap]`, `test_design_crate[over_weight_cap]`, `test_split[part_over_cap]`.
+
+Remaining gaps (M7, M9-M12):
+- DES-12 (independent checker, M7)
+- BLP (blueprint, M9)
+- Storage, web, logging, e2e test (M10-M12)
+
+### Documents against each other and against the code (run 14)
+
+| Check | Result |
+|---|---|---|
+| intent, requirements, spec | Consistent. requirements.md SPL-01..07, DES-13, DES-14, DES-16 unchanged (M8 implements existing requirements). spec §4.3 Splitter section matches the code. |
+| plan.md P0 table | Packing row says "M8" in Replaced column (one crate per part ID → cost-based splitter). Weight cap row says "M8" (DES-16 enforcement). M8 heading is ☑ *(validated in run 14, 2026-12-15)*. |
+| SPL-01 (every part placed once) | `splitter.py:_give_out()` lines 213-228 assigns real part instances to split's crates in key order and placement order. Test `test__give_out` and `test_every_instance_placed_once` verify. |
+| SPL-02 (no customer preference) | `designer.py:design_order()` line 220 parameter `parts_per_package` defaults to `None`. Inspect-only. |
+| SPL-03 (lowest cost) | `splitter.py:split()` lines 288-304 score each candidate by total cost, `min()` chooses lowest (line 303), ties broken by fewer crates then lower weight then candidate index. Test `test_split[lowest_cost]` with per-signature costs (AA=100, B=40, AAB=300) proves multi-crate (AA\|B=140) beats single (AAB=300). |
+| SPL-04 (mixed IDs) | `splitter.py:signature()` lines 56-58 formats any `Counter` as sorted (part_id, count) pairs. `designer.py:design_crate()` lines 120-134 accepts mixed keys. Tests `test_split[mixed_ids]` and `test_design_crate[mixed_ids]`. |
+| SPL-05 (limits per crate) | `splitter.py:first_fit()` lines 122-154 respects `fits()` callback: `no_surcharge` (line 264-265) and `person_lift` (line 267-268) check limits. Tests `test_split[split_to_avoid_surcharge]` (single-crate designed explicitly, surcharges asserted unconditionally, split cheaper and chosen) and `test_split[keep_one_when_split_costs_more]` (alternatives include splits with higher cost, proving they were evaluated and rejected). |
+| SPL-06 (why shown) | `SplitResult` lines 38-46 has `chosen` and `alternatives`. `split()` lines 318-322 populates alternatives. Test `test_split[alternatives_when_not_chosen]` (single-crate in alternatives when not chosen, with cost shown). |
+| SPL-07 (optional cap) | `designer.py:design_order()` line 220 parameter `parts_per_package`, `splitter.py:_Crates.__init__` lines 94-96 caps crate size. Test `test_split[parts_per_package_cap]`. |
+| DES-13 (no fixed sizes) | Crates follow parts (verified in M3, still true). |
+| DES-14 (determinism) | Sorted inputs (`splitter.py:instances()` line 51 sorted), fixed tie-breaks (`_q` function, `canonical()` sorting), no randomness. Test `test_design_is_deterministic` extended to 10 runs for small order. |
+| DES-16 (can't pack) | `designer.py:design_crate()` lines 191-196 and 198-203 raise `DesignError` with `part_id` and `rule` when over `max_crate_gross_kg` or no layout passes strength. Tests `test_design_crate[over_cap]`, `test_design_crate[over_weight_cap]`, `test_split[part_over_cap]`. |
+| Q-42 (one large crate) | Sample order: 1 crate, 1011.3 kg, USD 5,399.98 (vs 3 crates / 1069.8 kg / USD 6,210.58 in M1-M6). `max_crate_gross_kg = 0` (no cap), so the single crate is chosen because it's cheapest. Q-42 notes this is acceptable unless `max_crate_gross_kg` is set. |
+
+### D. Verified compliant (run 14)
+
+| Rule | Evidence |
+|---|---|
+| SPL-01 | Every part placed once: `_give_out()` distributes instances, tests verify. |
+| SPL-02 | No customer preference: `design_order()` parameter defaults to `None`, ignored. |
+| SPL-03 | Lowest cost: `split()` scores and chooses minimum, test with per-signature costs proves multi-crate can win. |
+| SPL-04 | Mixed IDs: `signature()` allows any mix, `design_crate()` accepts mixed keys, tests prove. |
+| SPL-05 | Limits: `first_fit()` respects limits, tests prove surcharge avoidance and split rejection. |
+| SPL-06 | Why shown: `alternatives` populated, test proves single-crate in alternatives when not chosen. |
+| SPL-07 | Optional cap: `parts_per_package` parameter, `_Crates.cap` enforces, test proves. |
+| DES-13 | No fixed sizes: verified in M3, still true. |
+| DES-14 | Determinism: sorted inputs, fixed tie-breaks, no randomness, 10-run test proves. |
+| DES-16 | Can't pack: `DesignError` with `part_id` and `rule`, tests prove. |
+| Intent hard constraints | Not broken. Wood with nails and screws only (DES-01, DES-02); always a wooden outer crate (design logic); one part per box (DES-17); foam fills gaps (DES-18); packaging modeled (CST-11); nothing hardcoded (0 literals); meshes never shown (UI, not M8); local only (DEP-03, not M8). |
+| Everything in run 12, section D | Still passes (305 tests green, +26 from run 12: 17 new M8 tests + 1 extended + 5 adapted + 3 from designer.py). |
+
+### Measurements (sample order; `compliance_check.py` in M8 worktree) (run 14)
+
+pytest 305 passed, ruff clean, traceability 89/94 (+4 from run 12: SPL-01, SPL-03, SPL-04, SPL-07), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, **1 crate**, 1011.3 kg, **USD 5,399.98**, design time 4497 ms (UI-08 ≤ 30 s: ok). Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ (DES-15a) | Waste beyond padding (≤ 0.15, DES-15b) | Void incl. padding (info) | Foam room (≥ 25) | Lift | Opening | Gross kg (DES-11 Δ) | Surcharges | Cost exact (CST-08) | Not on end (DES-05b) | Members (DES-01) | Strength checks pass (DES-10) | Fasteners (DES-02) | Restraints (DES-07) | Cut lists = volumes (BLP-06) | Foam blocks, faces closed (DES-07/18) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 × Machined steel bracket (PART-001), 7 × Long steel shaft (PART-002), 13 × Irregular aluminum housing (PART-003) | 2019 × 1614 × 1005 | 3.275 | 4.182 | 0.10 | 0.49 | 25.0 | forklift | 704 | 1011.3 (+0.08) | oversize, overweight | yes | yes | 172 | 131 | 1029 | yes | yes | 196 |
+
+**Notable changes from run 12:**
+- **Crates:** 1 instead of 3 (cost-based splitter chose the single-crate option because it's cheapest: USD 5,399.98 vs USD 6,210.58 for 3 crates).
+- **Gross weight:** 1011.3 kg (was 1069.8 kg across 3 crates in run 12; -58.5 kg, -5.5%).
+- **Cost:** USD 5,399.98 (was USD 6,210.58 in run 12; -$810.60, -13.0%). Both surcharges apply (oversize + overweight).
+- **Design time:** 4497 ms (was 149 ms in run 12; +4348 ms for the splitter's exhaustive search and local search, still well under the 30 s limit).
+- **Members, fasteners, foam:** 172, 1029, 196 (more than any single M6 crate, because the single crate is larger and holds all 33 parts).
+
+All measurements pass. The single-crate result is noted in Q-42: acceptable unless `max_crate_gross_kg` is set.
+
+---
 
 ## Run 12 (M6) — 2026-12-15
 
@@ -239,6 +347,8 @@ All measurements pass. The increase in gross weight and cost is expected from re
 
 | Run | Date | Step | Conflicts | Outcome |
 |---|---|---|---|---|
+| 14 | 2026-12-15 | M8 — Splitting the order and the full design | 0 | COMPLIANT |
+| 13 | (skipped) | (M7 on another branch) | — | — |
 | 12 | 2026-12-15 | M6 — Cost | 0 | COMPLIANT |
 | 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
 | 10 | 2026-12-15 | M4 — Crate structure, strength and weight | 0 | COMPLIANT |

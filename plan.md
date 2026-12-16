@@ -90,13 +90,13 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** a hand-computed single-part crate matches to the cent.
 **Requirements:** CST-01…09, CST-10, CST-11.
 
-## M7 — Independent checker ☐
+## M7 — Independent checker ☑ *(validated in run 13, 2026-12-15)*
 
 - `checker/geometry.py` and `checker/rules.py`: every rule in spec §4.5, re-implemented from the requirements, with its own voxel grid for foam gaps.
 - One hand-built bad design per rule, each caught with its rule ID.
 
 **Done when:** all M3–M5 designs pass, and every negative design fails with the right rule; the architecture test still shows no `design/` import.
-**Requirements:** DES-12 (and re-checks of DES-01…11, DES-17, DES-18).
+**Requirements:** DES-12 (and re-checks of DES-01…09, DES-17, DES-18). The checker's re-checks of strength (DES-10) and weight (DES-11) move to phase 2 (Maxine, monitor log #133).
 
 ## M8 — Splitting the order and the full design ☐
 

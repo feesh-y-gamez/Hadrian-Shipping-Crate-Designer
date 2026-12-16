@@ -1,8 +1,8 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 12 (M6 — Cost). Commit `58afd39` + uncommitted test files (279 tests). Step checked: M6 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 11 and older sections).
+**Latest run:** 2026-12-15, run 13 (M7 — Independent checker). Commit `5246fad` (branch `feat/m7-checker`). Step checked: M7 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 12 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
-**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 284 passed, ruff clean, traceability 84/94, 0 hardcoded numbers), check the intent's hard constraints.
+**How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 379 passed, ruff clean, traceability 85/94, 0 hardcoded numbers), check the intent's hard constraints.
 
 Maxine's rule (log #34): **gaps are OK; going against intent, requirements or spec is NOT OK.**
 
@@ -11,6 +11,102 @@ Maxine's rule (log #34): **gaps are OK; going against intent, requirements or sp
 | **A. Conflict** | The code does something the docs forbid, computes a defined value differently, or differs from the spec without the spec being updated. | Fix, after Maxine approves. |
 | **B. Declared prototype shortcut** | A P0 simplification listed in plan.md and on the blueprint's PROTOTYPE banner that breaks a "shall" until its milestone. | Fix in the named milestone. |
 | **C. Gap** | Not built yet, and nothing contradicts the docs. | Build in the named milestone. |
+
+## Run 13 (M7) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `5246fad` (branch `feat/m7-checker`, M7 worktree)  
+**Step checked:** M7 — Independent checker (stage 5 of the editor workflow)  
+**Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows, focus: DES-12 and re-checks of DES-01…09, DES-17, DES-18), [spec.md](spec.md) (focus: §2.2 architecture, §4.5 Checker), [plan.md](plan.md) M7 "Done when" and updated doc edits recording Maxine's phase 2 ruling (monitor log #133).
+
+### Summary (run 13)
+
+- **0 conflicts.** M7 is COMPLIANT.
+- **Context (Maxine's ruling, monitor log #133):** "I'll let you finish this, but push off strength and weight until phase 2 ok ?" In phase 1 the independent checker re-checks **DES-01 to DES-09, DES-17 and DES-18**. The checker's own re-checks of **DES-10 (strength)** and **DES-11 (gross weight)** move to phase 2; in phase 1 the designer's own strength checks and weight stand alone.
+- **Doc edits faithfully record the ruling:** requirements.md DES-12, spec.md §4.5 and table, plan.md M7 heading, phase-2-intent-considerations.md §4 all say the same: phase 1 checker covers DES-01 to 09, 17, 18; DES-10 and DES-11 re-checks are phase 2. The docs are consistent with each other and with the code.
+- **Code complies:** `checker/rules.py` RULES list (lines 475-487) contains exactly the phase 1 rules: DES-01 to 09, 17, 18. No DES-10 or DES-11 functions. The docstring (lines 8-11) documents the phase 2 scope.
+- **Intent:** the eight hard constraints are **not broken**. No requirement is contradicted.
+- **Focus requirements:** DES-12 (independent module, doesn't share code with designer, re-checks the design rules). **Phase 1 scope:** DES-01 (materials), DES-02 (fasteners), DES-03 (fit), DES-04 (clearance), DES-05 (rotation), DES-06 (support), DES-07 (secure), DES-08 (forklift), DES-09 (handholds), DES-17 (packaging), DES-18 (foam). All verified compliant.
+- **Prototype shortcuts:** B1-B3, B5 unchanged. **B4 closed in M7:** checker now wired in and re-checks the phase 1 rules. B6-B9 were closed in earlier runs. Only B1 (one crate per part ID, M8), B3 (alternatives empty until M8), and B5 (weight cap not enforced, M8) remain.
+- **All measurements pass:** pytest 379 passed (+100 from run 12: M7 checker tests), ruff clean, traceability 85/94 (unchanged: DES-12 already counted), 0 hardcoded numbers, sample order 3 crates / 1069.8 kg / USD 6,210.58 / 143 ms (UI-08 ≤ 30 s: ok). **All 3 sample crates pass all 11 checker rules** (DES-01 to 09, 17, 18).
+- **Questions:** No new questions raised. **Q-40** (known designer bug: a 300 mm 10 kg cube gets 162 mm fork openings, correctly failed by the checker under DES-08) is open. This is a designer gap (the designer creates the bad crate), not an M7 conflict (the checker correctly catches it). The sample order is not affected.
+
+### A. Conflicts (run 13)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 13)
+
+B1-B3, B5 as in run 12. **B4 is now closed in M7:**
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (closed in M5): real foam blocks F1…Fn.
+- B3 (Cost, closed in M6): cost formula verified; **alternatives empty until M8**.
+- **B4 (Checker, closed in M7):** independent checker wired in, re-checks the phase 1 rules (DES-01 to 09, 17, 18).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- B6-B9 (closed in M3-M5): members/fasteners/restraints filled, foam blocks filled, tiers.
+
+### C. Gaps (run 13)
+
+As in run 12, minus the one M7 closed. M7 closed:
+- DES-12 (independent checker, phase 1 scope): `checker/rules.py` re-implements DES-01 to 09, 17, 18 from the requirements, with its own geometry helpers (`checker/geometry.py`) and no imports from `design/` or `cost/` (spec §2.2, `test_architecture.py` enforces).
+
+Remaining gaps (M8-M12):
+- DES-13, DES-14 (designer, splitter determinism end-to-end), DES-16 (M8)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- Storage, web, logging, e2e test (M10-M12)
+- **Phase 2:** checker's re-checks of DES-10 (strength) and DES-11 (gross weight), per Maxine's ruling (monitor log #133).
+
+### D. Verified compliant (run 13)
+
+| Rule | Evidence |
+|---|---|
+| DES-12 (independent) | `checker/rules.py` imports only `model/` and `config.py`. `test_architecture.py` passed. Spec §2.2 requirement met. |
+| DES-12 (phase 1 scope) | RULES list contains exactly DES-01 to 09, 17, 18. No DES-10 or DES-11. Docstring documents phase 2 scope. |
+| DES-01 (materials) | `check_materials`: catalog items, dimensions match, units wrapped/boxed. Sample: 105, 83, 67 members, all catalog. |
+| DES-02 (fasteners) | `check_fasteners`: only nails and screws. Sample: 556, 584, 396 fasteners. |
+| DES-03 (fit) | `check_fit`: every unit inside interior. Sample: all units fit. |
+| DES-04 (clearance) | `check_clearance`: ≥ 25 mm to walls and lid. Sample: 25.0 mm foam room. |
+| DES-05 (rotation) | `check_rotation`: 90° turns, no unit on longest side (cubes exempt), crate lower than long. Sample: all pass. |
+| DES-06 (support) | `check_support`: units on structure, never on units/foam. Sample: bearers under every unit. |
+| DES-07 (secure) | `check_secure`: gaps ≤ 3 mm, blocking on heavy units, restraints named. Sample: restraints yes. |
+| DES-08 (forklift) | `check_forklift`: heavy crates have skids with openings ≥ 100 mm high, 200 mm wide. Sample: 256, 700, 546 mm. |
+| DES-09 (handholds) | `check_handholds`: light crates have handholds on opposite sides. Sample: all forklift (heavy). |
+| DES-17 (packaging) | `check_packaging`: box sizing, packaging mass, one part per box, mass ≤ 30 kg. Sample: all pass. |
+| DES-18 (foam) | `check_foam`: blocks listed, cut sizes, no deep gaps (5 mm voxel grid). Sample: 105, 57, 10 blocks. |
+| Sample order passes | All 3 crates pass all 11 checker rules. `compliance_check.py`: every crate PASS, no checker failures. |
+| Intent hard constraints | Not broken. |
+| Everything in run 12 | Still passes (379 tests green, +100 from run 12). |
+
+### Measurements (run 13)
+
+pytest 379 passed, ruff clean, traceability 85/94, 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1069.8 kg, USD 6,210.58, design time 143 ms. Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ | Waste (≤ 0.15) | Void | Foam room (≥ 25) | Lift | Opening | Gross kg (Δ) | Surcharges | Cost | Not on end | Members | Strength | Fasteners | Restraints | Cut lists | Foam blocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 415.6 | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes | 105 |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 369.7 | overweight | yes | yes | 83 | 51 | 584 | yes | yes | 57 |
+| 3 — 13 housings | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.4 | overweight | yes | yes | 67 | 35 | 396 | yes | yes | 10 |
+
+All measurements pass. The checker correctly verifies the sample order.
+
+---
+
+### Run history (updated)
+
+| Run | Date | Step | Conflicts | Outcome |
+|---|---|---|---|---|
+| 13 | 2026-12-15 | M7 — Independent checker | 0 | COMPLIANT |
+| 12 | 2026-12-15 | M6 — Cost | 0 | COMPLIANT |
+| 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
+| 10 | 2026-12-15 | M4 — Crate structure, strength and weight | 0 | COMPLIANT |
+| 9 | 2026-12-15 | M3 — Packaging and packing | 0 | COMPLIANT |
+| 8 | 2026-12-14 | M2 — Order intake and geometry | 0 | COMPLIANT |
+| 7 | 2026-12-14 | M1 — Configuration and data model | 0 | COMPLIANT |
+| 6 | 2026-12-13 | A14 fix (DES-15b waste beyond padding) | 0 (A14 fixed) | COMPLIANT |
+
+---
 
 ## Run 12 (M6) — 2026-12-15
 

@@ -56,7 +56,7 @@ Runtime dependency list (complete): `fastapi`, `uvicorn`, `jinja2`, `pydantic`, 
       │
       ├─► cost/        Design (one crate) ──► itemized Decimal cost      CST-*
       │
-      ├─► checker/     Design ──► pass/fail per rule DES-01..11          DES-12
+      ├─► checker/     Design ──► pass/fail per rule DES-01..09, 17, 18  DES-12
       │                (independent: must NOT import design/)
       │
       ├─► blueprint/   Design + Order + Config ──► HTML document          BLP-*
@@ -290,8 +290,8 @@ A pure function `cost_crate(crate: CrateDesign, settings) -> CrateCost`, all in 
 | DES-06 | the area under each packed unit's base is covered by support members, never by another unit or foam |
 | DES-07 | free gap at every face of every unit ≤ `max_free_gap_mm` (contact with structure, foam or unit); blocking on units over `foam_only_max_kg` |
 | DES-08/09 | fork opening sizes on two opposite sides when heavy; handholds when light |
-| DES-10 | recomputes load vs capacity per member |
-| DES-11 | recomputes gross weight, including packaging, within 0.1 kg |
+| DES-10 | *phase 2 (Maxine, monitor log #133):* recomputes load vs capacity per member |
+| DES-11 | *phase 2 (Maxine, monitor log #133):* recomputes gross weight, including packaging, within 0.1 kg |
 | DES-17 | packed size = envelope + 2·wrap + 2·wall per axis; one part per box; mass ≤ `box_max_part_kg` |
 | DES-18 | recomputes the free space with its own voxel grid (`checker_grid_mm`, default 5) and finds no unit face with a gap above `max_free_gap_mm`; every foam block is listed |
 
@@ -426,7 +426,7 @@ Hadrian-Shipping-Crate-Designer/
 - **Traceability:** each test is tagged `@pytest.mark.req("DES-04", ...)`. `scripts/trace_report.py` parses `requirements.md` for IDs tagged P1/F and fails if any has no test. It writes `reports/traceability.md` (NFR-03). Demo- and Inspect-only requirements are listed with their method instead of a test.
 - **Reference scenario (Appendix B):** 9 lines, 33 parts, 621.9 kg. Every crate passes the checker. Compactness ≤ baseline and waste beyond padding ≤ `max_waste_ratio`. Total cost is ≤ the single-crate option. Total time < `ui_time_limit_s`.
 - **Determinism:** design the sample 10 times and compare the `Design` JSON byte for byte, excluding the timestamp (DES-14).
-- **Checker negatives:** one hand-built bad design per rule DES-01..11 (DES-12).
+- **Checker negatives:** one hand-built bad design per rule the checker runs in phase 1: DES-01..09, DES-17, DES-18 (DES-12; DES-10 and DES-11 re-checks are phase 2).
 - **Restart test:** run, rebuild the app with the same store folder, then `GET /api/orders/current` still returns the blueprint (DEP-06).
 
 ---

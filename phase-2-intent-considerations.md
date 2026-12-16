@@ -22,3 +22,10 @@ Phase 1 rule: a packed part over `foam_only_max_kg` (15 kg) gets wooden blocking
 - Many orders, and consolidation across orders (already the phase 2 theme).
 - Customer rules for which parts may share a crate (SPL-07).
 - Shape-aware packing instead of bounding boxes ([Q-1](Questions%20for%20Maxine.md#q-1)).
+
+## 4. Independent checker: strength and weight (from monitor log #133)
+
+Maxine (#133): *"I'll let you finish this, but push off strength and weight until phase 2 ok ?"* In phase 1 the independent checker (DES-12, M7) re-checks DES-01 to DES-09, DES-17 and DES-18. For phase 2:
+
+- **Strength (DES-10):** the checker's own beam formula and load shares, recomputed per member from the design's positions and masses, compared with the designer's strength checks.
+- **Gross weight (DES-11):** the checker's own sum of parts, lumber (volume × density), fastener allowance and packaging, within 0.1 kg.

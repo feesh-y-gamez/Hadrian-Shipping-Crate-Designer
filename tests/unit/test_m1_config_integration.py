@@ -171,10 +171,11 @@ def test_changing_oversize_length_makes_surcharge_appear_or_disappear(tmp_path):
     assert cost2.oversize == 0  # surcharge does not apply
 
 
-@pytest.mark.req("CFG-03")
-def test_main_exits_with_code_2_on_config_error(tmp_path):
-    """CFG-03: __main__.main() exits with code 2 when config has an error."""
-    # Create a bad config
+@pytest.mark.req("CFG-03", "DEP-02")
+def test_main_exits_with_code_2_on_config_error(tmp_path, monkeypatch):
+    """CFG-03: __main__.main() exits with code 2 when config has an error.
+    DEP-02: __main__.main() passes settings.runtime.host and port to uvicorn.run."""
+    # CFG-03: bad config
     from tests.unit.helpers import CONFIG_TEXT
 
     text = CONFIG_TEXT.replace("person_lift_max_kg = 23", "# person_lift_max_kg = 23")
@@ -191,6 +192,27 @@ def test_main_exits_with_code_2_on_config_error(tmp_path):
     # Should exit with code 2 and mention the missing key
     assert result.returncode == 2
     assert "person_lift_max_kg" in result.stderr or "person_lift_max_kg" in result.stdout
+
+    # DEP-02: host and port passed to uvicorn.run
+    from crate_designer import __main__
+
+    cfg = settings_with(
+        tmp_path, ('host = "127.0.0.1"', 'host = "localhost"'), ("port = 8080", "port = 9999")
+    )
+    monkeypatch.setattr(__main__, "load_settings", lambda: cfg)
+    captured = {}
+
+    def fake_uvicorn_run(app, host, port, log_level):
+        captured["host"] = host
+        captured["port"] = port
+
+    import uvicorn
+
+    monkeypatch.setattr(uvicorn, "run", fake_uvicorn_run)
+    result = __main__.main()
+    assert result == 0
+    assert captured["host"] == "localhost"
+    assert captured["port"] == 9999
 
 
 @pytest.mark.req("CFG-04")

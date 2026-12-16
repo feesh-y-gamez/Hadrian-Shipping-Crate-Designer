@@ -1,6 +1,6 @@
 # Compliance check: phase 1 build vs intent, requirements and spec
 
-**Latest run:** 2026-12-15, run 16 (M10 — Storage, pipeline and logging). Commit `5c97330` (branch `feat/m10-pipeline`), + uncommitted changes. Step checked: M10 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 13 and older sections).
+**Latest run:** 2026-12-15, run 17 (M11 — Web app). Commit `23eef31` (branch `feat/m11-web`), + uncommitted changes. Step checked: M11 (stage 5 of the editor workflow). **COMPLIANT**, 0 conflicts. Earlier runs are kept below (run 13 and older sections).
 **Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows), [spec.md](spec.md).
 **How:** the skill [validate-intent-requirements-spec](.claude/skills/validate-intent-requirements-spec/SKILL.md): read the docs and every module, run `scripts/compliance_check.py` (pytest 385 passed, ruff clean, traceability 86/94, 0 hardcoded numbers), check the intent's hard constraints.
 
@@ -1156,6 +1156,113 @@ Total: 3 crates, 977.5 kg, USD 5,811.67 at placeholder prices (run 1: 1,114 kg, 
 
 Note for M4: with skids 1.7 m apart, the deck span between skids is long. The strength check (DES-10, a gap) will have to add a skid or a stronger deck.
 
+---
+
+## Run 17 (M11) — 2026-12-15
+
+**Date:** 2026-12-15  
+**Commit:** `23eef31` (branch `feat/m11-web`, cut from `feat/m10-pipeline`), + uncommitted changes  
+**Step checked:** M11 — Web app (stage 5 of the editor workflow)  
+**Against:** [intent.md](intent.md), [requirements.md](requirements.md) (P1 and F rows, focus: UI-01…10, DEP-01, DEP-02, DEP-04, DEP-06, NFR-06, NFR-07), [spec.md](spec.md) (focus: §4.8 Web), [plan.md](plan.md) M11 "Done when".
+
+### Summary (run 17)
+
+- **0 conflicts.** M11 is COMPLIANT.
+- **Context:** M11 adds two new columns to the manifest table: `line_mass_kg` and `packed_mm` (UI-02). Most of the web app was implemented in P0; the M11 changes are: `web/routes.py` new `_packed_sizes(design)` helper, `_manifest_rows`/`_summary` now accept optional packed sizes dict, `index.html` and `app.js` display the two new columns. The M11 worktree is branch `feat/m11-web`, cut from `feat/m10-pipeline` (which contains M7 and M10; M8 and M9 are on other branches).
+- **Intent:** the eight hard constraints are **not broken**. Specifically: (7) meshes never shown — no 3D display on the page (UI-04); (8) local only — server listens on 127.0.0.1 by default (DEP-02).
+- **Focus requirements:**
+  - **UI-01:** One web page at `/` — `app.py` lines 43-45 serves `index.html`.
+  - **UI-02:** Parts manifest table with part ID, name, material, quantity, mass per part, **line mass**, dimensions and **packed (wrapped and boxed) dimensions** — `index.html` lines 20-23 has all 9 columns; `app.js` lines 32-39 populates them; `routes.py` lines 20-39 `_manifest_rows` returns all fields including `line_mass_kg` and `packed_mm`. The packed size is `None` until the design is created (`routes.py` line 87, `GET /api/orders/current` calls `_summary(order)` with no packed dict).
+  - **UI-03:** Order totals and P.O./customer — `app.js` lines 29, 42.
+  - **UI-04:** No 3D models, no controls — verified by inspection.
+  - **UI-05:** Crate summary — `app.js` lines 77-88.
+  - **UI-06:** Blueprint link with folder and filename — `app.js` lines 45-51, `index.html` lines 37-39.
+  - **UI-07:** Readable errors, no stack traces — `app.py` lines 28-41 error handlers (422 for domain errors, 500 with generic message for unexpected, trace only in log); `app.js` lines 14-26 `showError`.
+  - **UI-08:** 30 s limit — compliance check shows 152 ms (< 30 s: ok).
+  - **UI-09:** Progress indicator, disabled button — `app.js` lines 116, 119.
+  - **UI-10:** Chrome, Safari, Firefox — standard web APIs (Demo requirement).
+  - **DEP-01:** One command to start — `python -m crate_designer` (`__main__.py` lines 16-30).
+  - **DEP-02:** Configurable host/port, default 127.0.0.1 — `__main__.py` line 25, config (spec §7) default `127.0.0.1:8080`.
+  - **DEP-04:** `/healthz` endpoint — `routes.py` lines 74-80.
+  - **DEP-06:** No state between requests — `routes.py` line 85 re-loads order on every call.
+  - **NFR-06:** Security — `app.js` comment line 1: textContent only, never innerHTML; `storage/base.py` line 10 SAFE_NAME regex prevents path traversal; `storage/local.py` line 52 checks regex before opening.
+  - **NFR-07:** Specific errors — `app.js` lines 20-24 displays message, part_id, field, rule.
+- **Spec §4.8:** Routes: GET /, GET /api/orders/current, POST /api/design, GET /blueprints/{filename}, GET /healthz — all present. Errors: domain → 422, others → 500. `index.html` is static (no Jinja2 template processing, served by reading file). Start: `python -m crate_designer` on 127.0.0.1:8080. All verified compliant.
+- **Spec §5 note:** Plan.md lists `index.html.j2` but spec §5 says static `index.html` (log #36) — the spec wins. The code has `index.html` (not .j2) in `templates/` and serves it by reading the file directly (`app.py` line 45), no template processing. Compliant with spec.
+- **Prototype shortcuts:** B1, B3, B5 as in run 16. B2, B4, B6-B9 closed in earlier runs.
+- **All measurements pass:** pytest 386 passed (+1 from run 16: M11 test), ruff clean, traceability 88/94 (+2: UI-02 line_mass_kg/packed_mm), 0 hardcoded numbers, sample order 3 crates / 1069.8 kg / USD 6,210.58 / 152 ms (UI-08 ≤ 30 s: ok). All 3 sample crates pass all 11 checker rules.
+- **Questions:** No new questions raised.
+
+### A. Conflicts (run 17)
+
+**None.**
+
+### B. Declared prototype shortcuts (run 17)
+
+B1, B3, B5 as in run 16:
+
+- B1 (Structure): one crate per part ID (M8 replaces with the cost-based splitter).
+- B2 (closed in M5): real foam blocks F1…Fn.
+- B3 (Cost, closed in M6): cost formula verified; **alternatives empty until M8**.
+- B4 (Checker, closed in M7): independent checker wired in, re-checks the phase 1 rules (DES-01 to 09, 17, 18).
+- B5 (Weight cap): a positive `max_crate_gross_kg` is loaded but not enforced (M8 enforces, Q-19).
+- B6-B9 (closed in M3-M5): members/fasteners/restraints filled, foam blocks filled, tiers.
+
+### C. Gaps (run 17)
+
+As in run 16. M11 closed:
+- UI-01 to UI-10: web page, manifest table with line_mass_kg and packed_mm, totals, no 3D/controls, crate summary, blueprint link, readable errors, 152 ms < 30 s, progress indicator, standard APIs.
+- DEP-01, DEP-02, DEP-04, DEP-06: start command, configurable host/port, /healthz, stateless.
+- NFR-06, NFR-07: security (textContent, SAFE_NAME, path confinement), specific errors.
+
+Remaining gaps (M8-M12):
+- DES-13, DES-14 (designer, splitter determinism end-to-end), DES-16 (M8)
+- SPL (splitter, M8)
+- BLP (blueprint, M9)
+- **NFR-02 (e2e test, M12)**
+- **Phase 2:** checker's re-checks of DES-10 (strength) and DES-11 (gross weight), per Maxine's ruling (monitor log #133).
+
+### D. Verified compliant (run 17)
+
+| Rule | Evidence |
+|---|---|
+| UI-01 (page at /) | `app.py` lines 43-45: GET / returns index.html. |
+| UI-02 (manifest table) | `index.html` lines 20-23: 9 columns including "Line mass (kg)" and "Packed size (mm)". `app.js` lines 32-39: populates all columns including r.line_mass_kg and r.packed_mm. `routes.py` lines 20-39: _manifest_rows returns line_mass_kg (p.mass_kg × ln.quantity) and packed_mm (packed.get(p.id), None until designed). |
+| UI-03 (totals, P.O., customer) | `app.js` line 29: order_id, po_number, customer, manifest; line 42: lines, total_parts, total_mass_kg. |
+| UI-04 (no 3D, no controls) | `index.html`, `app.js`: no 3D library, no quantity inputs. |
+| UI-05 (crate summary) | `app.js` lines 77-88: showDesign displays crates table with outer_mm, gross_kg, cost; line 88: total. |
+| UI-06 (blueprint link) | `app.js` lines 45-51: showBlueprint sets href, folder, filename. `index.html` lines 37-39. |
+| UI-07 (readable errors) | `app.py` lines 28-41: domain → 422, others → 500 with generic message, trace in log. `app.js` lines 14-26: showError displays message, part_id, field, rule. |
+| UI-08 (30 s limit) | Compliance check: 152 ms < 30 s. |
+| UI-09 (progress, disabled) | `app.js` line 116: disabled true, busy shown; line 119: restored in finally. |
+| UI-10 (browsers) | Standard fetch, createElement, textContent. Demo requirement. |
+| DEP-01 (one command) | `__main__.py` lines 16-30: `python -m crate_designer` loads config, sets up logging, creates app, starts uvicorn. |
+| DEP-02 (host/port) | `__main__.py` line 25: uvicorn.run(app, host=settings.runtime.host, port=settings.runtime.port). Config default: 127.0.0.1:8080 (spec §7). |
+| DEP-04 (/healthz) | `routes.py` lines 74-80: returns 200 if store.writable(), else 503 with reason. |
+| DEP-06 (stateless) | `routes.py` line 85: GET /api/orders/current re-loads order from manifest. No in-memory state. |
+| NFR-06 (security) | `app.js` line 1 comment: textContent only, never innerHTML. `storage/base.py` line 10: SAFE_NAME regex. `storage/local.py` line 52: checks regex before open. Path confinement in `intake/manifest_file.py` (ORD-04, run 8). |
+| NFR-07 (specific errors) | `app.js` lines 20-24: displays message, part_id, field, rule. `app.py` error handlers include these fields. |
+| Spec §4.8 (routes) | GET / (app.py 43-45), GET /api/orders/current (routes.py 82-87), POST /api/design (routes.py 89-105), GET /blueprints/{filename} (app.py 47-53), GET /healthz (routes.py 74-80). All present. |
+| Spec §4.8 (errors) | Domain exceptions → 422 (app.py 28-30). Others → 500 generic (app.py 32-41). |
+| Spec §4.8 (static HTML) | `app.py` line 45: reads file, no Jinja2 rendering. |
+| Intent constraint 7 (meshes) | No 3D display. UI-04. |
+| Intent constraint 8 (local) | Default 127.0.0.1. DEP-02. |
+| Everything in run 16 | Still passes (386 tests green, +1 from run 16). |
+
+### Measurements (run 17)
+
+pytest 386 passed (+1 from run 16), ruff clean, traceability 88/94 (+2: UI-02 line_mass_kg, packed_mm), 0 hardcoded numbers, 9 lines / 33 parts / 621.9 kg, 3 crates, 1069.8 kg, USD 6,210.58, design time 152 ms. Result: all measurements pass.
+
+| Crate | Interior (mm) | m³ | Baseline m³ | Waste (≤ 0.15) | Void | Foam room (≥ 25) | Lift | Opening | Gross kg (Δ) | Surcharges | Cost | Not on end | Members | Strength | Fasteners | Restraints | Cut lists | Foam blocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 — 13 brackets | 2215 × 717 × 355 | 0.564 | 0.573 | 0.01 | 0.33 | 25.0 | forklift | 256 | 415.6 (-0.02) | oversize, overweight | yes | yes | 105 | 74 | 556 | yes | yes | 105 |
+| 2 — 7 shafts | 1614 × 1606 × 269 | 0.697 | 0.697 | 0.00 | 0.33 | 25.0 | forklift | 700 | 369.7 (+0.00) | overweight | yes | yes | 83 | 51 | 584 | yes | yes | 57 |
+| 3 — 13 housings | 1490 × 1296 × 532 | 1.027 | 1.141 | 0.00 | 0.18 | 25.0 | forklift | 546 | 284.4 (-0.02) | overweight | yes | yes | 67 | 35 | 396 | yes | yes | 10 |
+
+All measurements pass. The web app correctly implements UI-01 to UI-10, DEP-01/02/04/06, NFR-06/07. M11 is compliant.
+
+---
+
 ## Run history
 
 | Run | Date | Step checked | Conflicts | Outcome |
@@ -1172,3 +1279,6 @@ Note for M4: with skids 1.7 m apart, the deck span between skids is long. The st
 | 10 | 2026-12-15 | M4 — Crate structure, strength and weight, commit `f11a6ee` + uncommitted test files, 278 tests | 0 | **COMPLIANT.** DES-01, 02, 06, 07 (blocking, restraints), 08, 09, 10, 11, BLP-06, 07 verified; all measurements pass; plan.md M4 ☑. |
 | 11 | 2026-12-15 | M5 — Foam fill | 0 | COMPLIANT |
 | 12 | 2026-12-15 | M6 — Cost, commit `58afd39` + uncommitted test files, 279 tests | 0 | **COMPLIANT.** CST-01..11 verified; hand calculation matches to cent; shown lines add up (Q-30 default); all measurements pass; plan.md M6 ☑. |
+| 13 | 2026-12-15 | M7 — Independent checker, commit `5246fad` + uncommitted, 379 tests | 0 | **COMPLIANT.** DES-12 and re-checks of DES-01..09, DES-17, DES-18; all 3 sample crates pass all 11 rules; plan.md M7 ☑. |
+| 16 | 2026-12-15 | M10 — Storage, pipeline and logging, commit `5c97330` + uncommitted, 385 tests | 0 | **COMPLIANT.** NFR-05, BLP-13/14/15, DES-12 wired, DES-16; plan.md M10 ☑. |
+| 17 | 2026-12-15 | M11 — Web app, commit `23eef31` + uncommitted, 386 tests | 0 | **COMPLIANT.** UI-01..10, DEP-01/02/04/06, NFR-06/07; line_mass_kg and packed_mm columns added; 152 ms < 30 s; plan.md M11 ☑. |

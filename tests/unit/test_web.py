@@ -48,19 +48,45 @@ def test_healthz_ok_and_not_writable(settings_default):
     assert r.status_code == 503 and r.json() == {"ok": False, "reason": "store not writable"}
 
 
-@pytest.mark.req("UI-03", "ORD-01")
-def test_current_order_summary_for_sample(client):
+@pytest.mark.req("UI-02", "UI-03", "ORD-01", "NFR-06")
+def test_current_order_summary_for_sample(client, tmp_path):
+    """UI-02: manifest rows with line_mass_kg; packed_mm is None until designed (Appendix B).
+    NFR-06: part name with <script> round-trips as plain text in JSON."""
     d = client.get("/api/orders/current").json()
     assert d["total_parts"] == 33 and d["total_mass_kg"] == 621.9
     assert d["po_number"] == "PO-ASSUMED-001" and d["customer"] == "Assumed customer"
     assert len(d["lines"]) == 9 and d["blueprint"] is None
     first = d["lines"][0]
     assert first["part_id"] == "PART-001" and first["quantity"] == 1 and first["mass_kg"] == 21.5
+    assert first["line_mass_kg"] == 21.5  # UI-02: line mass = mass_kg × qty
     assert first["dimensions_mm"] == [360.0, 220.0, 258.0]
+    assert first["packed_mm"] is None  # not designed yet
+    # UI-02 Appendix B: line masses sum to total (279.5 + 189.0 + 153.4 = 621.9)
+    line_masses = [ln["line_mass_kg"] for ln in d["lines"]]
+    assert sum(line_masses) == 621.9
+
+    # NFR-06: a manifest part name with <script> is shown as plain text in JSON
+    write_glb(tmp_path / "X.glb", (0.1, 0.08, 0.06))
+    mpath = write_manifest(
+        tmp_path,
+        [manifest_part("X", name="<script>alert('xss')</script>", dims=(100.0, 80.0, 60.0))],
+    )
+    cfg = settings_with(
+        tmp_path,
+        ('manifest_path = "../Sample Parts/parts.json"', f'manifest_path = "{mpath.name}"'),
+    )
+    c2 = TestClient(create_app(cfg, InMemoryStore()))
+    d2 = c2.get("/api/orders/current").json()
+    # The name field in JSON contains the literal string, not escaped HTML
+    assert d2["lines"][0]["name"] == "<script>alert('xss')</script>"
+    r2 = c2.post("/api/design")
+    assert r2.status_code == 200
+    assert r2.json()["lines"][0]["name"] == "<script>alert('xss')</script>"
 
 
-@pytest.mark.req("UI-05", "UI-06", "CST-07")
+@pytest.mark.req("UI-02", "UI-05", "UI-06", "CST-07")
 def test_design_response_matches_blueprint_and_store(small_settings):
+    """UI-02: packed_mm from design; line_mass_kg = mass × qty."""
     settings, tmp = small_settings
     store = LocalFolderStore(tmp / "bp")
     c = TestClient(create_app(settings, store))
@@ -82,6 +108,15 @@ def test_design_response_matches_blueprint_and_store(small_settings):
     assert (
         c2.get("/api/orders/current").json()["blueprint"]["filename"] == d["blueprint"]["filename"]
     )
+    # UI-02: packed_mm is the packed unit outer from the design; line_mass = mass × qty
+    line = d["lines"][0]
+    assert line["part_id"] == "A" and line["quantity"] == 3 and line["mass_kg"] == 2.0
+    assert line["line_mass_kg"] == 6.0  # 2.0 × 3
+    assert line["packed_mm"] is not None and len(line["packed_mm"]) == 3
+    # packed_mm should be envelope + 2×wrap + 2×box_wall (default: +2×10 + 2×7 = +34 mm per axis)
+    # small fixture: A.glb is (100, 80, 60) mm
+    for i, env_dim in enumerate([100.0, 80.0, 60.0]):
+        assert line["packed_mm"][i] == env_dim + 34.0
 
 
 @pytest.mark.req("BLP-14")
@@ -161,8 +196,41 @@ def test_blueprint_served_as_html(small_settings):
     assert r.text.lstrip().lower().startswith("<!doctype html")
 
 
-@pytest.mark.req("UI-04")
+@pytest.mark.req("UI-04", "NFR-06")
 def test_page_has_no_quantity_controls_or_model_viewer(client):
+    """UI-04: no controls or model viewer. NFR-06: app.js uses textContent only, never innerHTML."""
     page = client.get("/").text.lower()
     assert "<input" not in page and "<select" not in page and "<canvas" not in page
     assert "model-viewer" not in page
+    # NFR-06: app.js only uses textContent (line 7, 18, 24, etc.), never innerHTML, so the browser
+    # will render injected text as plain text, not execute it
+    from pathlib import Path
+
+    app_js = (
+        Path(__file__).parents[2] / "src" / "crate_designer" / "web" / "static" / "app.js"
+    ).read_text()
+    assert "textContent" in app_js
+    # Check that innerHTML/outerHTML/insertAdjacentHTML are not used in code (skip comment lines)
+    for line in app_js.splitlines():
+        if "//" in line:
+            line = line[: line.index("//")]  # strip comment
+        assert (
+            "innerHTML" not in line and "outerHTML" not in line and "insertAdjacentHTML" not in line
+        )
+
+
+@pytest.mark.req("UI-02")
+def test_packed_sizes_from_design(small_settings):
+    """_packed_sizes(design) returns part_id → packed outer size from the design's units."""
+    from crate_designer.web.routes import _packed_sizes
+
+    settings, tmp = small_settings
+    store = LocalFolderStore(tmp / "bp")
+    # Also get the internal design to test _packed_sizes directly
+    from crate_designer import pipeline
+
+    res = pipeline.run(settings, store)
+    packed = _packed_sizes(res.design)
+    assert "A" in packed and len(packed["A"]) == 3
+    # The small fixture has one part A, envelope (100, 80, 60), packed = envelope + 34 per axis
+    assert packed["A"] == [134.0, 114.0, 94.0]

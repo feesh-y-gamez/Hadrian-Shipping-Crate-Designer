@@ -122,7 +122,7 @@ Run it: `.venv/Scripts/python -m crate_designer`, then open http://127.0.0.1:808
 **Done when:** a run from code (no server) writes a blueprint and its `.design.json`; a failing check writes nothing.
 **Requirements:** BLP-13, BLP-14, NFR-05.
 
-## M11 — Web app ☐
+## M11 — Web app ☑ *(validated in run 17, 2026-12-15)*
 
 - `web/app.py`, `routes.py`, `index.html.j2`, `static/app.js`, `app.css`: the one-button page, progress indicator, manifest table, totals, crate summary, cost, blueprint link, error panel; `/healthz`; errors as 422 with the rule or field.
 - `__main__.py`: `python -m crate_designer` on `127.0.0.1:8080`.
